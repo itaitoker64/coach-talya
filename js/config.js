@@ -3,3 +3,7 @@
 // With an empty key the app runs in local mode (data in this browser only) — used by the tests.
 export const SUPABASE_URL = 'https://gbdnoyacyaujjsvoeszh.supabase.co';
 export const SUPABASE_ANON_KEY = '';
+
+// Real body photos only once accounts and private photo storage are switched on and checked
+// (Supabase key above + both migrations run). Until then the app asks for test images.
+export const REAL_PHOTOS_OK = false;

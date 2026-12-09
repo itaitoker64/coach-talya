@@ -48,7 +48,7 @@ const REPLIES = {
   global.__errors = errors;
 
   // Local mode: no Supabase key.
-  await page.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export const SUPABASE_URL = ''; export const SUPABASE_ANON_KEY = '';" }));
+  await page.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export const SUPABASE_URL = ''; export const SUPABASE_ANON_KEY = ''; export const REAL_PHOTOS_OK = false;" }));
   const aiCalls = [];
   await page.route('**/api/ai', async (route) => {
     const body = route.request().postDataJSON();
@@ -59,6 +59,29 @@ const REPLIES = {
     const reply = kind === 'body' ? REPLIES.body(hasPrev) : REPLIES[kind];
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(reply) }] } }] }) });
   });
+
+  // Phase 2 fixtures: one TEST recipe and two TEST ingredient values, so the calculators can be exercised.
+  // These values exist only inside this test — the real content files keep them pending.
+  const realRecipes = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/recipes.json'), 'utf8'));
+  realRecipes.recipes.push({ key: 'test-chicken-rice', category: 'lunch', name: 'TEST chicken & rice', name_he: 'בדיקה עוף ואורז', status: 'approved',
+    nutrition_status: 'verified', servings: 4, prep_min: 15, cook_min: 30, meal_prep: true, fridge_days: 4, freezer_ok: true, freezer_months: 3,
+    ingredients: [
+      { ingredient: 'chicken-breast', name: 'Chicken breast', name_he: 'חזה עוף', amount: 880, unit: 'g', state: 'raw', carb_portion: false },
+      { ingredient: 'rice', name: 'Rice', name_he: 'אורז', amount: 440, unit: 'g', state: 'dry', carb_portion: true }],
+    steps: ['Cook.'], per_serving: { calories: 600, protein: 55, carbs: 85, fat: 8, fiber: 2 } });
+  await page.route('**/data/recipes.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(realRecipes) }));
+  const realIngs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/ingredients.json'), 'utf8'));
+  const rice = realIngs.ingredients.find((i) => i.key === 'rice');
+  Object.assign(rice, { status: 'verified', cooked_yield: 2.8, per_100g: { raw: { calories: 360, protein: 7, carbs: 79, fat: 0.6 }, cooked: null } });
+  await page.route('**/data/ingredients.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(realIngs) }));
+  const tcxFile = path.join(SHOTS, '_run.tcx');
+  const t0 = new Date(); t0.setHours(7, 0, 0, 0);
+  const iso = (s) => new Date(t0.getTime() + s * 1000).toISOString();
+  fs.writeFileSync(tcxFile, `<?xml version="1.0"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities>
+<Activity Sport="Running"><Id>${iso(0)}</Id>
+<Lap StartTime="${iso(0)}"><TotalTimeSeconds>1500</TotalTimeSeconds><DistanceMeters>4800</DistanceMeters><AverageHeartRateBpm><Value>142</Value></AverageHeartRateBpm><Intensity>Active</Intensity>
+<Track><Trackpoint><Time>${iso(1500)}</Time><HeartRateBpm><Value>150</Value></HeartRateBpm></Trackpoint></Track></Lap>
+</Activity></Activities></TrainingCenterDatabase>`);
 
   const check = (cond, msg) => {
     if (!cond) throw new Error('FAILED: ' + msg);
@@ -179,6 +202,7 @@ const REPLIES = {
   await waitText('#tm-label', 'Interval 1/6');
   check(true, 'skip moves to interval 1/6');
   await page.click('#tm-play');
+  await page.click('#run-log summary');
   const paces = ['4:40', '4:36', '4:38', '4:33', '4:41', '4:45'];
   for (let i = 0; i < 6; i++) {
     const inp = page.locator(`.intervals tbody tr[data-i="${i}"] [data-k=pace]`);
@@ -238,6 +262,139 @@ const REPLIES = {
   check((await page.locator('.macro .bar i').evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundColor))).every((c) => c !== 'rgb(248, 113, 113)'), 'no red food indicators');
   await shot('07-nutrition');
 
+  // --- Phase 2: recipe library (test recipe with values, injected below — never shipped)
+  await page.click('a[data-route=nutrition]');
+  await page.click('.subnav a[href="#recipes"]');
+  await page.locator('.recipe-row').first().waitFor();
+  check((await page.locator('.recipe-row').count()) === 17, 'library has the 16 approved recipes from the content file + the test recipe');
+  await page.click('.chip[href="#recipes?f=breakfast"]');
+  await page.waitForFunction(() => document.querySelectorAll('.recipe-row').length === 4);
+  check(true, '4 breakfast recipes');
+  await page.click('.chip[href="#recipes?f=all"]');
+  await page.locator('.recipe-row a', { hasText: 'Israeli Breakfast' }).first().click();
+  await page.locator('#log-it').waitFor();
+  check((await page.locator('.pending', { hasText: 'Ingredients coming from the coach' }).count()) === 1, 'recipe without content says ingredients are coming, nothing invented');
+  check((await text('main')).includes('Nutrition pending coach approval'), 'missing nutrition marked pending coach approval');
+  await page.goto(base + '/#recipes');
+  await page.locator('.recipe-row a', { hasText: 'TEST chicken' }).click();
+  await page.locator('#log-it').waitFor();
+  check((await text('.ing-list')).includes('880 g'), 'test recipe shows 880 g chicken for 4 servings');
+  await page.click('#sv-plus'); await page.click('#sv-plus');
+  await waitText('.ing-list', '1320 g');
+  check((await text('.ing-list')).includes('660 g'), 'scaling 4 → 6 servings: chicken 1320 g, rice 660 g');
+  check((await text('main')).includes('Total for 6'), 'totals shown for the scaled servings');
+  await page.click('#fav');
+  await page.locator('#fav.on').waitFor();
+  check(true, 'recipe marked favorite');
+  await page.click('#to-shop');
+  await page.click('#log-it');
+  await page.waitForTimeout(200);
+  await shot('20-recipe');
+
+  // --- meal prep: 4 more servings of the same recipe, then a prepared batch
+  await page.goto(base + '/#meal-prep');
+  await page.locator('#prep-totals').waitFor();
+  check((await text('#prep-totals')).includes('880 g'), 'meal prep consolidates ingredients for 4 servings');
+  await page.click('#p-shop');
+  await page.waitForTimeout(200);
+  await page.click('#p-prepared');
+  await page.locator('.batch').first().waitFor();
+  check((await text('.batch')).includes('4 / 4'), 'prepared batch with 4 portions');
+  await page.click('.batch .b-eat');
+  await waitText('.batch', '3 / 4');
+  check(true, 'eating a portion logs it and leaves 3');
+  await shot('21-meal-prep');
+
+  // --- shopping list consolidation (6 + 4 servings → one line per ingredient)
+  await page.click('.subnav a[href="#shopping"]');
+  await page.locator('.shop-item').first().waitFor();
+  check((await page.locator('.shop-item', { hasText: 'Chicken breast' }).count()) === 1, 'same ingredient merged into one shopping line');
+  check((await page.locator('.shop-item', { hasText: 'Chicken breast' }).textContent()).includes('2200 g'), 'chicken 1320 + 880 = 2200 g');
+  check((await page.locator('.shop-group').count()) >= 2, 'shopping list grouped by aisle');
+  const riceLine = page.locator('.shop-item', { hasText: '1100 g' });
+  check((await riceLine.count()) === 1 && (await riceLine.textContent()).includes('Rice'), 'rice 660 + 440 = 1100 g dry on one line');
+  await riceLine.locator('input').check();
+  await page.locator('.shop-item.done').waitFor();
+  check(true, 'item ticked as purchased');
+  await shot('22-shopping');
+
+  // --- logged recipe meals count against targets
+  await page.click('.subnav a[href="#nutrition"]');
+  await page.locator('.slot').first().waitFor();
+  check((await page.locator('.logged-meal', { hasText: 'TEST chicken' }).count()) === 2, 'recipe and prepared portion both logged to today');
+  check((await text('.macro.protein b')).startsWith('178 '), 'recipe protein counted: 68 + 55 + 55 = 178 g');
+
+  // --- supplements: creatine needs coach + medical confirmation
+  check((await text('#supplements')).includes('Needs confirmation'), 'creatine starts inactive, awaiting confirmation');
+  check((await page.locator('#supplements .s-taken').count()) === 0, 'no adherence tracking before confirmation');
+  await page.locator('#supplements .s-coach').check();
+  await page.waitForTimeout(200);
+  await page.locator('#supplements .s-med').check();
+  await page.locator('#supplements .s-go').waitFor();
+  const todayIso = await page.evaluate(() => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); });
+  check((await page.inputValue('#supplements .s-start')) > todayIso, 'start date defaults to the planned week-5 date');
+  await page.fill('#supplements .s-start', todayIso);
+  await page.click('#supplements .s-go');
+  await page.locator('#supplements .s-taken').waitFor();
+  await page.click('#supplements .s-taken');
+  await waitText('#supplements', 'Taken today');
+  check(true, 'after both confirmations creatine starts and today is marked taken');
+  await shot('23-supplements');
+
+  // --- tools
+  await page.click('.subnav a[href="#tools"]');
+  await page.locator('#fuel-results').waitFor();
+  check((await text('#fuel-results')).includes('full meal recently'), 'fuel selector: just ate a full meal → no extra food needed');
+  await page.fill('#since', '5');
+  await page.locator('#since').dispatchEvent('change');
+  await page.locator('.fuel-opt').first().waitFor();
+  check((await page.locator('.fuel-opt').count()) >= 1, 'fuel selector lists options 5 h after a meal');
+  await shot('24-fuel');
+  await page.click('.chip[href="#tools?t=adjust"]');
+  await page.locator('#adj-list').waitFor();
+  await page.click('.chip[data-day=high]');
+  await waitText('#adj-list', '140 g');
+  check(true, 'fuel adjustment: high-demand day sets rice to 140 g dry per serving');
+  await page.click('.chip[data-day=field]');
+  await waitText('main', 'No portion set for this day type yet');
+  check(true, 'field day has no approved portion: recipe unchanged, nothing invented');
+  await page.click('.chip[href="#tools?t=portion"]');
+  await page.locator('#pc-conv').waitFor();
+  await page.selectOption('#pc-ing', 'rice');
+  await page.fill('#pc-g', '100');
+  await page.locator('#pc-g').dispatchEvent('change');
+  await waitText('#pc-conv', '280 g');
+  check(true, 'portion calculator: 100 g dry rice ≈ 280 g cooked');
+  await page.click('.chip[href="#tools?t=sweat"]');
+  await page.fill('#sweat-form [name=pre]', '80');
+  await page.fill('#sweat-form [name=post]', '79');
+  await page.fill('#sweat-form [name=fluid]', '0.5');
+  await page.fill('#sweat-form [name=min]', '60');
+  await page.click('#sweat-form button');
+  await waitText('#sweat-out', '1.5 L/h');
+  check(true, 'sweat rate 80 → 79 kg + 0.5 L in 60 min = 1.5 L/h');
+
+  // --- guides
+  await page.click('.subnav a[href="#guides"]');
+  await page.locator('.hand-card').first().waitFor();
+  check((await page.locator('.guide-section').count()) === 9, 'base & field guide has 9 sections (texts coming from the coach)');
+  await page.click('.chip[href="#guides?g=emergency"]');
+  await page.locator('.checklist input').first().check();
+  await waitText('main', '1 of 9 packed');
+  check(true, 'emergency checklist ticks are saved');
+  await shot('25-guides');
+
+  // --- watch file import + weekly report
+  await page.click('a[data-route=progress]');
+  await page.locator('#watch-card #tcx-any').waitFor({ state: 'attached' });
+  check((await page.locator('#test-photos-only').count()) === 1, 'progress photos warn: test images only until secure storage');
+  await page.locator('#tcx-any').setInputFiles(tcxFile);
+  await page.locator('#watch-card .activity-list li').first().waitFor();
+  check((await text('#watch-card .activity-list')).includes('File import'), 'imported activity is labelled with its source');
+  check((await text('#weekly-report')).includes('This week for the coach'), 'weekly coach report renders');
+  check(await page.evaluate(async () => (await import('/js/ui.js')).lineChart([{ points: [{ x: 0, y: 80 }, { x: 10, y: 79 }] }], { markers: [{ x: 5, label: 'Creatine' }] }).includes('class="marker"')),
+    'charts can carry a supplement start marker');
+
   // --- Progress
   await page.click('a[data-route=progress]');
   await page.locator('#ex-pick').waitFor();
@@ -282,6 +439,20 @@ const REPLIES = {
     check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), `no horizontal overflow (${route})`);
     await shot(name);
   }
+  for (const [hash, name] of [['#recipes', '14-recipes-he'], ['#meal-prep', '15-meal-prep-he'], ['#shopping', '16-shopping-he'], ['#tools?t=fuel', '17-fuel-he'],
+    ['#tools?t=adjust', '18-adjust-he'], ['#guides', '19-guides-he'], ['#nutrition', '11b-nutrition-he']]) {
+    await page.goto(base + '/' + hash);
+    await page.waitForTimeout(400);
+    check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), `no horizontal overflow (${hash})`);
+    await shot(name);
+  }
+  await page.goto(base + '/#recipes');
+  await page.locator('.recipe-row a').first().waitFor();
+  check((await text('.recipe-row a')).match(/[\u0590-\u05FF]/) != null, 'recipe names in Hebrew');
+  await page.locator('.recipe-row a', { hasText: 'בדיקה' }).click();
+  await page.locator('#log-it').waitFor();
+  check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), 'no horizontal overflow (recipe card)');
+  await shot('20b-recipe-he');
   await page.goto(base + '/#training?wk=1');
   await page.locator('.day-row').nth(0).locator('a.workout-main').click();
   await page.locator('.exercise').first().waitFor();
@@ -296,6 +467,7 @@ const REPLIES = {
   await browser.close();
   server.close();
   fs.rmSync(photo);
+  fs.rmSync(tcxFile);
   console.log('\nall passed');
 })().catch(async (e) => {
   console.error(e);

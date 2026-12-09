@@ -4,8 +4,18 @@ import { ctx, targetsOn, sumMacros } from '../ctx.js';
 import { isoDate, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, num, numOrNull, macroBars, statusChip, photoPicker, bindPicker, blobToB64, blobUrl, downscale, busy, ltr } from '../ui.js';
+import { loadGuides, tx, lx, saveProfileSetting } from '../content.js';
+import { weekOf } from '../program.js';
+import { renderSupplements } from './supplements.js';
+import { loadRecipes, logRecipe } from './recipes.js';
 
 export const SLOTS = ['breakfast', 'lunch', 'preworkout', 'dinner', 'snack'];
+
+const SUB = [['nutrition'], ['recipes'], ['meal-prep'], ['shopping'], ['tools'], ['guides']];
+/** Sub-navigation shown at the top of every Nutrition screen. */
+export const subNav = (active) =>
+  `<nav class="subnav scroll-x" aria-label="${esc(t('navNutrition'))}">${SUB.map(([r]) =>
+    `<a href="#${r}" class="${r === active ? 'on' : ''}" ${r === active ? 'aria-current="page"' : ''}>${esc(t('nutTabs')[r])}</a>`).join('')}</nav>`;
 
 export function aiErrorText(e, unusableKey) {
   if (e?.code === 'unusable') return t(unusableKey);
@@ -20,20 +30,29 @@ const mealLine = (m) =>
 export async function renderNutrition(params) {
   const date = params.get('d') || isoDate();
   const uid = data.userId();
-  const [meals, water, targets] = await Promise.all([
+  const [meals, water, targets, guides] = await Promise.all([
     data.list('meal_logs', { athlete_id: uid, date }, 'created_at'),
     data.list('hydration_logs', { athlete_id: uid, date }),
     targetsOn(date),
+    loadGuides(),
   ]);
   const eaten = sumMacros(meals);
   const ml = water.reduce((a, w) => a + num(w.ml), 0);
+  const electrolytes = water.filter((w) => w.electrolytes).length;
+  const bottles = ctx.profile?.settings?.bottles?.length ? ctx.profile.settings.bottles : guides.hydration.bottle_sizes_ml;
+  const week = ctx.bundle ? weekOf(ctx.bundle.program, date) : null;
+  const phase = week ? guides.nutrition_phases.items.find((p) => week >= p.weeks[0] && week <= p.weeks[1]) : null;
+  const pendingMeals = meals.filter((m) => m.nutrition_pending).length;
 
   main().innerHTML = `
-    <header class="page-head"><h1>${esc(t('navNutrition'))}</h1><p class="muted">${esc(fmtDate(date))}</p></header>
+    ${subNav('nutrition')}
+    <header class="page-head">${phase ? `<p class="eyebrow">${esc(t('weekShort', week))} · ${esc(tx(phase.name))}</p>` : ''}
+      <h1>${esc(t('navNutrition'))}</h1><p class="muted">${esc(fmtDate(date))}</p></header>
     <section class="card">
       <div class="section-head"><h2>${esc(t('dailyTargets'))} ${statusChip(targets?.status)}</h2>
         <button class="btn small secondary" id="edit-targets">${esc(t('edit'))}</button></div>
       ${macroBars(eaten, targets)}
+      ${pendingMeals ? `<p class="small muted">${esc(t('pendingMealsNote', pendingMeals))}</p>` : ''}
       ${targets?.status === 'provisional' ? `<p class="muted small">${esc(t('targetsProvisionalNote'))}</p>` : ''}
       ${targets?.notes ? `<p class="muted small">${esc(targets.notes)}</p>` : ''}
       <form id="targets-form" class="grid4" hidden>
@@ -47,12 +66,25 @@ export async function renderNutrition(params) {
       <div class="water-row">
         <span class="water-label">${icon('water')} <b>${ltr(`${(ml / 1000).toFixed(2)}${targets?.water_ml ? ` / ${(targets.water_ml / 1000).toFixed(1)}` : ''}`)}</b> ${esc(t('liters'))}</span>
         <div class="row-actions tight">
-          ${[250, 500, 750].map((v) => `<button class="btn small secondary add-water" data-ml="${v}">+${v}</button>`).join('')}
+          ${bottles.map((v) => `<button class="btn small secondary add-water" data-ml="${v}">${ltr(`+${v}`)}</button>`).join('')}
         </div>
       </div>
       ${targets?.water_ml ? `<div class="bar water"><i style="width:${Math.min(100, (ml / targets.water_ml) * 100)}%"></i></div>` : ''}
-      ${water.length ? `<button class="btn small secondary" id="undo-water">${esc(t('undoLastWater'))}</button>` : ''}
+      <div class="water-opts">
+        <label class="check-row small"><input type="checkbox" id="w-elec"> ${esc(t('withElectrolytes'))}</label>
+        ${electrolytes ? `<span class="small muted">${esc(t('electrolytesN', electrolytes))}</span>` : ''}
+      </div>
+      <div class="row-actions">
+        ${water.length ? `<button class="btn small secondary" id="undo-water">${esc(t('undoLastWater'))}</button>` : ''}
+        <button class="btn small secondary" id="edit-bottles">${esc(t('bottleSizes'))}</button>
+        <a class="btn small secondary" href="#tools?t=sweat">${esc(t('toolNames').sweat)}</a>
+      </div>
+      <form class="inline-form" id="bottles-form" hidden>
+        <input name="b" value="${esc(bottles.join(', '))}" inputmode="numeric" aria-label="${esc(t('bottleSizes'))}">
+        <button class="btn small primary">${esc(t('save'))}</button></form>
     </section>
+
+    <section class="card" id="supplements"></section>
 
     <section class="card" id="meal-entry"></section>
 
@@ -63,8 +95,8 @@ export async function renderNutrition(params) {
           <button class="btn small secondary add-meal" data-slot="${slot}">${icon('plus')} ${esc(t('add'))}</button></div>
         ${list.map((m) => `<div class="logged-meal" data-id="${m.id}">
             ${m.photo_path ? `<img class="thumb" data-photo="${esc(m.photo_path)}" alt="">` : `<span class="thumb tick">${icon('check')}</span>`}
-            <div class="grow"><b>${esc(m.name)}</b>${m.ai_estimate ? ` <span class="ai-chip">${esc(t('aiEstimate'))}</span>` : ''}
-              <div class="small muted">${esc(mealLine(m))}</div></div>
+            <div class="grow"><b>${esc(m.name)}</b>${m.ai_estimate ? ` <span class="ai-chip">${esc(t('aiEstimate'))}</span>` : ''}${m.batch_id ? ` <span class="state-chip">${esc(t('prepared'))}</span>` : ''}
+              <div class="small muted">${m.nutrition_pending ? esc(t('nutritionPending')) : esc(mealLine(m))}</div></div>
             <button class="icon-btn del-meal" aria-label="${esc(t('delete'))}">${icon('x')}</button>
           </div>`).join('') || `<p class="muted small">${esc(t('nothingLogged'))}</p>`}
       </section>`;
@@ -95,10 +127,22 @@ export async function renderNutrition(params) {
   });
   main().querySelectorAll('.add-water').forEach((btn) =>
     btn.addEventListener('click', async () => {
-      await data.save('hydration_logs', { date, ml: +btn.dataset.ml });
+      await data.save('hydration_logs', { date, ml: +btn.dataset.ml, electrolytes: document.getElementById('w-elec').checked });
       ctx.rerender();
     }),
   );
+  document.getElementById('edit-bottles').addEventListener('click', () => {
+    const f = document.getElementById('bottles-form');
+    f.hidden = !f.hidden;
+  });
+  document.getElementById('bottles-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const sizes = [...new Set(String(new FormData(e.target).get('b')).split(/[,\s]+/).map((x) => Math.round(num(x))).filter((x) => x > 0 && x <= 5000))].slice(0, 5);
+    if (!sizes.length) return;
+    await saveProfileSetting('bottles', sizes);
+    ctx.rerender();
+  });
+  renderSupplements(document.getElementById('supplements'));
   document.getElementById('undo-water')?.addEventListener('click', async () => {
     const last = [...water].sort((a, b) => (a.created_at < b.created_at ? 1 : -1))[0];
     await data.remove('hydration_logs', last.id);
@@ -132,6 +176,7 @@ function openEntry(date, slot) {
     <div class="row-actions">
       <button class="btn primary" id="m-analyze" disabled>${esc(t('analyze'))}</button>
       <button class="btn secondary" id="m-manual">${esc(t('manual'))}</button>
+      <button class="btn secondary" id="m-recipe">${icon('book')} ${esc(t('fromRecipe'))}</button>
     </div>
     <div id="m-editor"></div>`;
   box.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -152,9 +197,39 @@ function openEntry(date, slot) {
       }
     }),
   );
+  document.getElementById('m-recipe').addEventListener('click', () => recipePicker(date));
   document.getElementById('m-manual').addEventListener('click', () =>
     showEditor(date, { name: '', note: '', items: [{ name: '', grams: 0, calories: 0, protein: 0, carbs: 0, fat: 0 }] }, photo, false),
   );
+}
+
+/** Log a recipe serving, or a portion from a prepared batch. */
+async function recipePicker(date) {
+  const box = document.getElementById('m-editor');
+  const [recipes, batches] = await Promise.all([
+    loadRecipes(),
+    data.list('meal_prep_batches', { athlete_id: data.userId() }, '-prepared_on'),
+  ]);
+  const open = batches.filter((b) => num(b.portions_left) > 0);
+  const sorted = [...recipes].sort((a, b) => Number(b.favorite) - Number(a.favorite) || lx(a, 'name').localeCompare(lx(b, 'name')));
+  box.innerHTML = `
+    ${open.length ? `<label class="field"><span>${esc(t('preparedPortions'))}</span><select id="r-batch"><option value="">–</option>
+      ${open.map((b) => `<option value="${b.id}">${esc(b.recipe_name)} (${esc(t('nLeft', Math.round(num(b.portions_left) * 10) / 10))})</option>`).join('')}</select></label>` : ''}
+    <label class="field"><span>${esc(t('recipe'))}</span><select id="r-recipe">${sorted.map((r) => `<option value="${r.id}">${r.favorite ? '★ ' : ''}${esc(lx(r, 'name'))}</option>`).join('')}</select></label>
+    <label class="field"><span>${esc(t('servingsLabel'))}</span><input id="r-servings" type="number" inputmode="decimal" min="0.25" step="0.25" value="1"></label>
+    <button class="btn primary block" id="r-save">${esc(t('save'))}</button>`;
+  document.getElementById('r-batch')?.addEventListener('change', (e) => {
+    document.getElementById('r-recipe').disabled = !!e.target.value;
+  });
+  document.getElementById('r-save').addEventListener('click', async () => {
+    const batch = open.find((b) => b.id === document.getElementById('r-batch')?.value) || null;
+    const recipe = batch ? recipes.find((r) => r.id === batch.recipe_id) || { id: null, name: batch.recipe_name } : recipes.find((r) => r.id === document.getElementById('r-recipe').value);
+    if (!recipe) return;
+    await logRecipe(recipe, num(document.getElementById('r-servings').value) || 1, document.getElementById('m-slot').value, date, batch);
+    toast(t('saved'));
+    location.hash = '#nutrition';
+    ctx.rerender();
+  });
 }
 
 function showEditor(date, result, photo, fromAi) {

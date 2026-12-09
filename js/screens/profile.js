@@ -3,7 +3,7 @@ import { ctx, refreshBundle } from '../ctx.js';
 import { seedProgram, startOfWeek } from '../program.js';
 import { isoDate, settings, saveSettings } from '../state.js';
 import { t, setLang } from '../i18n.js';
-import { main, esc, toast, numOrNull, busy, errorText } from '../ui.js';
+import { main, esc, icon, toast, numOrNull, busy, errorText } from '../ui.js';
 
 function profileFields(p) {
   return `
@@ -84,6 +84,12 @@ export async function renderProfile(params) {
       <label class="field"><span>${esc(t('programStart'))}</span><input id="prog-start" type="date" value="${esc(prog.start_date)}"></label>
       <p class="muted small">${esc(t('programStartHint'))}</p>
     </section>` : ''}
+
+    <section class="card">
+      <h2>${esc(t('connections'))}</h2>
+      <div class="report-row"><span>${icon('watch')} Garmin Forerunner 970</span><span class="status-pill planned">${esc(t('garminStatus').not_connected)}</span></div>
+      <p class="muted small">${esc(t('garminPlanned'))}</p>
+    </section>
 
     <section class="card">
       <h2>${esc(t('aiPasscode'))}</h2>

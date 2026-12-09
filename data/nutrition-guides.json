@@ -1,0 +1,604 @@
+{
+ "schema": "coach-talya/nutrition-guides@1",
+ "version": "2026-12-09.1",
+ "nutrition_phases": {
+  "status": "approved",
+  "items": [
+   {
+    "weeks": [
+     1,
+     2
+    ],
+    "name": {
+     "en": "Learn and Measure",
+     "he": "ללמוד ולמדוד"
+    }
+   },
+   {
+    "weeks": [
+     3,
+     4
+    ],
+    "name": {
+     "en": "Build Habits",
+     "he": "בניית הרגלים"
+    }
+   },
+   {
+    "weeks": [
+     5,
+     8
+    ],
+    "name": {
+     "en": "Fuel and Adapt",
+     "he": "תדלוק והסתגלות"
+    }
+   },
+   {
+    "weeks": [
+     9,
+     12
+    ],
+    "name": {
+     "en": "Independence",
+     "he": "עצמאות"
+    }
+   }
+  ]
+ },
+ "fuel_adjustment": {
+  "status": "provisional",
+  "note": {
+   "en": "Initial configurable examples. Protein portions stay stable; only the carbohydrate portion changes. Food is never restricted because a workout was missed.",
+   "he": "דוגמאות התחלתיות שניתנות לשינוי. מנת החלבון נשארת קבועה; רק מנת הפחמימה משתנה. לא מגבילים אוכל בגלל אימון שהוחמץ."
+  },
+  "day_types": [
+   {
+    "key": "light",
+    "name": {
+     "en": "Light day",
+     "he": "יום קל"
+    }
+   },
+   {
+    "key": "standard",
+    "name": {
+     "en": "Standard day",
+     "he": "יום רגיל"
+    }
+   },
+   {
+    "key": "high",
+    "name": {
+     "en": "High-demand day",
+     "he": "יום עמוס"
+    }
+   },
+   {
+    "key": "field",
+    "name": {
+     "en": "Military field day",
+     "he": "יום שטח צבאי"
+    }
+   },
+   {
+    "key": "offroad",
+    "name": {
+     "en": "Off-road riding day",
+     "he": "יום רכיבת שטח"
+    }
+   }
+  ],
+  "foods": [
+   {
+    "ingredient": "rice",
+    "state": "dry",
+    "grams": {
+     "light": 80,
+     "standard": 110,
+     "high": 140,
+     "field": null,
+     "offroad": null
+    }
+   },
+   {
+    "ingredient": "pasta",
+    "state": "dry",
+    "grams": {
+     "light": 80,
+     "standard": 110,
+     "high": 140,
+     "field": null,
+     "offroad": null
+    }
+   },
+   {
+    "ingredient": "potatoes",
+    "state": "raw",
+    "grams": {
+     "light": 300,
+     "standard": 450,
+     "high": 600,
+     "field": null,
+     "offroad": null
+    }
+   },
+   {
+    "ingredient": "sweet-potatoes",
+    "state": "raw",
+    "grams": {
+     "light": 300,
+     "standard": 450,
+     "high": 600,
+     "field": null,
+     "offroad": null
+    }
+   }
+  ]
+ },
+ "fuel_selector": {
+  "status": "provisional",
+  "note": {
+   "en": "Draft matching of options to time windows, pending coach approval. Nutrition values are pending.",
+   "he": "טיוטה של התאמת אפשרויות לחלונות זמן, ממתינה לאישור המאמנת. ערכים תזונתיים ממתינים."
+  },
+  "workouts": [
+   {
+    "key": "upper",
+    "name": {
+     "en": "Upper",
+     "he": "פלג גוף עליון"
+    }
+   },
+   {
+    "key": "lower",
+    "name": {
+     "en": "Lower",
+     "he": "פלג גוף תחתון"
+    }
+   },
+   {
+    "key": "hybrid",
+    "name": {
+     "en": "Hybrid",
+     "he": "היברידי"
+    }
+   },
+   {
+    "key": "anaerobic_run",
+    "name": {
+     "en": "Anaerobic run",
+     "he": "ריצה אנאירובית"
+    }
+   },
+   {
+    "key": "aerobic_run",
+    "name": {
+     "en": "Aerobic run",
+     "he": "ריצה אירובית"
+    }
+   },
+   {
+    "key": "offroad",
+    "name": {
+     "en": "Off-road motorcycle riding",
+     "he": "רכיבת אופנוע שטח"
+    }
+   }
+  ],
+  "windows": [
+   {
+    "key": "15-30",
+    "name": {
+     "en": "15–30 minutes",
+     "he": "15–30 דקות"
+    }
+   },
+   {
+    "key": "60-90",
+    "name": {
+     "en": "60–90 minutes",
+     "he": "60–90 דקות"
+    }
+   },
+   {
+    "key": "2-3h",
+    "name": {
+     "en": "2–3 hours",
+     "he": "2–3 שעות"
+    }
+   }
+  ],
+  "availability": [
+   {
+    "key": "home",
+    "name": {
+     "en": "At home",
+     "he": "בבית"
+    }
+   },
+   {
+    "key": "base",
+    "name": {
+     "en": "On base",
+     "he": "בבסיס"
+    }
+   },
+   {
+    "key": "road",
+    "name": {
+     "en": "On the road",
+     "he": "בדרך"
+    }
+   }
+  ],
+  "skip_if_full_meal_within_h": 3,
+  "skip_note": {
+   "en": "You ate a full meal recently, so extra food isn't needed. Drink water.",
+   "he": "אכלת ארוחה מלאה לא מזמן, אז אין צורך באוכל נוסף. שתו מים."
+  },
+  "options": [
+   {
+    "key": "banana",
+    "name": {
+     "en": "Banana",
+     "he": "בננה"
+    },
+    "windows": [
+     "15-30",
+     "60-90"
+    ],
+    "availability": [
+     "home",
+     "base",
+     "road"
+    ],
+    "why": {
+     "en": "Quick carbohydrate, easy to digest close to training.",
+     "he": "פחמימה מהירה וקלה לעיכול קרוב לאימון."
+    },
+    "estimate": null
+   },
+   {
+    "key": "dates",
+    "name": {
+     "en": "Dates",
+     "he": "תמרים"
+    },
+    "windows": [
+     "15-30"
+    ],
+    "availability": [
+     "home",
+     "base",
+     "road"
+    ],
+    "why": {
+     "en": "Small, portable, fast carbohydrate.",
+     "he": "קטן, נייד, פחמימה מהירה."
+    },
+    "estimate": null
+   },
+   {
+    "key": "rice-cakes-honey",
+    "name": {
+     "en": "Rice cakes with honey",
+     "he": "פריכיות אורז עם דבש"
+    },
+    "windows": [
+     "15-30",
+     "60-90"
+    ],
+    "availability": [
+     "home",
+     "base"
+    ],
+    "why": {
+     "en": "Light carbohydrate with almost no fat or fibre.",
+     "he": "פחמימה קלה כמעט בלי שומן וסיבים."
+    },
+    "estimate": null
+   },
+   {
+    "key": "skyr-banana",
+    "name": {
+     "en": "Skyr and banana",
+     "he": "סקיר ובננה"
+    },
+    "windows": [
+     "60-90"
+    ],
+    "availability": [
+     "home",
+     "base"
+    ],
+    "why": {
+     "en": "Carbohydrate with some protein, with time to digest.",
+     "he": "פחמימה עם מעט חלבון, עם זמן לעיכול."
+    },
+    "estimate": null
+   },
+   {
+    "key": "chicken-sandwich",
+    "name": {
+     "en": "Chicken sandwich",
+     "he": "כריך עוף"
+    },
+    "windows": [
+     "60-90",
+     "2-3h"
+    ],
+    "availability": [
+     "home",
+     "base",
+     "road"
+    ],
+    "why": {
+     "en": "A small meal with carbohydrate and protein.",
+     "he": "ארוחה קטנה עם פחמימה וחלבון."
+    },
+    "estimate": null
+   },
+   {
+    "key": "oatmeal",
+    "name": {
+     "en": "Oatmeal",
+     "he": "דייסת שיבולת שועל"
+    },
+    "recipe": "oats",
+    "windows": [
+     "60-90",
+     "2-3h"
+    ],
+    "availability": [
+     "home"
+    ],
+    "why": {
+     "en": "Steady carbohydrate when there is time to digest.",
+     "he": "פחמימה יציבה כשיש זמן לעיכול."
+    },
+    "estimate": null
+   },
+   {
+    "key": "chicken-rice-meal",
+    "name": {
+     "en": "Full meal with chicken and rice",
+     "he": "ארוחה מלאה עם עוף ואורז"
+    },
+    "windows": [
+     "2-3h"
+    ],
+    "availability": [
+     "home",
+     "base"
+    ],
+    "why": {
+     "en": "A complete meal, eaten early enough to digest.",
+     "he": "ארוחה מלאה, מוקדם מספיק כדי לעכל."
+    },
+    "estimate": null
+   }
+  ]
+ },
+ "pre_post": {
+  "status": "missing",
+  "pre": [],
+  "post": [],
+  "note": {
+   "en": "Pre- and post-workout recommendations are coming from the coach.",
+   "he": "המלצות לפני ואחרי אימון יגיעו מהמאמנת."
+  }
+ },
+ "base_field_guide": {
+  "status": "missing",
+  "sections": [
+   {
+    "key": "plate",
+    "title": {
+     "en": "Building a balanced cafeteria plate",
+     "he": "בניית צלחת מאוזנת בחדר האוכל"
+    },
+    "body": null
+   },
+   {
+    "key": "protein",
+    "title": {
+     "en": "Choosing protein sources",
+     "he": "בחירת מקורות חלבון"
+    },
+    "body": null
+   },
+   {
+    "key": "carbs",
+    "title": {
+     "en": "Choosing carbohydrate portions",
+     "he": "בחירת מנות פחמימה"
+    },
+    "body": null
+   },
+   {
+    "key": "veg",
+    "title": {
+     "en": "Selecting vegetables",
+     "he": "בחירת ירקות"
+    },
+    "body": null
+   },
+   {
+    "key": "fats",
+    "title": {
+     "en": "Adjusting added fats and sauces",
+     "he": "התאמת שומנים ורטבים"
+    },
+    "body": null
+   },
+   {
+    "key": "fried",
+    "title": {
+     "en": "When only fried food is available",
+     "he": "כשיש רק אוכל מטוגן"
+    },
+    "body": null
+   },
+   {
+    "key": "small-protein",
+    "title": {
+     "en": "When the protein portion is small",
+     "he": "כשמנת החלבון קטנה"
+    },
+    "body": null
+   },
+   {
+    "key": "no-time",
+    "title": {
+     "en": "When there is no time for lunch",
+     "he": "כשאין זמן לארוחת צהריים"
+    },
+    "body": null
+   },
+   {
+    "key": "field-days",
+    "title": {
+     "en": "Nutrition during long field days",
+     "he": "תזונה בימי שטח ארוכים"
+    },
+    "body": null
+   }
+  ]
+ },
+ "hand_portions": {
+  "status": "approved",
+  "portions_status": "missing",
+  "items": [
+   {
+    "key": "palm",
+    "food": {
+     "en": "Protein",
+     "he": "חלבון"
+    },
+    "hand": {
+     "en": "Palm-sized",
+     "he": "בגודל כף יד"
+    },
+    "per_meal": null
+   },
+   {
+    "key": "cupped",
+    "food": {
+     "en": "Carbohydrates",
+     "he": "פחמימות"
+    },
+    "hand": {
+     "en": "Cupped hand",
+     "he": "כף יד קעורה"
+    },
+    "per_meal": null
+   },
+   {
+    "key": "fist",
+    "food": {
+     "en": "Vegetables",
+     "he": "ירקות"
+    },
+    "hand": {
+     "en": "Fist-sized",
+     "he": "בגודל אגרוף"
+    },
+    "per_meal": null
+   },
+   {
+    "key": "thumb",
+    "food": {
+     "en": "Added fats",
+     "he": "שומן מוסף"
+    },
+    "hand": {
+     "en": "Thumb-sized",
+     "he": "בגודל אגודל"
+    },
+    "per_meal": null
+   }
+  ]
+ },
+ "emergency_checklist": {
+  "status": "provisional",
+  "items": [
+   {
+    "key": "water",
+    "name": {
+     "en": "Water bottle",
+     "he": "בקבוק מים"
+    }
+   },
+   {
+    "key": "fruit",
+    "name": {
+     "en": "Fruit",
+     "he": "פרי"
+    }
+   },
+   {
+    "key": "dates",
+    "name": {
+     "en": "Dates",
+     "he": "תמרים"
+    }
+   },
+   {
+    "key": "nuts",
+    "name": {
+     "en": "Nuts",
+     "he": "אגוזים"
+    }
+   },
+   {
+    "key": "crackers",
+    "name": {
+     "en": "Crackers",
+     "he": "קרקרים"
+    }
+   },
+   {
+    "key": "tuna",
+    "name": {
+     "en": "Canned tuna",
+     "he": "טונה בקופסה"
+    }
+   },
+   {
+    "key": "sandwiches",
+    "name": {
+     "en": "Prepared sandwiches",
+     "he": "כריכים מוכנים"
+    }
+   },
+   {
+    "key": "yogurt",
+    "name": {
+     "en": "Refrigerated yogurt",
+     "he": "יוגורט בקירור"
+    }
+   },
+   {
+    "key": "containers",
+    "name": {
+     "en": "Meal prep containers",
+     "he": "קופסאות הכנה מראש"
+    }
+   }
+  ]
+ },
+ "hydration": {
+  "status": "provisional",
+  "daily_ml": 3000,
+  "bottle_sizes_ml": [
+   250,
+   500,
+   750
+  ],
+  "sweat_rate_note": {
+   "en": "Sweat rate is an estimate, not an automatic prescription for how much to drink.",
+   "he": "קצב ההזעה הוא הערכה, לא מרשם אוטומטי לכמות השתייה."
+  }
+ }
+}

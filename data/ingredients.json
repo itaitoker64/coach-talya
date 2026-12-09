@@ -1,0 +1,414 @@
+{
+ "schema": "coach-talya/ingredients@1",
+ "version": "2026-12-09.1",
+ "aisles": {
+  "produce": [
+   "Produce",
+   "ירקות ופירות"
+  ],
+  "meat_fish": [
+   "Meat & fish",
+   "בשר ודגים"
+  ],
+  "dairy_eggs": [
+   "Dairy & eggs",
+   "מוצרי חלב וביצים"
+  ],
+  "grains": [
+   "Grains & pasta",
+   "דגנים ופסטה"
+  ],
+  "bakery": [
+   "Bakery",
+   "מאפייה"
+  ],
+  "pantry": [
+   "Pantry",
+   "מזווה"
+  ],
+  "other": [
+   "Other",
+   "אחר"
+  ]
+ },
+ "ingredients": [
+  {
+   "key": "chicken-breast",
+   "name": "Chicken breast",
+   "name_he": "חזה עוף",
+   "aisle": "meat_fish",
+   "default_state": "raw",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "beef-sirloin",
+   "name": "Beef sirloin",
+   "name_he": "סינטה בקר",
+   "aisle": "meat_fish",
+   "default_state": "raw",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "lean-ground-beef",
+   "name": "Lean ground beef",
+   "name_he": "בשר בקר טחון רזה",
+   "aisle": "meat_fish",
+   "default_state": "raw",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "salmon",
+   "name": "Salmon",
+   "name_he": "סלמון",
+   "aisle": "meat_fish",
+   "default_state": "raw",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "tuna-canned",
+   "name": "Canned tuna",
+   "name_he": "טונה בקופסה",
+   "aisle": "pantry",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "eggs",
+   "name": "Eggs",
+   "name_he": "ביצים",
+   "aisle": "dairy_eggs",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "cottage-cheese",
+   "name": "Cottage cheese",
+   "name_he": "קוטג'",
+   "aisle": "dairy_eggs",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "yogurt",
+   "name": "Yogurt",
+   "name_he": "יוגורט",
+   "aisle": "dairy_eggs",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "skyr",
+   "name": "Skyr",
+   "name_he": "סקיר",
+   "aisle": "dairy_eggs",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "rice",
+   "name": "Rice",
+   "name_he": "אורז",
+   "aisle": "grains",
+   "default_state": "dry",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "pasta",
+   "name": "Pasta",
+   "name_he": "פסטה",
+   "aisle": "grains",
+   "default_state": "dry",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "noodles",
+   "name": "Noodles",
+   "name_he": "נודלס",
+   "aisle": "grains",
+   "default_state": "dry",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "oats",
+   "name": "Oats",
+   "name_he": "שיבולת שועל",
+   "aisle": "grains",
+   "default_state": "dry",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "granola",
+   "name": "Granola",
+   "name_he": "גרנולה",
+   "aisle": "grains",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "whole-grain-bread",
+   "name": "Whole-grain bread",
+   "name_he": "לחם מלא",
+   "aisle": "bakery",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "tortilla",
+   "name": "Tortilla",
+   "name_he": "טורטייה",
+   "aisle": "bakery",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "rice-cakes",
+   "name": "Rice cakes",
+   "name_he": "פריכיות אורז",
+   "aisle": "pantry",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "crackers",
+   "name": "Crackers",
+   "name_he": "קרקרים",
+   "aisle": "pantry",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "potatoes",
+   "name": "Potatoes",
+   "name_he": "תפוחי אדמה",
+   "aisle": "produce",
+   "default_state": "raw",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "sweet-potatoes",
+   "name": "Sweet potatoes",
+   "name_he": "בטטה",
+   "aisle": "produce",
+   "default_state": "raw",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "vegetables",
+   "name": "Vegetables",
+   "name_he": "ירקות",
+   "aisle": "produce",
+   "default_state": "raw",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "avocado",
+   "name": "Avocado",
+   "name_he": "אבוקדו",
+   "aisle": "produce",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "banana",
+   "name": "Banana",
+   "name_he": "בננה",
+   "aisle": "produce",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "dates",
+   "name": "Dates",
+   "name_he": "תמרים",
+   "aisle": "produce",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "honey",
+   "name": "Honey",
+   "name_he": "דבש",
+   "aisle": "pantry",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "nuts",
+   "name": "Nuts",
+   "name_he": "אגוזים",
+   "aisle": "pantry",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  },
+  {
+   "key": "olive-oil",
+   "name": "Olive oil",
+   "name_he": "שמן זית",
+   "aisle": "pantry",
+   "default_state": "as_sold",
+   "per_100g": {
+    "raw": null,
+    "cooked": null
+   },
+   "cooked_yield": null,
+   "status": "pending",
+   "source": ""
+  }
+ ]
+}

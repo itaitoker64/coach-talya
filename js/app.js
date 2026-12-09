@@ -7,6 +7,10 @@ import { renderToday } from './screens/today.js';
 import { renderTraining, renderPlanWorkout, renderExercises, renderExercise } from './screens/training.js';
 import { renderSession } from './screens/session.js';
 import { renderNutrition } from './screens/nutrition.js';
+import { renderRecipes, renderRecipe, renderRecipeEdit } from './screens/recipes.js';
+import { renderMealPrep, renderShopping } from './screens/mealprep.js';
+import { renderTools } from './screens/tools.js';
+import { renderGuides } from './screens/guides.js';
 import { renderProgress } from './screens/progress.js';
 import { renderProfile, renderWelcome, renderAuth } from './screens/profile.js';
 
@@ -18,6 +22,13 @@ const ROUTES = {
   exercise: renderExercise,
   workout: renderSession,
   nutrition: renderNutrition,
+  recipes: renderRecipes,
+  recipe: renderRecipe,
+  'recipe-edit': renderRecipeEdit,
+  'meal-prep': renderMealPrep,
+  shopping: renderShopping,
+  tools: renderTools,
+  guides: renderGuides,
   progress: renderProgress,
   profile: renderProfile,
 };
@@ -28,7 +39,10 @@ const NAV = [
   ['progress', 'navProgress', 'progress'],
   ['profile', 'navProfile', 'profile'],
 ];
-const TAB_OF = { 'plan-workout': 'training', exercises: 'training', exercise: 'training', workout: 'training' };
+const TAB_OF = {
+  'plan-workout': 'training', exercises: 'training', exercise: 'training', workout: 'training',
+  recipes: 'nutrition', recipe: 'nutrition', 'recipe-edit': 'nutrition', 'meal-prep': 'nutrition', shopping: 'nutrition', tools: 'nutrition', guides: 'nutrition',
+};
 
 function renderShell(showNav = true) {
   applyLang();

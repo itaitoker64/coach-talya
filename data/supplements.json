@@ -1,0 +1,41 @@
+{
+ "schema": "coach-talya/supplements@1",
+ "version": "2026-12-09.1",
+ "supplements": [
+  {
+   "key": "creatine",
+   "name": "Creatine monohydrate",
+   "name_he": "קריאטין מונוהידרט",
+   "status": "provisional",
+   "purpose": null,
+   "purpose_he": null,
+   "dose": 5,
+   "unit": "g",
+   "frequency": "daily",
+   "start_week": 5,
+   "rules": [
+    {
+     "en": "Every day, including rest days",
+     "he": "כל יום, כולל ימי מנוחה"
+    },
+    {
+     "en": "No loading phase",
+     "he": "בלי שלב העמסה"
+    },
+    {
+     "en": "No double dose after a missed day",
+     "he": "לא מכפילים מנה אחרי יום שהוחמץ"
+    }
+   ],
+   "requires": [
+    "coach_confirmation",
+    "medical_suitability"
+   ],
+   "education": null,
+   "weight_note": {
+    "en": "Body weight can rise after starting creatine because of extra body water, not body fat.",
+    "he": "משקל הגוף יכול לעלות אחרי התחלת קריאטין בגלל מים בגוף, לא בגלל שומן."
+   }
+  }
+ ]
+}

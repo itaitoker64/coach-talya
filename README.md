@@ -3,8 +3,8 @@
 Hybrid-performance training app: a 12-week coach-led program (strength, running, hybrid sessions, recovery) with
 nutrition tracking and AI for meal photos and progress photos. English and Hebrew. Installable web app (PWA).
 
-This is **Phase 1** of the product spec: athlete side, program structure, workout logging, basic progress.
-Coach screens and Phases 2–4 are not built yet.
+Built so far: **Phase 1** (athlete side, program, workout logging, basic progress) and **Phase 2** (hybrid nutrition,
+plus the data architecture for Garmin and supplements). Coach screens and Phases 3–4 are not built yet.
 
 ## What it does
 
@@ -19,11 +19,28 @@ Coach screens and Phases 2–4 are not built yet.
 - **Nutrition** — daily targets (editable, marked provisional), water, five meal slots. Meal photo → AI estimate of each
   food (grams, calories, macros), editable before saving and labelled as an AI estimate. Manual entry. No red / guilt
   indicators.
+- **Recipes** — library from `data/recipes.json` (breakfast, lunch meal prep, fresh dinner, snacks, performance fuel),
+  search, favorites, scaling by servings, raw/cooked/dry weights, substitutions, storage and freezing, editor. Values the
+  coach has not verified show as *pending coach approval* and are not counted in the day's totals.
+- **Meal prep** — choose recipes and servings → consolidated ingredients, use-by date, prepared portions that are eaten
+  one at a time (each logs a meal).
+- **Shopping list** — from a recipe or a meal prep; the same ingredient in the same state merges into one line, grouped
+  by aisle.
+- **Tools** — Performance Fuel Selector (workout, time until training, food available, time since last meal), fuel
+  adjustment of a recipe's carbohydrate by day type, raw ↔ cooked portion calculator, sweat rate.
+- **Guides** — base & field nutrition with hand portions, emergency food checklist, before/after training.
+- **Supplements** — creatine (planned week 5, 5 g daily): inactive until coach *and* medical confirmation, then daily
+  adherence; its start date is marked on the weight and strength charts.
+- **Watch data** — Garmin is not connected yet (see `docs/GARMIN.md`). A `.tcx` file can be imported; it is matched to
+  the planned workout and its intervals and heart rate are shown. After a workout the athlete enters only effort,
+  fatigue and pain. Weekly report for the coach on Progress.
 - **Progress** — adherence, weight with weekly average, waist, strength (estimated 1RM, sets of up to 12 reps),
   3 km time, progress photos with AI body-fat estimate (range, labelled as estimate) and a before/after view.
 - **Profile** — profile, language, program start date, data export, sign out.
 
-Program content is never hard-coded in screens: it lives in `data/program-hybrid-12wk.json` as a template that is
+Coaching content is never hard-coded in screens. Recipes, ingredients, guides and supplement protocols live in
+`data/*.json`, maintained in this repository by the coach (see `data/README.md` for the format and the update rules).
+The program lives in `data/program-hybrid-12wk.json` as a template that is
 copied into the athlete's own tables, and is then editable in the app. Each item carries `approved`, `provisional` or
 `missing`; content the coach has not supplied yet shows as "coming from the coach".
 
@@ -33,12 +50,17 @@ Each user signs in (email + password). Data lives in Supabase Postgres with row-
 only their own rows; a coach linked to an athlete in `coach_athletes` can read and write that athlete's rows. Photos go to
 a private storage bucket under the user's own folder. Photos are sent to Gemini only for the moment of analysis.
 
+**Real body photos are switched off for now** (`REAL_PHOTOS_OK = false` in `js/config.js`): the Progress screen asks for
+test images only. Switch it on only after Supabase login and the private photo bucket are running and have been
+checked on the live site.
+
 ## Setup
 
 ### 1. Supabase (once)
 
-1. Supabase → your project → **SQL Editor** → paste all of `supabase/migrations/0001_init.sql` → Run.
-   It is safe to run again.
+1. Supabase → your project → **SQL Editor** → paste all of `supabase/migrations/0001_init.sql` → Run, then the same
+   with `0002_nutrition_wearables.sql`. **Both are required** — the app writes columns that 0002 adds. Both are safe to
+   run again.
 2. **Authentication → URL Configuration**: set *Site URL* to the Vercel URL, and add it to *Redirect URLs*
    (used by the confirmation and password-reset emails).
 3. **Project Settings → API**: copy the *anon / publishable* key into `js/config.js` (`SUPABASE_ANON_KEY`).
@@ -54,6 +76,8 @@ With an empty key the app runs in **local mode** (data in the browser only, no l
    - `APP_PASSCODE` — recommended; otherwise anyone with the URL can use the Gemini key. Enter the same code once in
      the app under Profile → AI passcode.
    - `GEMINI_MODEL` — optional, defaults to `gemini-2.5-flash`.
+   - Never add the Supabase *service-role* key to the browser code. When the Garmin sync is built it goes in Vercel
+     environment variables only.
 3. Redeploy after adding variables. On the phone: open the URL → Share / menu → **Add to Home Screen**.
 
 ## Structure
@@ -70,16 +94,24 @@ With an empty key the app runs in **local mode** (data in the browser only, no l
 | `js/i18n.js` | English and Hebrew text |
 | `js/vendor/supabase.js` | supabase-js 2.120.0 (UMD, vendored — no build step) |
 | `data/program-hybrid-12wk.json` | The 12-week program template |
+| `data/recipes.json`, `ingredients.json`, `nutrition-guides.json`, `supplements.json` | Coaching content (see `data/README.md`) |
+| `js/content.js` | Loads the content files; copies recipes into the athlete's library |
+| `js/nutrition-logic.js`, `js/wearables.js` | Pure calculations (scaling, shopping merge, fuel, sweat rate, activity matching, TCX, weekly report) |
 | `supabase/migrations/0001_init.sql` | Tables, row-level security, storage bucket |
+| `supabase/migrations/0002_nutrition_wearables.sql` | Recipes, meal prep, shopping, supplements, wearable data, wellness, weekly reports |
+| `docs/GARMIN.md` | Garmin options researched and the integration plan |
 | `api/ai.js` | Vercel function that holds the Gemini key |
 | `sw.js` | Offline shell cache |
 
 ## Test
 
 ```bash
-node tests/e2e.cjs
+node tests/content.mjs   # the content files are valid
+node tests/unit.mjs      # calculations
+node tests/e2e.cjs       # the app in a browser
 ```
 
-Runs the Phase 1 flow in a phone-sized Chromium, local mode, AI stubbed: onboarding, logging a strength workout,
+`e2e.cjs` runs the Phase 1 and Phase 2 flow in a phone-sized Chromium, local mode, AI stubbed: onboarding, logging a strength workout,
 warm-up sets, moving a workout, the run timer, the plan editor, previous performance, nutrition and meal photo, progress
-and photos, Hebrew layout. Screenshots go to `tests/shots/` (or `$SHOTS`). Needs Playwright with Chromium.
+and photos, recipes, scaling, meal prep, shopping list, fuel tools, sweat rate, guides, creatine confirmation, watch
+file import, Hebrew layout. It injects one TEST recipe with values (inside the test only) so the calculators run. Screenshots go to `tests/shots/` (or `$SHOTS`). Needs Playwright with Chromium.

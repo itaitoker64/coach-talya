@@ -7,6 +7,9 @@ import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, num, fmt, lineChart, photoPicker, bindPicker, blobToB64, blobUrl, busy, mmss, parseMmss, ltr } from '../ui.js';
 import { saveWeight } from './today.js';
 import { aiErrorText } from './nutrition.js';
+import { renderWatchCard, renderWeeklyReport } from './watch.js';
+import { loadSupplementContent, tx } from '../content.js';
+import { REAL_PHOTOS_OK } from '../config.js';
 
 const ms = (iso) => new Date(iso + 'T12:00:00').getTime();
 const shortDate = (iso) => fmtDate(iso, { day: 'numeric', month: 'short' });
@@ -16,12 +19,18 @@ export async function renderProgress(params) {
   const uid = data.userId();
   const b = ctx.bundle;
   const today = isoDate();
-  const [measurements, photos, setLogs, sessions] = await Promise.all([
+  const [measurements, photos, setLogs, sessions, supplements, suppContent] = await Promise.all([
     data.list('measurements', { athlete_id: uid }, 'date'),
     data.list('progress_photos', { athlete_id: uid }, 'date'),
     data.list('set_logs', { athlete_id: uid, done: true }),
     data.list('workout_sessions', { athlete_id: uid }),
+    data.list('supplements', { athlete_id: uid }),
+    loadSupplementContent(),
   ]);
+  // Supplement start dates are event markers on the weight and strength charts (spec §20).
+  const started = supplements.filter((x) => x.start_date && x.coach_confirmed_at && x.medical_cleared_at);
+  const markers = started.map((x) => ({ x: ms(x.start_date), label: settings.lang === 'he' && x.name_he ? x.name_he.split(' ')[0] : x.name.split(' ')[0] }));
+  const markerNotes = started.map((x) => suppContent.supplements.find((c) => c.key === x.template_key)?.weight_note).filter(Boolean);
   photos.sort((a, b) => (a.date === b.date ? (a.created_at < b.created_at ? -1 : 1) : a.date < b.date ? -1 : 1));
   const weights = measurements.filter((m) => m.kind === 'weight');
   const waists = measurements.filter((m) => m.kind === 'waist');
@@ -95,7 +104,8 @@ export async function renderProgress(params) {
       ${(weights.length >= 2 && lineChart([
         { points: weights.map((w) => ({ x: ms(w.date), y: num(w.value) })), cls: 'muted-line' },
         { points: weeklyAvg.map((w) => ({ x: ms(addDays(w.date, 3)), y: w.avg })), cls: 'accent' },
-      ], { fmtX: (x) => shortDate(isoDate(new Date(x))) })) || `<p class="muted small">${esc(t('needTwoPoints'))}</p>`}
+      ], { fmtX: (x) => shortDate(isoDate(new Date(x))), markers })) || `<p class="muted small">${esc(t('needTwoPoints'))}</p>`}
+      ${markerNotes.map((n) => `<p class="small notice">${esc(tx(n))}</p>`).join('')}
       ${weeklyAvg.length ? `<p class="small muted">${esc(t('weightNote'))}</p>
         <div class="week-avgs">${weeklyAvg.slice(-6).reverse().map((w) => `<div><span class="muted small">${esc(shortDate(w.date))}</span><b>${fmt(w.avg)}</b><span class="muted small">n=${w.n}</span></div>`).join('')}</div>` : ''}
     </section>
@@ -117,10 +127,13 @@ export async function renderProgress(params) {
       }).join('')}</select>
       ${pr ? `<div class="big-stat"><span class="value">${isBodyweight ? pr.v : fmt(pr.v)}</span>
         <span class="label">${esc(isBodyweight ? t('bestReps') : t('bestE1rm'))}<small class="muted">${esc(shortDate(pr.d))} · ${ltr(`${fmt(pr.w)}×${pr.r}`)}</small></span></div>` : ''}
-      ${lineChart([{ points: strengthPts, cls: 'accent' }], { fmtX: (x) => shortDate(isoDate(new Date(x))) }) ||
+      ${lineChart([{ points: strengthPts, cls: 'accent' }], { fmtX: (x) => shortDate(isoDate(new Date(x))), markers }) ||
         `<p class="muted small">${esc(t('strengthEmpty'))}</p>`}
       ${!isBodyweight && pr ? `<p class="muted small">${esc(t('e1rmNote'))}</p>` : ''}
     </section>
+
+    <section class="card" id="weekly-report"></section>
+    <section class="card" id="watch-card"></section>
 
     <section class="card">
       <h2>${esc(t('run3k'))}</h2>
@@ -134,6 +147,7 @@ export async function renderProgress(params) {
 
     <section class="card">
       <h2>${esc(t('progressPhotos'))}</h2>
+      ${REAL_PHOTOS_OK ? '' : `<p class="notice" id="test-photos-only">${esc(t('testPhotosOnly'))}</p>`}
       <p class="muted small">${esc(t('checkinHint'))}</p>
       <div class="photo-pair">${photoPicker('front-file', t('front'))}${photoPicker('side-file', t('side'))}</div>
       <button class="btn primary block" id="photo-analyze">${esc(t('analyzePhotos'))}</button>
@@ -156,6 +170,8 @@ export async function renderProgress(params) {
   };
   main().querySelectorAll('details.scan').forEach((d) => d.addEventListener('toggle', () => d.open && d.querySelectorAll('img[data-photo]').forEach(loadImg)));
   if (photos.length >= 2) renderCompare(photos, 0, photos.length - 1, loadImg);
+  renderWatchCard(document.getElementById('watch-card'));
+  renderWeeklyReport(document.getElementById('weekly-report'));
 
   document.getElementById('ex-pick')?.addEventListener('change', (e) => (location.hash = '#progress?ex=' + e.target.value));
   document.getElementById('w-form').addEventListener('submit', async (e) => {

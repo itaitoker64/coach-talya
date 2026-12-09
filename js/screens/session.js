@@ -5,6 +5,7 @@ import { itemsByDate, ensureSession, setStatus, reschedule, previousSets, workou
 import { addDays, isoDate } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, num, numOrNull, fmt, mmss, parseMmss, statusChip, cue, keepAwake, ltr } from '../ui.js';
+import { parseTcx, intervalStats } from '../wearables.js';
 
 export async function renderSession(params) {
   const b = ctx.bundle;
@@ -23,6 +24,7 @@ export async function renderSession(params) {
   if (!tpl && !item.session) return void (location.hash = '#today');
 
   const status = item.session?.status || 'planned';
+  let wellness = item.session ? (await data.list('wellness_logs', { athlete_id: data.userId(), session_id: item.session.id }))[0] || null : null;
   const week = b ? weekOf(b.program, item.date) : null;
   const kind = tpl?.kind || 'strength';
 
@@ -37,7 +39,13 @@ export async function renderSession(params) {
     <div id="session-body"></div>
     <section class="card">
       <label class="field"><span>${esc(t('workoutNotes'))}</span><textarea id="s-notes" rows="3">${esc(item.session?.notes || '')}</textarea></label>
+      <p class="small muted">${esc(t('onlyWhatWatchCant'))}</p>
       <label class="field"><span>${esc(t('sessionRpe'))}</span><input id="s-rpe" type="number" inputmode="decimal" min="1" max="10" step="0.5" value="${esc(item.session?.rpe ?? '')}"></label>
+      <div class="grid3" id="wellness">
+        <label class="field"><span>${esc(t('fatigue15'))}</span><input data-w="fatigue" type="number" inputmode="numeric" min="1" max="5" value="${esc(wellness?.fatigue ?? '')}"></label>
+        <label class="field"><span>${esc(t('pain010'))}</span><input data-w="pain" type="number" inputmode="numeric" min="0" max="10" value="${esc(wellness?.pain ?? '')}"></label>
+        <label class="field"><span>${esc(t('painWhere'))}</span><input data-w="pain_area" value="${esc(wellness?.pain_area || '')}"></label>
+      </div>
       ${status === 'completed'
         ? `<p class="done-line">${icon('check')} ${esc(t('completedAt', new Date(item.session.completed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })))}</p>
            <button class="btn secondary block" id="reopen">${esc(t('reopen'))}</button>`
@@ -62,6 +70,17 @@ export async function renderSession(params) {
   };
   document.getElementById('s-notes').addEventListener('change', (e) => saveSession({ notes: e.target.value }));
   document.getElementById('s-rpe').addEventListener('change', (e) => saveSession({ rpe: numOrNull(e.target.value) }));
+  document.querySelectorAll('#wellness [data-w]').forEach((el) =>
+    el.addEventListener('change', async () => {
+      const s = await ensureSession(item);
+      const clamp = (v, lo, hi) => (v == null ? null : Math.min(hi, Math.max(lo, Math.round(v))));
+      const g = (k) => document.querySelector(`#wellness [data-w="${k}"]`).value;
+      wellness = await data.save('wellness_logs', {
+        ...(wellness || { date: item.date, session_id: s.id, soreness: null, mood: null, notes: '' }),
+        fatigue: clamp(numOrNull(g('fatigue')), 1, 5), pain: clamp(numOrNull(g('pain')), 0, 10), pain_area: g('pain_area').trim(),
+      });
+    }),
+  );
   document.getElementById('complete')?.addEventListener('click', async () => {
     await setStatus(item, 'completed');
     keepAwake(false);
@@ -301,6 +320,10 @@ async function renderRun(body, item) {
   const total = segs.reduce((a, s) => a + s.sec, 0);
   const log = item.session?.run_log || {};
   const intervals = log.intervals || Array.from({ length: plan.intervals || 0 }, () => ({}));
+  const activity = item.session
+    ? (await data.list('activities', { athlete_id: data.userId(), matched_session_id: item.session.id }, '-start_time'))[0] || null
+    : null;
+  const stats = activity ? intervalStats(activity, plan) : null;
 
   body.innerHTML = `
     <section class="card">
@@ -320,8 +343,28 @@ async function renderRun(body, item) {
       </div>
       <p class="muted small center">${esc(t('timerHint'))}</p>
     </section>` : ''}
-    <section class="card" id="run-log">
-      <h2>${esc(t('runLog'))}</h2>
+    <section class="card" id="watch-data">
+      <h2>${icon('watch')} ${esc(t('watchData'))}</h2>
+      ${activity ? `
+        <p class="small"><span class="source-chip">${esc(t('sources')[activity.source] || activity.source)}</span>
+          ${esc(new Date(activity.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</p>
+        <div class="stat-row" dir="ltr">
+          <div><small>${esc(t('durationMin'))}</small><b>${activity.duration_sec ? mmss(activity.duration_sec) : '–'}</b></div>
+          <div><small>${esc(t('distanceKm'))}</small><b>${activity.distance_m ? fmt(activity.distance_m / 1000, 2) : '–'}</b></div>
+          <div><small>${esc(t('avgPace'))}</small><b>${activity.avg_pace_sec_km ? mmss(activity.avg_pace_sec_km) : '–'}</b></div>
+          <div><small>${esc(t('avgHr'))}</small><b>${activity.avg_hr ?? '–'}</b></div>
+        </div>
+        ${kind === 'run_intervals' ? `
+          <p class="small">${esc(t('intervalsFound', stats.reps.length, stats.planned ?? '?'))}${stats.recovery_hr != null ? ` · ${esc(t('recoveryHr'))}: ${ltr(`−${stats.recovery_hr}`)}` : ''}</p>
+          ${stats.reps.length ? `<div class="table-wrap"><table class="items" dir="ltr" id="watch-intervals"><thead><tr><th>#</th><th>${esc(t('pace'))}</th><th>${esc(t('distanceM'))}</th><th>${esc(t('avgHr'))}</th><th>${esc(t('maxHr'))}</th></tr></thead>
+            <tbody>${stats.reps.map((r) => `<tr><td>${r.n}</td><td>${r.pace_sec_km ? mmss(r.pace_sec_km) : '–'}</td><td>${r.distance_m ?? '–'}</td><td>${r.avg_hr ?? '–'}</td><td>${r.max_hr ?? '–'}</td></tr>`).join('')}</tbody></table></div>` : ''}
+          <div id="watch-chart"></div>` : ''}
+        <button class="btn small secondary" id="unlink-activity">${esc(t('notThisRun'))}</button>`
+      : `<p class="small muted">${esc(t('watchNotConnected'))}</p>
+        <label class="btn secondary file-btn">${icon('upload')} ${esc(t('importTcx'))}<input type="file" id="tcx-file" accept=".tcx,application/vnd.garmin.tcx+xml,application/xml,text/xml" hidden></label>`}
+    </section>
+    <details class="card" id="run-log" ${activity ? '' : log.source === 'manual' && (log.duration_min || (log.intervals || []).some((i) => i.pace)) ? 'open' : ''}>
+      <summary><h2>${esc(t(activity ? 'manualLogAlso' : 'manualLog'))}</h2></summary>
       ${kind === 'run_intervals' ? `<div class="table-wrap"><table class="items intervals" dir="ltr">
           <thead><tr><th>#</th><th>${esc(t('pace'))}</th><th>${esc(t('distanceM'))}</th><th>${esc(t('avgHr'))}</th><th>RPE</th></tr></thead>
           <tbody>${intervals.map((iv, i) => `<tr data-i="${i}"><td>${i + 1}</td>
@@ -338,7 +381,7 @@ async function renderRun(body, item) {
         <label class="field"><span>${esc(t('avgPace'))}</span><input data-sum="avg_pace" placeholder="5:40" value="${esc(log.avg_pace ?? '')}"></label>
       </div>
       <p class="muted small">${esc(t('sourceManual'))}</p>
-    </section>`;
+    </details>`;
 
   const saveLog = async () => {
     const s = await ensureSession(item);
@@ -357,8 +400,8 @@ async function renderRun(body, item) {
   };
   body.querySelectorAll('#run-log input').forEach((el) => el.addEventListener('change', saveLog));
 
-  function drawIntervals(list) {
-    const box = document.getElementById('interval-chart');
+  function drawIntervals(list, boxId = 'interval-chart') {
+    const box = document.getElementById(boxId);
     if (!box || !list) return;
     const secs = list.map((iv) => parseMmss(iv.pace));
     const valid = secs.filter((x) => x != null);
@@ -372,6 +415,27 @@ async function renderRun(body, item) {
       <p class="small muted">${esc(t('spread'))}: ${ltr(mmss(worst - best))}</p>`;
   }
   drawIntervals(intervals);
+  if (stats?.reps.length >= 2) drawIntervals(stats.reps.map((r) => ({ pace: r.pace_sec_km ? mmss(r.pace_sec_km) : '' })), 'watch-chart');
+
+  document.getElementById('tcx-file')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    let row;
+    try {
+      row = parseTcx(await file.text());
+    } catch {
+      return void toast(t('tcxUnreadable'), true);
+    }
+    const s = await ensureSession(item);
+    const dup = row.external_id ? (await data.list('activities', { athlete_id: data.userId(), source: 'file', external_id: row.external_id }))[0] : null;
+    await data.save('activities', { ...(dup || {}), ...row, matched_session_id: s.id, match_status: 'confirmed', match_score: null, raw: null, file_path: null });
+    toast(t('watchImported'));
+    ctx.rerender();
+  });
+  document.getElementById('unlink-activity')?.addEventListener('click', async () => {
+    await data.save('activities', { ...activity, matched_session_id: null, match_status: 'rejected' });
+    ctx.rerender();
+  });
 
   if (!segs.length) return;
   // Timer

@@ -149,6 +149,15 @@ const ICONS = {
   down: '<path d="m6 9 6 6 6-6"/>',
   swap: '<path d="M16 3l4 4-4 4M20 7H8M8 21l-4-4 4-4M4 17h12"/>',
   edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/>',
+  book: '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5A2.5 2.5 0 0 0 6.5 24H20"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pill: '<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/>',
+  watch: '<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V2h6v4M9 18v4h6v-4M12 10v2l1.5 1"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
 };
 export const icon = (name) =>
   `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
@@ -186,7 +195,7 @@ export function macroBars(eaten, targets) {
 /**
  * Simple line chart. series: [{ points: [{x: Date-ms, y}], cls }]. Optional band: [{x, lo, hi}].
  */
-export function lineChart(series, { band = null, unit = '', height = 160, fmtX } = {}) {
+export function lineChart(series, { band = null, unit = '', height = 160, fmtX, markers = [] } = {}) {
   const pts = series.flatMap((s) => s.points);
   if (pts.length < 2) return '';
   const W = 340, H = height, PL = 34, PR = 10, PT = 10, PB = 22;
@@ -213,6 +222,8 @@ export function lineChart(series, { band = null, unit = '', height = 160, fmtX }
       <text class="tick" x="2" y="${Y(y1) + 4}">${fmt(y1)}${unit}</text>
       <text class="tick" x="2" y="${Y(y0) + 4}">${fmt(y0)}${unit}</text>
       ${bandSvg}${lines}
+      ${markers.filter((m) => m.x >= x0 && m.x <= x1).map((m) => `<line class="marker" x1="${X(m.x)}" y1="${PT}" x2="${X(m.x)}" y2="${H - PB}"/>
+        <text class="marker-label" x="${X(m.x) + 3}" y="${PT + 9}">${esc(m.label)}</text>`).join('')}
       <text class="tick" x="${PL}" y="${H - 6}">${esc(fx(x0))}</text>
       <text class="tick" x="${W - PR}" y="${H - 6}" text-anchor="end">${esc(fx(x1))}</text>
     </svg>`;

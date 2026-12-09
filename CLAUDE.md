@@ -1,20 +1,26 @@
 # Coach Talya — notes for Claude
 
 Plain HTML/CSS/JS, ES modules, no build step. Static files + `api/ai.js` on Vercel; data in Supabase.
-Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phase 1 (athlete side) is what exists.
+Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete side) and 2 (nutrition) exist.
 
 - **Spec rules that bind every change:** no program content hard-coded in screens (it comes from the tables, seeded
   from `data/program-hybrid-12wk.json`); keep `approved` / `provisional` / `missing` status visible; never invent
   prescriptions or nutrition values; AI estimates are labelled and editable; no red or guilt indicators for food;
   warm-up sets don't count toward volume; no HR zones from age formulas; planned and actual stay separate
   (`original_date` vs `scheduled_date`); wearable data separate from manual (`measurements.source`); no demo users.
+- **Coaching content** lives in `data/*.json`, edited in this repo by the coach/ChatGPT (`data/README.md` is the
+  contract). `null` = pending coach approval — never fill it in. Run `node tests/content.mjs` after any change there.
+- **Principle:** maximum information for the coach, minimum manual input for the athlete. Do not add manual inputs for
+  anything a watch measures; wearable rows carry `source`, `measured_at`, `synced_at`, `sync_status` (`docs/GARMIN.md`).
+- **Secrets:** Gemini key and any Supabase service-role key stay server-side (Vercel env). `integration_secrets` has RLS
+  with no policies on purpose. `REAL_PHOTOS_OK` stays `false` until auth and the private bucket are verified live.
 - **Data** goes through `js/data.js` only (`list/get/save/remove`, photos). Two backends: Supabase when
   `js/config.js` has a key, IndexedDB ("local mode") otherwise — the tests use local mode, so both must keep working.
-- **Schema** changes: new migration file in `supabase/migrations/`, idempotent, with RLS via `public.can_access()`.
+- **Schema** changes: new migration file in `supabase/migrations/` (the app needs all of them — currently 0001 and 0002), idempotent, with RLS via `public.can_access()`.
   The user pastes it into the SQL Editor. Test it on a local Postgres with the auth stub before handing it over.
 - Every user-facing string goes in `js/i18n.js` in **both** `en` and `he`. Hebrew is RTL: logical CSS properties,
   and wrap numbers that mix with text in `<bdi dir="ltr">` (`ltr()` in `ui.js`).
 - When adding a file the app loads, add it to `SHELL` in `sw.js` and bump `CACHE`.
-- Verify with `node tests/e2e.cjs` and `node --check` on changed JS. Look at the screenshots in both languages
+- Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs` and `node --check` on changed JS. Look at the screenshots in both languages
   before claiming a UI change works. Real Gemini and real Supabase have not been exercised from this environment —
   say so rather than claiming them verified.
