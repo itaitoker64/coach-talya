@@ -1,0 +1,244 @@
+// Small shared UI helpers: escaping, icons, toasts, images, charts.
+import { t } from './i18n.js';
+
+export const $ = (sel, root = document) => root.querySelector(sel);
+export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+export const main = () => document.getElementById('main');
+
+export const esc = (s) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const num = (x) => (Number.isFinite(parseFloat(x)) ? parseFloat(x) : 0);
+export const numOrNull = (x) => (x === '' || x == null || !Number.isFinite(parseFloat(x)) ? null : parseFloat(x));
+export const fmt = (x, d = 1) => {
+  const m = 10 ** d;
+  return (Math.round(num(x) * m) / m).toString();
+};
+export const ltr = (s) => `<bdi dir="ltr">${s}</bdi>`;
+
+export function mmss(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = String(sec % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
+
+/** "4:35" → 275 seconds; null when not a time. */
+export function parseMmss(str) {
+  const m = /^(\d{1,2}):([0-5]\d)$/.exec(String(str || '').trim());
+  return m ? +m[1] * 60 + +m[2] : null;
+}
+
+// ---------- object URLs for photos, released on every screen change ----------
+
+let liveUrls = [];
+export function blobUrl(blob) {
+  const u = URL.createObjectURL(blob);
+  liveUrls.push(u);
+  return u;
+}
+export function releaseUrls() {
+  liveUrls.forEach((u) => URL.revokeObjectURL(u));
+  liveUrls = [];
+}
+
+// ---------- feedback ----------
+
+let toastTimer;
+export function toast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (isError ? ' error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.className = 'toast'), isError ? 5000 : 2000);
+}
+
+export async function busy(btn, label, fn) {
+  const old = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = label;
+  btn.classList.add('loading');
+  try {
+    return await fn();
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = old;
+    btn.classList.remove('loading');
+  }
+}
+
+export function errorText(e) {
+  return String(e?.message || e?.error_description || e || 'Error').slice(0, 200);
+}
+
+// ---------- images ----------
+
+/** Shrinks a photo to at most `edge` px on the long side, as JPEG. */
+export async function downscale(file, edge = 1024, quality = 0.82) {
+  let src;
+  try {
+    src = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    src = new Image();
+    src.src = URL.createObjectURL(file);
+    await src.decode();
+  }
+  const scale = Math.min(1, edge / Math.max(src.width, src.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(src.width * scale);
+  c.height = Math.round(src.height * scale);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', quality));
+}
+
+export const blobToDataUrl = (blob) =>
+  new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+export const blobToB64 = async (blob) => (await blobToDataUrl(blob)).split(',')[1];
+
+export function photoPicker(id, label, opts = '') {
+  return `<label class="photo-pick" for="${id}">
+      <input type="file" id="${id}" accept="image/*" ${opts} hidden>
+      <img alt="" hidden>
+      <span class="photo-pick-label">${icon('camera')}<span>${esc(label)}</span></span>
+    </label>`;
+}
+
+/** Wires a photoPicker: shows the chosen photo and hands the downscaled blob to onPick. */
+export function bindPicker(id, onPick, edge) {
+  const input = document.getElementById(id);
+  const label = input.closest('.photo-pick');
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const blob = await downscale(file, edge);
+    const im = label.querySelector('img');
+    im.src = blobUrl(blob);
+    im.hidden = false;
+    label.classList.add('has-photo');
+    onPick(blob);
+  });
+}
+
+// ---------- pieces ----------
+
+const ICONS = {
+  today: '<path d="M8 2v3M16 2v3M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="m9 15 2 2 4-4"/>',
+  training: '<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>',
+  nutrition: '<path d="M7 2v9a2 2 0 0 1-4 0V2M5 11v11M17 2c-2 0-3 3-3 6s1 4 3 4v10"/>',
+  progress: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+  profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  camera: '<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
+  check: '<path d="m5 12 5 5L20 7"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  play: '<path d="M7 4v16l13-8z"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
+  skip: '<path d="M5 4l10 8-10 8zM19 5v14"/>',
+  water: '<path d="M12 2.5s-6 7-6 11.5a6 6 0 0 0 12 0C18 9.5 12 2.5 12 2.5z"/>',
+  scale: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 9a5 5 0 0 1 8 0l-3 3"/>',
+  run: '<circle cx="14" cy="4" r="2"/><path d="m7 21 3-6 3 2v5M6 12l3-4 4 1 3 4 3 1"/>',
+  move: '<path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/>',
+  chevronL: '<path d="m15 18-6-6 6-6"/>',
+  chevronR: '<path d="m9 18 6-6-6-6"/>',
+  up: '<path d="m18 15-6-6-6 6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  swap: '<path d="M16 3l4 4-4 4M20 7H8M8 21l-4-4 4-4M4 17h12"/>',
+  edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+};
+export const icon = (name) =>
+  `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+
+export const statusChip = (status) =>
+  status && status !== 'approved' ? `<span class="status-chip ${esc(status)}">${esc(t('status')[status] || status)}</span>` : '';
+
+export function confirmDialog(msg) {
+  return Promise.resolve(window.confirm(msg));
+}
+
+/** Macro progress — never red: food is information, not failure. */
+export function macroBars(eaten, targets) {
+  const rows = [
+    ['calories', t('calories'), t('kcal')],
+    ['protein', t('protein'), t('g')],
+    ['carbs', t('carbs'), t('g')],
+    ['fat', t('fat'), t('g')],
+  ];
+  return `<div class="macros">${rows
+    .map(([k, label, unit]) => {
+      const e = Math.round(num(eaten[k]));
+      const tg = Math.round(num(targets?.[k]));
+      const pct = tg ? Math.min(100, (e / tg) * 100) : 0;
+      const diff = tg - e;
+      const note = tg ? (diff >= 0 ? t('left', diff) : t('aboveTarget', -diff)) : '';
+      return `<div class="macro ${k}">
+          <div class="macro-top"><span>${esc(label)}</span><b>${ltr(`${e}${tg ? ` / ${tg}` : ''}`)} <small>${esc(unit)}</small></b></div>
+          ${tg ? `<div class="bar"><i style="width:${pct}%"></i></div><div class="small muted">${esc(note)}</div>` : ''}
+        </div>`;
+    })
+    .join('')}</div>`;
+}
+
+/**
+ * Simple line chart. series: [{ points: [{x: Date-ms, y}], cls }]. Optional band: [{x, lo, hi}].
+ */
+export function lineChart(series, { band = null, unit = '', height = 160, fmtX } = {}) {
+  const pts = series.flatMap((s) => s.points);
+  if (pts.length < 2) return '';
+  const W = 340, H = height, PL = 34, PR = 10, PT = 10, PB = 22;
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y).concat(band ? band.flatMap((b) => [b.lo, b.hi]) : []);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs);
+  if (x0 === x1) { x0 -= 1; x1 += 1; }
+  let y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const pad = Math.max(0.5, (y1 - y0) * 0.15);
+  y0 = Math.floor(y0 - pad); y1 = Math.ceil(y1 + pad);
+  const X = (x) => PL + ((x - x0) / (x1 - x0)) * (W - PL - PR);
+  const Y = (y) => PT + (1 - (y - y0) / (y1 - y0)) * (H - PT - PB);
+  const fx = fmtX || ((x) => new Date(x).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }));
+  const bandSvg = band && band.length > 1
+    ? `<polygon class="band" points="${band.map((b) => `${X(b.x)},${Y(b.hi)}`).join(' ')} ${[...band].reverse().map((b) => `${X(b.x)},${Y(b.lo)}`).join(' ')}"/>`
+    : '';
+  const lines = series.map((s) => {
+    const p = [...s.points].sort((a, b) => a.x - b.x);
+    return `<polyline class="line ${s.cls || ''}" points="${p.map((q) => `${X(q.x)},${Y(q.y)}`).join(' ')}"/>` +
+      (s.dots === false ? '' : p.map((q) => `<circle class="dot ${s.cls || ''}" cx="${X(q.x)}" cy="${Y(q.y)}" r="3.5"/>`).join(''));
+  }).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">
+      <line class="axis" x1="${PL}" y1="${H - PB}" x2="${W - PR}" y2="${H - PB}"/>
+      <text class="tick" x="2" y="${Y(y1) + 4}">${fmt(y1)}${unit}</text>
+      <text class="tick" x="2" y="${Y(y0) + 4}">${fmt(y0)}${unit}</text>
+      ${bandSvg}${lines}
+      <text class="tick" x="${PL}" y="${H - 6}">${esc(fx(x0))}</text>
+      <text class="tick" x="${W - PR}" y="${H - 6}" text-anchor="end">${esc(fx(x1))}</text>
+    </svg>`;
+}
+
+/** Wake lock during timers, where supported. */
+let wakeLock = null;
+export async function keepAwake(on) {
+  try {
+    if (on && !wakeLock && navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
+    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch { /* not available */ }
+}
+
+/** Short beep + vibration for timer transitions. */
+let audioCtx;
+export function cue(strong = false) {
+  navigator.vibrate?.(strong ? [300, 120, 300] : 200);
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.frequency.value = strong ? 880 : 660;
+    g.gain.value = 0.15;
+    o.connect(g).connect(audioCtx.destination);
+    o.start();
+    o.stop(audioCtx.currentTime + (strong ? 0.35 : 0.18));
+  } catch { /* no audio */ }
+}

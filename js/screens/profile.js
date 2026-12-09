@@ -1,0 +1,228 @@
+import * as data from '../data.js';
+import { ctx, refreshBundle } from '../ctx.js';
+import { seedProgram, startOfWeek } from '../program.js';
+import { isoDate, settings, saveSettings } from '../state.js';
+import { t, setLang } from '../i18n.js';
+import { main, esc, toast, numOrNull, busy, errorText } from '../ui.js';
+
+function profileFields(p) {
+  return `
+    <label class="field"><span>${esc(t('displayName'))}</span><input name="display_name" value="${esc(p.display_name || '')}" required></label>
+    <div class="grid3">
+      <label class="field"><span>${esc(t('sex'))}</span><select name="sex"><option value=""></option>
+        <option value="male" ${p.sex === 'male' ? 'selected' : ''}>${esc(t('male'))}</option>
+        <option value="female" ${p.sex === 'female' ? 'selected' : ''}>${esc(t('female'))}</option></select></label>
+      <label class="field"><span>${esc(t('birthDate'))}</span><input name="birth_date" type="date" value="${esc(p.birth_date || '')}"></label>
+      <label class="field"><span>${esc(t('heightCm'))}</span><input name="height_cm" type="number" inputmode="numeric" min="100" max="250" value="${esc(p.height_cm ?? '')}"></label>
+    </div>`;
+}
+
+function readProfile(form, p) {
+  const f = new FormData(form);
+  return {
+    ...p,
+    display_name: String(f.get('display_name') || '').trim(),
+    sex: f.get('sex') || null,
+    birth_date: f.get('birth_date') || null,
+    height_cm: numOrNull(f.get('height_cm')),
+  };
+}
+
+// ---------- first run ----------
+
+export async function renderWelcome() {
+  const p = ctx.profile || {};
+  main().innerHTML = `
+    <header class="page-head"><h1>${esc(t('welcomeTitle'))}</h1><p class="muted">${esc(t('welcomeText'))}</p></header>
+    <form class="card" id="welcome-form">
+      ${profileFields(p)}
+      <label class="field"><span>${esc(t('programStart'))}</span><input name="start" type="date" required value="${startOfWeek(isoDate())}"></label>
+      <p class="muted small">${esc(t('programStartHint'))}</p>
+      <button class="btn primary block" type="submit">${esc(t('startProgram'))}</button>
+    </form>`;
+  const form = document.getElementById('welcome-form');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    busy(form.querySelector('button'), t('saving'), async () => {
+      try {
+        ctx.profile = await data.save('profiles', { ...readProfile(form, p), lang: settings.lang });
+        await seedProgram(form.start.value);
+        await refreshBundle();
+        location.hash = '#today';
+        ctx.rerender();
+      } catch (err) {
+        toast(errorText(err), true);
+      }
+    });
+  });
+}
+
+// ---------- profile ----------
+
+export async function renderProfile(params) {
+  const p = ctx.profile || {};
+  const prog = ctx.bundle?.program;
+  main().innerHTML = `
+    <header class="page-head"><h1>${esc(t('navProfile'))}</h1>${data.mode === 'local' ? `<p class="notice small">${esc(t('localMode'))}</p>` : ''}</header>
+    <form class="card" id="profile-form">
+      <h2>${esc(t('athleteProfile'))}</h2>
+      ${profileFields(p)}
+      <button class="btn primary" type="submit">${esc(t('save'))}</button>
+    </form>
+
+    <section class="card">
+      <h2>${esc(t('language'))}</h2>
+      <div class="segmented">
+        <button data-lang="he" class="${settings.lang === 'he' ? 'on' : ''}">עברית</button>
+        <button data-lang="en" class="${settings.lang === 'en' ? 'on' : ''}">English</button>
+      </div>
+    </section>
+
+    ${prog ? `<section class="card">
+      <h2>${esc(t('program'))}</h2>
+      <p><b>${esc(prog.name)}</b></p>
+      <label class="field"><span>${esc(t('programStart'))}</span><input id="prog-start" type="date" value="${esc(prog.start_date)}"></label>
+      <p class="muted small">${esc(t('programStartHint'))}</p>
+    </section>` : ''}
+
+    <section class="card">
+      <h2>${esc(t('aiPasscode'))}</h2>
+      <p class="muted small">${esc(t('aiPasscodeHint'))}</p>
+      <input id="passcode" type="password" autocomplete="off" value="${esc(settings.passcode || '')}">
+    </section>
+
+    <section class="card">
+      <h2>${esc(t('yourData'))}</h2>
+      <p class="muted small">${esc(t('exportHint'))}</p>
+      <button class="btn secondary" id="export">${esc(t('exportData'))}</button>
+    </section>
+
+    ${data.mode === 'supabase' ? `<section class="card">
+      <h2>${esc(t('account'))}</h2>
+      ${params.get('reset') ? `<form class="inline-form" id="pw-form"><input name="pw" type="password" minlength="8" required placeholder="${esc(t('newPassword'))}" autocomplete="new-password">
+        <button class="btn primary" type="submit">${esc(t('save'))}</button></form>` : ''}
+      <button class="btn danger" id="sign-out">${esc(t('signOut'))}</button>
+    </section>` : ''}`;
+
+  document.getElementById('profile-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    ctx.profile = await data.save('profiles', readProfile(e.target, p));
+    toast(t('saved'));
+  });
+  main().querySelectorAll('[data-lang]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      setLang(b.dataset.lang);
+      ctx.profile = await data.save('profiles', { ...ctx.profile, lang: b.dataset.lang });
+      ctx.renderShell();
+      ctx.rerender();
+    }),
+  );
+  document.getElementById('prog-start')?.addEventListener('change', async (e) => {
+    if (!e.target.value) return;
+    await data.save('programs', { ...prog, start_date: e.target.value });
+    await refreshBundle();
+    toast(t('saved'));
+  });
+  document.getElementById('passcode').addEventListener('change', (e) => {
+    saveSettings({ passcode: e.target.value.trim() });
+    toast(t('saved'));
+  });
+  document.getElementById('export').addEventListener('click', exportData);
+  document.getElementById('sign-out')?.addEventListener('click', async () => {
+    await data.signOut();
+    location.hash = '';
+    location.reload();
+  });
+  document.getElementById('pw-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await data.updatePassword(e.target.pw.value);
+      toast(t('saved'));
+      location.hash = '#profile';
+    } catch (err) {
+      toast(errorText(err), true);
+    }
+  });
+}
+
+async function exportData() {
+  const uid = data.userId();
+  const out = { app: 'coach-talya', exported_at: new Date().toISOString(), note: 'Photos are stored separately and are not included.' };
+  for (const table of data.TABLES) {
+    out[table] = table === 'profiles' ? [ctx.profile] : await data.list(table, { athlete_id: uid });
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+  a.download = `coach-talya-${isoDate()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+// ---------- login ----------
+
+export function renderAuth() {
+  let signUp = false;
+  const draw = () => {
+    main().innerHTML = `
+      <div class="auth">
+        <img src="/icons/icon-192.png" alt="" width="72" height="72">
+        <h1>${esc(t('appName'))}</h1>
+        <p class="muted">${esc(t('authTagline'))}</p>
+        <form class="card" id="auth-form">
+          ${signUp ? `<label class="field"><span>${esc(t('displayName'))}</span><input name="name" required autocomplete="name"></label>` : ''}
+          <label class="field"><span>${esc(t('email'))}</span><input name="email" type="email" required autocomplete="email" dir="ltr"></label>
+          <label class="field"><span>${esc(t('password'))}</span><input name="password" type="password" required minlength="8" autocomplete="${signUp ? 'new-password' : 'current-password'}" dir="ltr"></label>
+          <button class="btn primary block" type="submit">${esc(signUp ? t('createAccount') : t('signIn'))}</button>
+          <div class="auth-links">
+            <button type="button" class="link" id="toggle">${esc(signUp ? t('haveAccount') : t('noAccount'))}</button>
+            ${signUp ? '' : `<button type="button" class="link" id="forgot">${esc(t('forgotPassword'))}</button>`}
+          </div>
+        </form>
+        <div class="segmented">
+          <button data-lang="he" class="${settings.lang === 'he' ? 'on' : ''}">עברית</button>
+          <button data-lang="en" class="${settings.lang === 'en' ? 'on' : ''}">English</button>
+        </div>
+      </div>`;
+    const form = document.getElementById('auth-form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      busy(form.querySelector('[type=submit]'), '…', async () => {
+        try {
+          if (signUp) {
+            const r = await data.signUp(form.email.value.trim(), form.password.value, form.name.value.trim());
+            if (r.needsConfirmation) return toast(t('checkEmail'));
+          } else {
+            await data.signIn(form.email.value.trim(), form.password.value);
+          }
+          ctx.afterLogin();
+        } catch (err) {
+          toast(errorText(err), true);
+        }
+      });
+    });
+    document.getElementById('toggle').addEventListener('click', () => {
+      signUp = !signUp;
+      draw();
+    });
+    document.getElementById('forgot')?.addEventListener('click', async () => {
+      const email = form.email.value.trim();
+      if (!email) return toast(t('enterEmailFirst'), true);
+      try {
+        await data.resetPassword(email);
+        toast(t('checkEmail'));
+      } catch (err) {
+        toast(errorText(err), true);
+      }
+    });
+    main().querySelectorAll('[data-lang]').forEach((b) =>
+      b.addEventListener('click', () => {
+        setLang(b.dataset.lang);
+        ctx.renderShell();
+        draw();
+      }),
+    );
+  };
+  draw();
+}

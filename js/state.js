@@ -1,17 +1,16 @@
-// Small settings kept in localStorage: language, profile, AI passcode.
+// Device settings kept in localStorage: language (until the profile loads) and AI passcode.
 const KEY = 'coach-talya.settings';
 
 const defaults = () => ({
   lang: (navigator.language || '').toLowerCase().startsWith('he') ? 'he' : 'en',
   passcode: '',
-  profile: { sex: '', age: 0, height: 0 },
 });
 
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
     const d = defaults();
-    return { ...d, ...saved, profile: { ...d.profile, ...(saved.profile || {}) } };
+    return { ...d, ...saved };
   } catch {
     return defaults();
   }

@@ -1,0 +1,148 @@
+{
+  "key": "hybrid-12wk-v1",
+  "name": "Hybrid Performance — 12 weeks",
+  "name_he": "ביצועים היברידיים — 12 שבועות",
+  "weeks": 12,
+  "notes": "Initial structure from the product brief. Strength prescriptions (sets, reps, load, RIR, rest, tempo) are to be supplied by the coach.",
+
+  "phases": [
+    {
+      "name": "Foundation", "name_he": "בסיס", "week_start": 1, "week_end": 4, "status": "approved",
+      "focus": ["Movement quality", "Training consistency", "Deadlift technique", "Aerobic development", "Nutrition education", "Recovery habits"]
+    },
+    {
+      "name": "Build", "name_he": "בנייה", "week_start": 5, "week_end": 8, "status": "approved",
+      "focus": ["Strength progression", "Running performance", "Active mobility", "Movement control", "Nutrition adaptation", "Optional creatine"]
+    },
+    {
+      "name": "Performance", "name_he": "ביצועים", "week_start": 9, "week_end": 12, "status": "approved",
+      "focus": ["Measurable performance", "Strength assessments", "Running assessments", "Independence", "Evaluation of the process"]
+    }
+  ],
+
+  "exercises": [
+    { "key": "bench", "name": "Barbell Bench Press", "name_he": "לחיצת חזה במוט", "equipment": "Barbell, bench", "primary_muscles": ["chest"], "secondary_muscles": ["triceps", "front delts"], "movement_pattern": "Horizontal push", "plane": "Sagittal" },
+    { "key": "pullup", "name": "Pull Ups", "name_he": "מתח", "equipment": "Pull-up bar", "primary_muscles": ["lats"], "secondary_muscles": ["biceps", "upper back"], "movement_pattern": "Vertical pull", "plane": "Frontal" },
+    { "key": "cable_fly", "name": "Cable Fly", "name_he": "פרפר בכבלים", "equipment": "Cable", "primary_muscles": ["chest"], "secondary_muscles": ["front delts"], "movement_pattern": "Horizontal adduction", "plane": "Transverse" },
+    { "key": "seated_row", "name": "Seated Cable Row", "name_he": "חתירה בישיבה בכבל", "equipment": "Cable", "primary_muscles": ["upper back", "lats"], "secondary_muscles": ["biceps", "rear delts"], "movement_pattern": "Horizontal pull", "plane": "Sagittal" },
+    { "key": "pullover", "name": "Cable Pullover", "name_he": "פולאובר בכבל", "equipment": "Cable", "primary_muscles": ["lats"], "secondary_muscles": [], "movement_pattern": "Shoulder extension", "plane": "Sagittal" },
+    { "key": "lateral_raise", "name": "Dumbbell Lateral Raise", "name_he": "הרחקת כתפיים במשקולות", "equipment": "Dumbbells", "primary_muscles": ["side delts"], "secondary_muscles": [], "movement_pattern": "Shoulder abduction", "plane": "Frontal" },
+    { "key": "face_pull", "name": "Face Pull", "name_he": "פייס פול", "equipment": "Cable, rope", "primary_muscles": ["rear delts"], "secondary_muscles": ["upper back"], "movement_pattern": "Horizontal pull", "plane": "Transverse" },
+    { "key": "db_curl", "name": "Dumbbell Biceps Curl", "name_he": "כפיפת מרפקים במשקולות", "equipment": "Dumbbells", "primary_muscles": ["biceps"], "secondary_muscles": [], "movement_pattern": "Elbow flexion", "plane": "Sagittal" },
+    { "key": "rope_pushdown", "name": "Triceps Rope Pushdown", "name_he": "פשיטת מרפקים בחבל", "equipment": "Cable, rope", "primary_muscles": ["triceps"], "secondary_muscles": [], "movement_pattern": "Elbow extension", "plane": "Sagittal" },
+
+    { "key": "back_squat", "name": "High Bar Back Squat", "name_he": "סקוואט אחורי (מוט גבוה)", "equipment": "Barbell, rack", "primary_muscles": ["quads", "glutes"], "secondary_muscles": ["adductors"], "movement_pattern": "Squat", "plane": "Sagittal" },
+    { "key": "leg_ext", "name": "Leg Extension", "name_he": "פשיטת ברכיים", "equipment": "Machine", "primary_muscles": ["quads"], "secondary_muscles": [], "movement_pattern": "Knee extension", "plane": "Sagittal" },
+    { "key": "deadlift", "name": "Conventional Deadlift", "name_he": "דדליפט קונבנציונלי", "equipment": "Barbell", "primary_muscles": ["glutes", "hamstrings"], "secondary_muscles": ["lower back", "upper back"], "movement_pattern": "Hinge", "plane": "Sagittal" },
+    { "key": "leg_curl", "name": "Seated Leg Curl", "name_he": "כפיפת ברכיים בישיבה", "equipment": "Machine", "primary_muscles": ["hamstrings"], "secondary_muscles": [], "movement_pattern": "Knee flexion", "plane": "Sagittal" },
+    { "key": "bss", "name": "Bulgarian Split Squat", "name_he": "סקוואט בולגרי", "equipment": "Dumbbells, bench", "primary_muscles": ["quads", "glutes"], "secondary_muscles": ["adductors"], "movement_pattern": "Single-leg squat", "plane": "Sagittal" },
+    { "key": "standing_calf", "name": "Standing Calf Raise", "name_he": "הרמת עקבים בעמידה", "equipment": "Machine", "primary_muscles": ["calves"], "secondary_muscles": [], "movement_pattern": "Ankle plantar flexion", "plane": "Sagittal" },
+    { "key": "seated_calf", "name": "Seated Calf Raise", "name_he": "הרמת עקבים בישיבה", "equipment": "Machine", "primary_muscles": ["calves"], "secondary_muscles": [], "movement_pattern": "Ankle plantar flexion", "plane": "Sagittal" },
+
+    { "key": "joint_mobility", "name": "Full Body Joint Mobility", "name_he": "מוביליטי מפרקים לכל הגוף", "equipment": "None", "movement_pattern": "Mobility", "plane": "Multiplanar", "counts_for_volume": false },
+    { "key": "hinge_to_squat", "name": "Hip Hinge to Deep Squat", "name_he": "ציר ירך לסקוואט עמוק", "equipment": "None", "movement_pattern": "Mobility", "plane": "Sagittal", "counts_for_volume": false },
+    { "key": "hip_90_90", "name": "90/90 Hip Switches", "name_he": "החלפות ירך 90/90", "equipment": "None", "movement_pattern": "Mobility", "plane": "Transverse", "counts_for_volume": false },
+    { "key": "shoulder_cars", "name": "Shoulder CARs", "name_he": "סיבובי כתף מבוקרים (CARs)", "equipment": "None", "movement_pattern": "Mobility", "plane": "Multiplanar", "counts_for_volume": false },
+
+    { "key": "db_hang_snatch", "name": "Single Arm Dumbbell Hang Snatch", "name_he": "סנאץ׳ תלוי במשקולת יד אחת", "equipment": "Dumbbell", "primary_muscles": ["glutes", "hamstrings"], "secondary_muscles": ["shoulders"], "movement_pattern": "Explosive hinge", "plane": "Sagittal", "counts_for_volume": false },
+    { "key": "landmine_push_press", "name": "Rotational Landmine Push Press", "name_he": "לחיצת לנדמיין סיבובית", "equipment": "Landmine", "primary_muscles": ["shoulders"], "secondary_muscles": ["triceps", "obliques"], "movement_pattern": "Explosive push", "plane": "Transverse", "counts_for_volume": false },
+    { "key": "kb_swing", "name": "Kettlebell Swing", "name_he": "סווינג בקטלבל", "equipment": "Kettlebell", "primary_muscles": ["glutes", "hamstrings"], "secondary_muscles": [], "movement_pattern": "Explosive hinge", "plane": "Sagittal", "counts_for_volume": false },
+    { "key": "sl_rdl", "name": "Single Leg Romanian Deadlift", "name_he": "דדליפט רומני על רגל אחת", "equipment": "Dumbbell", "primary_muscles": ["hamstrings", "glutes"], "secondary_muscles": [], "movement_pattern": "Single-leg hinge", "plane": "Sagittal" },
+    { "key": "goblet_lateral_squat", "name": "Goblet Lateral Squat", "name_he": "סקוואט צידי גובלט", "equipment": "Dumbbell or kettlebell", "primary_muscles": ["adductors", "quads"], "secondary_muscles": ["glutes"], "movement_pattern": "Lateral squat", "plane": "Frontal" },
+
+    { "key": "hip_flexor_reach", "name": "Half Kneeling Hip Flexor Mobility + Reach", "name_he": "מוביליטי מכופפי ירך בכריעה + הושטה", "equipment": "None", "movement_pattern": "Mobility", "plane": "Sagittal", "counts_for_volume": false },
+    { "key": "adductor_rock", "name": "Adductor Rock Back", "name_he": "נדנוד מקרבים לאחור", "equipment": "None", "movement_pattern": "Mobility", "plane": "Frontal", "counts_for_volume": false },
+    { "key": "thread_needle", "name": "Thread the Needle to Reach", "name_he": "השחלת מחט עם הושטה", "equipment": "None", "movement_pattern": "Mobility", "plane": "Transverse", "counts_for_volume": false },
+    { "key": "prone_swimmers", "name": "Prone Swimmers", "name_he": "שחיינים בשכיבה על הבטן", "equipment": "None", "movement_pattern": "Mobility", "plane": "Multiplanar", "counts_for_volume": false },
+    { "key": "spine_twist", "name": "Pilates Spine Twist", "name_he": "פיתול עמוד שדרה (פילאטיס)", "equipment": "None", "movement_pattern": "Mobility", "plane": "Transverse", "counts_for_volume": false },
+    { "key": "aslr", "name": "Active Straight Leg Raise", "name_he": "הרמת רגל ישרה אקטיבית", "equipment": "None", "movement_pattern": "Mobility", "plane": "Sagittal", "counts_for_volume": false }
+  ],
+
+  "workouts": [
+    {
+      "key": "upper", "name": "Upper Body", "name_he": "פלג גוף עליון", "kind": "strength", "weekdays": [0], "status": "provisional",
+      "blocks": [
+        { "kind": "prep", "name": "Movement preparation", "items": [] },
+        { "kind": "warmup", "name": "Exercise-specific warm-up", "items": [] },
+        { "kind": "main", "name": "Main training", "items": [
+          { "exercise": "bench", "method": "top_backoff" },
+          { "exercise": "pullup" },
+          { "exercise": "cable_fly" },
+          { "exercise": "seated_row" },
+          { "exercise": "pullover" },
+          { "exercise": "lateral_raise" },
+          { "exercise": "face_pull" },
+          { "exercise": "db_curl" },
+          { "exercise": "rope_pushdown" }
+        ] },
+        { "kind": "cooldown", "name": "Cooldown / mobility", "items": [] }
+      ]
+    },
+    {
+      "key": "speed", "name": "Speed & Anaerobic", "name_he": "מהירות ואנאירובי", "kind": "run_intervals", "weekdays": [1], "status": "approved",
+      "run_plan": { "warmup_min": 15, "warmup_note": "Dynamic warm-up", "intervals": 6, "work_sec": 90, "recovery_sec": 135, "pace": "4:30–4:45 /km", "rpe": "7–8", "cooldown_min": 8, "note": "Pace is adjustable according to actual performance and recovery." },
+      "blocks": []
+    },
+    {
+      "key": "recovery_tue", "name": "Recovery", "name_he": "התאוששות", "kind": "recovery", "weekdays": [2], "status": "missing",
+      "blocks": []
+    },
+    {
+      "key": "lower", "name": "Lower Body", "name_he": "פלג גוף תחתון", "kind": "strength", "weekdays": [3], "status": "provisional",
+      "blocks": [
+        { "kind": "prep", "name": "Movement preparation", "items": [] },
+        { "kind": "warmup", "name": "Exercise-specific warm-up", "items": [] },
+        { "kind": "main", "name": "Main training", "items": [
+          { "exercise": "back_squat", "method": "pyramid" },
+          { "exercise": "leg_ext" },
+          { "exercise": "deadlift", "notes": "Technique focus" },
+          { "exercise": "leg_curl" },
+          { "exercise": "bss" },
+          { "exercise": "standing_calf" },
+          { "exercise": "seated_calf" }
+        ] },
+        { "kind": "cooldown", "name": "Cooldown / mobility", "items": [] }
+      ]
+    },
+    {
+      "key": "aerobic", "name": "Aerobic Endurance", "name_he": "סיבולת אירובית", "kind": "run_easy", "weekdays": [4], "status": "approved",
+      "run_plan": { "warmup_min": 7, "main_min": 25, "target_main_min": 45, "rpe": "3–4", "cooldown_min": 8, "note": "Conversational intensity. Progress gradually toward 45 minutes of continuous running." },
+      "blocks": []
+    },
+    {
+      "key": "recovery_fri", "name": "Recovery", "name_he": "התאוששות", "kind": "recovery", "weekdays": [5], "status": "missing",
+      "blocks": []
+    },
+    {
+      "key": "hybrid", "name": "Hybrid", "name_he": "היברידי", "kind": "hybrid", "weekdays": [6], "status": "provisional",
+      "blocks": [
+        { "kind": "warmup", "name": "Warm-up", "items": [
+          { "exercise": "joint_mobility", "method": "mobility" },
+          { "exercise": "hinge_to_squat", "method": "mobility" },
+          { "exercise": "hip_90_90", "method": "mobility" },
+          { "exercise": "shoulder_cars", "method": "mobility" }
+        ] },
+        { "kind": "main", "name": "Main training", "items": [
+          { "exercise": "db_hang_snatch", "method": "explosive" },
+          { "exercise": "landmine_push_press", "method": "explosive" },
+          { "exercise": "kb_swing", "method": "explosive" },
+          { "exercise": "pullup" },
+          { "exercise": "sl_rdl" },
+          { "exercise": "goblet_lateral_squat" }
+        ] },
+        { "kind": "cooldown", "name": "Mobility flow", "items": [
+          { "exercise": "hip_flexor_reach", "method": "mobility" },
+          { "exercise": "adductor_rock", "method": "mobility" },
+          { "exercise": "thread_needle", "method": "mobility" },
+          { "exercise": "prone_swimmers", "method": "mobility" },
+          { "exercise": "spine_twist", "method": "mobility" },
+          { "exercise": "aslr", "method": "mobility" }
+        ] }
+      ]
+    }
+  ],
+
+  "nutrition": {
+    "calories": 2800, "protein": 180, "carbs": 340, "fat": 80, "water_ml": 3000, "status": "provisional"
+  }
+}

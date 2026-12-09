@@ -1,15 +1,27 @@
 // Offline support: the app shell is cached; while online, the network is tried first so
 // a new deploy reaches the phone on the next open. AI requests (/api/) are never cached.
-const CACHE = 'coach-talya-v1';
+const CACHE = 'coach-talya-v2';
 const SHELL = [
   '/',
   '/index.html',
   '/styles.css',
   '/js/app.js',
   '/js/ai.js',
-  '/js/db.js',
+  '/js/config.js',
+  '/js/ctx.js',
+  '/js/data.js',
   '/js/i18n.js',
+  '/js/program.js',
   '/js/state.js',
+  '/js/ui.js',
+  '/js/screens/today.js',
+  '/js/screens/training.js',
+  '/js/screens/session.js',
+  '/js/screens/nutrition.js',
+  '/js/screens/progress.js',
+  '/js/screens/profile.js',
+  '/js/vendor/supabase.js',
+  '/data/program-hybrid-12wk.json',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
