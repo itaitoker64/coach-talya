@@ -1,96 +1,85 @@
 import * as data from '../data.js';
 import * as ai from '../ai.js';
 import { ctx, nameOf } from '../ctx.js';
-import { itemsByDate, e1rm, itemStatus } from '../program.js';
 import { isoDate, addDays, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
-import { main, esc, icon, toast, num, fmt, lineChart, photoPicker, bindPicker, blobToB64, blobUrl, busy, mmss, parseMmss, ltr } from '../ui.js';
+import { main, esc, icon, toast, num, fmt, lineChart, photoPicker, bindPicker, blobToB64, blobUrl, busy, ltr } from '../ui.js';
 import { saveWeight } from './today.js';
 import { aiErrorText } from './nutrition.js';
-import { renderWatchCard, renderWeeklyReport } from './watch.js';
-import { loadSupplementContent, tx } from '../content.js';
+import { loadSupplementContent, loadAnalytics, tx } from '../content.js';
+import * as A from '../analytics.js';
+import { supplementAdherence } from '../nutrition-logic.js';
+import { progressNav, rangeOf, rangeNav, programItems, trendLine, ms, shortDate } from './analytics.js';
 import { REAL_PHOTOS_OK } from '../config.js';
-
-const ms = (iso) => new Date(iso + 'T12:00:00').getTime();
-const shortDate = (iso) => fmtDate(iso, { day: 'numeric', month: 'short' });
-const KEY_LIFTS = ['Barbell Bench Press', 'Conventional Deadlift', 'Pull Ups'];
 
 export async function renderProgress(params) {
   const uid = data.userId();
   const b = ctx.bundle;
   const today = isoDate();
-  const [measurements, photos, setLogs, sessions, supplements, suppContent] = await Promise.all([
+  const { key, range } = rangeOf(params);
+  const [measurements, photos, supplements, suppContent, suppLogs, setLogs, sessions, activities, checkins, metrics, meals, cfg] = await Promise.all([
     data.list('measurements', { athlete_id: uid }, 'date'),
     data.list('progress_photos', { athlete_id: uid }, 'date'),
-    data.list('set_logs', { athlete_id: uid, done: true }),
-    data.list('workout_sessions', { athlete_id: uid }),
     data.list('supplements', { athlete_id: uid }),
     loadSupplementContent(),
+    data.list('supplement_logs', { athlete_id: uid, date: { gte: A.addDays(today, -27) } }),
+    data.list('set_logs', { athlete_id: uid, done: true }),
+    data.list('workout_sessions', { athlete_id: uid }),
+    data.list('activities', { athlete_id: uid }),
+    data.list('weekly_checkins', { athlete_id: uid }, 'week_start'),
+    data.list('daily_metrics', { athlete_id: uid, date: { gte: A.addDays(today, -27) } }),
+    data.list('meal_logs', { athlete_id: uid, date: { gte: A.addDays(today, -27) } }),
+    loadAnalytics(),
   ]);
+  const tcfg = { minPoints: cfg.trend.min_points, minDays: cfg.trend.min_days };
   // Supplement start dates are event markers on the weight and strength charts (spec §20).
   const started = supplements.filter((x) => x.start_date && x.coach_confirmed_at && x.medical_cleared_at);
   const markers = started.map((x) => ({ x: ms(x.start_date), label: settings.lang === 'he' && x.name_he ? x.name_he.split(' ')[0] : x.name.split(' ')[0] }));
   const markerNotes = started.map((x) => suppContent.supplements.find((c) => c.key === x.template_key)?.weight_note).filter(Boolean);
   photos.sort((a, b) => (a.date === b.date ? (a.created_at < b.created_at ? -1 : 1) : a.date < b.date ? -1 : 1));
-  const weights = measurements.filter((m) => m.kind === 'weight');
+  const allWeights = measurements.filter((m) => m.kind === 'weight');
+  const weights = allWeights.filter((m) => A.inRange(m.date, range));
   const waists = measurements.filter((m) => m.kind === 'waist');
-  const runs3k = measurements.filter((m) => m.kind === 'run_3k_sec');
+  const weeklyAvg = A.weeklyAverages(weights).map((w) => ({ date: w.week, avg: w.avg, n: w.n }));
 
-  // Weekly average weight (Sunday-based weeks).
-  const weekly = new Map();
-  for (const w of weights) {
-    const d = new Date(w.date + 'T12:00:00');
-    const sun = addDays(w.date, -d.getDay());
-    const e = weekly.get(sun) || { sum: 0, n: 0 };
-    e.sum += num(w.value);
-    e.n++;
-    weekly.set(sun, e);
-  }
-  const weeklyAvg = [...weekly.entries()].sort().map(([d, e]) => ({ date: d, avg: e.sum / e.n, n: e.n }));
+  // Adherence over the selected range (today's planned counts only once done).
+  const items = b?.program?.start_date ? await programItems(range.from, range.to > today ? today : range.to) : [];
+  const weeks = A.weeklyAdherence(items, today);
+  const adherence = b && b.program.start_date <= today
+    ? { planned: weeks.reduce((a, w) => a + w.planned, 0), done: weeks.reduce((a, w) => a + w.done, 0) } : null;
 
-  // Adherence: program start → today (today's planned counts only once done).
-  let adherence = null;
-  if (b && b.program.start_date <= today) {
-    const items = await itemsByDate(b, b.program.start_date, today);
-    let planned = 0, done = 0;
-    for (const [d, list] of items) {
-      for (const i of list) {
-        if (i.template?.kind === 'recovery' && i.template.status === 'missing') continue;
-        const st = itemStatus(i);
-        if (d === today && st !== 'completed') continue;
-        planned++;
-        if (st === 'completed') done++;
-      }
-    }
-    adherence = { planned, done };
-  }
-
-  // Strength: best e1RM per session for the chosen exercise.
-  const exercises = b?.exercises || [];
-  const keyIds = KEY_LIFTS.map((n) => exercises.find((e) => e.name === n)?.id).filter(Boolean);
-  const loggedIds = [...new Set(setLogs.map((l) => l.exercise_id).filter(Boolean))];
-  const chosen = params.get('ex') || keyIds.find((id) => loggedIds.includes(id)) || keyIds[0] || loggedIds[0];
+  // Phase comparison (all program data).
+  const exById = new Map((b?.exercises || []).map((e) => [e.id, e]));
   const sessionDate = new Map(sessions.map((s) => [s.id, s.scheduled_date]));
-  const chosenEx = exercises.find((e) => e.id === chosen);
-  const isBodyweight = chosenEx && /pull ?ups?|מתח/i.test(chosenEx.name);
-  const bySession = new Map();
-  for (const l of setLogs) {
-    if (l.exercise_id !== chosen || l.is_warmup || !sessionDate.has(l.session_id)) continue;
-    const v = isBodyweight ? num(l.reps) : e1rm(num(l.weight), num(l.reps));
-    if (v == null) continue;
-    const d = sessionDate.get(l.session_id);
-    if (!bySession.has(d) || v > bySession.get(d).v) bySession.set(d, { v, w: num(l.weight), r: num(l.reps) });
-  }
-  const strengthPts = [...bySession.entries()].sort().map(([d, x]) => ({ x: ms(d), y: x.v, d, ...x }));
-  const pr = strengthPts.reduce((a, p) => (!a || p.v > a.v ? p : a), null);
+  const allItems = b?.program?.start_date ? await programItems(b.program.start_date, today) : [];
+  const phases = b?.phases || [];
+  const cmp = phases.length ? A.phaseComparison({
+    adherence: A.weeklyAdherence(allItems, today).map((w) => ({ date: w.week, value: w.pct })),
+    sets: A.weeklyVolume(setLogs, sessionDate, exById).map((w) => ({ date: w.week, value: w.sets })),
+    km: A.weeklyRunning(A.runSeries(activities, sessions)).map((w) => ({ date: w.week, value: w.km })),
+    weight: allWeights.map((w) => ({ date: w.date, value: w.value })),
+    energy: checkins.filter((c) => c.answers?.energy != null).map((c) => ({ date: c.week_start, value: c.answers.energy })),
+  }, b.program.start_date, phases) : [];
+  const curPhase = A.phaseIndex(today, b?.program?.start_date, phases);
+
+  // Recovery & lifestyle: what the athlete said (check-ins) and what the watch measured, kept apart.
+  const recentCheckins = checkins.filter((c) => c.submitted_at).slice(-4);
+  const watchAvg = (metric, div = 1) => {
+    const v = metrics.filter((m) => m.metric === metric).map((m) => Number(m.value) / div);
+    return v.length ? fmt(v.reduce((a, x) => a + x, 0) / v.length) : null;
+  };
+  const watchRows = [['restingHr', watchAvg('resting_hr')], ['HRV', watchAvg('hrv')], ['sleepH', watchAvg('sleep_sec', 3600)], ['steps', watchAvg('steps')]];
+  const mealDays = new Set(meals.map((m) => m.date)).size;
 
   main().innerHTML = `
+    ${progressNav('progress')}
     <header class="page-head"><h1>${esc(t('navProgress'))}</h1></header>
+    ${rangeNav('progress', key)}
 
     ${adherence ? `<section class="card stat-cards">
       <div><small class="muted">${esc(t('adherence'))}</small><b>${adherence.planned ? Math.round((adherence.done / adherence.planned) * 100) : 0}%</b>
         <span class="small muted">${ltr(`${adherence.done}/${adherence.planned}`)} ${esc(t('workoutsDone'))}</span></div>
-      <div><small class="muted">${esc(t('bodyWeight'))}</small><b>${weights.length ? `${fmt(weights[weights.length - 1].value)}` : '–'}</b>
+      <div><small class="muted">${esc(t('bodyWeight'))}</small><b>${allWeights.length ? `${fmt(allWeights[allWeights.length - 1].value)}` : '–'}</b>
         <span class="small muted">${weeklyAvg.length ? esc(t('weekAvg', fmt(weeklyAvg[weeklyAvg.length - 1].avg))) : ''}</span></div>
     </section>` : ''}
 
@@ -105,6 +94,7 @@ export async function renderProgress(params) {
         { points: weights.map((w) => ({ x: ms(w.date), y: num(w.value) })), cls: 'muted-line' },
         { points: weeklyAvg.map((w) => ({ x: ms(addDays(w.date, 3)), y: w.avg })), cls: 'accent' },
       ], { fmtX: (x) => shortDate(isoDate(new Date(x))), markers })) || `<p class="muted small">${esc(t('needTwoPoints'))}</p>`}
+      ${weights.length ? trendLine(weeklyAvg.map((w) => ({ date: addDays(w.date, 3), value: w.avg })), tcfg, ' kg') : ''}
       ${markerNotes.map((n) => `<p class="small notice">${esc(tx(n))}</p>`).join('')}
       ${weeklyAvg.length ? `<p class="small muted">${esc(t('weightNote'))}</p>
         <div class="week-avgs">${weeklyAvg.slice(-6).reverse().map((w) => `<div><span class="muted small">${esc(shortDate(w.date))}</span><b>${fmt(w.avg)}</b><span class="muted small">n=${w.n}</span></div>`).join('')}</div>` : ''}
@@ -116,34 +106,42 @@ export async function renderProgress(params) {
         <input type="number" name="v" inputmode="decimal" step="0.5" min="40" max="200" placeholder="${esc(t('waistCm'))}" required>
         <button class="btn primary" type="submit">${esc(t('save'))}</button>
       </form>
+      ${waists.length >= 2 ? lineChart([{ points: waists.map((w) => ({ x: ms(w.date), y: num(w.value) })), cls: 'accent' }], { fmtX: (x) => shortDate(isoDate(new Date(x))), height: 110 }) : ''}
       ${waists.length ? `<div class="mini-list">${waists.slice(-5).reverse().map((w) => `<span>${esc(shortDate(w.date))}: <b>${fmt(w.value)}</b> ${esc(t('cm'))}</span>`).join('')}</div>` : ''}
     </section>
 
-    <section class="card">
-      <h2>${esc(t('strength'))}</h2>
-      <select id="ex-pick">${[...new Set([...keyIds, ...loggedIds])].map((id) => {
-        const e = exercises.find((x) => x.id === id);
-        return e ? `<option value="${id}" ${id === chosen ? 'selected' : ''}>${esc(nameOf(e))}</option>` : '';
-      }).join('')}</select>
-      ${pr ? `<div class="big-stat"><span class="value">${isBodyweight ? pr.v : fmt(pr.v)}</span>
-        <span class="label">${esc(isBodyweight ? t('bestReps') : t('bestE1rm'))}<small class="muted">${esc(shortDate(pr.d))} · ${ltr(`${fmt(pr.w)}×${pr.r}`)}</small></span></div>` : ''}
-      ${lineChart([{ points: strengthPts, cls: 'accent' }], { fmtX: (x) => shortDate(isoDate(new Date(x))), markers }) ||
-        `<p class="muted small">${esc(t('strengthEmpty'))}</p>`}
-      ${!isBodyweight && pr ? `<p class="muted small">${esc(t('e1rmNote'))}</p>` : ''}
+    <section class="card" id="recovery-card">
+      <h2>${esc(t('recoveryLifestyle'))}</h2>
+      <h3 class="sub">${esc(t('fromCheckins'))}</h3>
+      ${recentCheckins.length ? `<div class="table-wrap"><table class="items"><thead><tr><th></th>${recentCheckins.map((c) => `<th>${esc(shortDate(c.week_start))}</th>`).join('')}</tr></thead>
+        <tbody>${['energy', 'sleep', 'recovery', 'stress'].map((k) => `<tr><th>${esc(t('lifestyle')[k])}</th>${recentCheckins.map((c) => `<td>${c.answers?.[k] ?? '–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+        <p class="small muted">${esc(t('scaleNote'))}</p>` : `<p class="muted small">${esc(t('noCheckinsYet'))} <a href="#checkin">${esc(t('weeklyCheckin'))}</a></p>`}
+      <h3 class="sub">${esc(t('fromWatch'))}</h3>
+      ${watchRows.some(([, v]) => v != null) ? watchRows.map(([k, v]) => `<div class="report-row"><span>${esc(k === 'HRV' ? 'HRV' : t(k))}</span><b>${v == null ? `<span class="muted">${esc(t('noData'))}</span>` : ltr(v)}</b></div>`).join('')
+        : `<p class="muted small">${esc(t('watchMetricsLater'))}</p>`}
+      <h3 class="sub">${esc(t('nutritionConsistency'))}</h3>
+      <p class="small">${ltr(`${mealDays}/28`)} ${esc(t('daysWithMeals'))}</p>
     </section>
 
-    <section class="card" id="weekly-report"></section>
-    <section class="card" id="watch-card"></section>
+    ${cmp.length ? `<section class="card" id="phase-compare">
+      <h2>${esc(t('phaseComparison'))}</h2>
+      <div class="table-wrap"><table class="items phases"><thead><tr><th></th>${cmp.map((p, i) => `<th class="${i === curPhase ? 'on' : ''}">${esc(nameOf(phases[i]))}</th>`).join('')}</tr></thead>
+        <tbody>${[['adherence', '%'], ['sets', ''], ['km', ''], ['weight', ''], ['energy', '']].map(([k, u]) =>
+          `<tr><th>${esc(t('phaseRows')[k])}</th>${cmp.map((p, i) => `<td class="${i === curPhase ? 'on' : ''}">${p[k] == null ? '<span class="muted">–</span>' : ltr(`${fmt(p[k])}${u}`)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="small muted">${esc(t('phaseCompareNote'))}</p>
+    </section>` : ''}
 
-    <section class="card">
-      <h2>${esc(t('run3k'))}</h2>
-      <form class="inline-form" id="run-form">
-        <input name="v" placeholder="15:00" required pattern="\\d{1,2}:[0-5]\\d" dir="ltr">
-        <button class="btn primary" type="submit">${esc(t('save'))}</button>
-      </form>
-      ${runs3k.length ? `<div class="mini-list">${runs3k.slice(-6).reverse().map((r) => `<span>${esc(shortDate(r.date))}: <b dir="ltr">${mmss(r.value)}</b></span>`).join('')}</div>` : ''}
-      <p class="muted small">${esc(t('run3kNote'))}</p>
-    </section>
+    ${started.length ? `<section class="card" id="supp-adherence">
+      <h2>${esc(t('supplements'))}</h2>
+      ${started.map((s) => {
+        const logs = suppLogs.filter((l) => l.supplement_id === s.id && l.taken);
+        const from = s.start_date > A.addDays(today, -27) ? s.start_date : A.addDays(today, -27);
+        const a = supplementAdherence(logs, from, s.stopped_on && s.stopped_on < today ? s.stopped_on : today);
+        return `<div class="report-row"><span><b>${esc(settings.lang === 'he' && s.name_he ? s.name_he : s.name)}</b> · ${esc(t('startedOn', shortDate(s.start_date)))}</span>
+          <b>${a.pct == null ? '–' : ltr(`${a.taken}/${a.days}`)}</b></div>`;
+      }).join('')}
+      <p class="small muted">${esc(t('suppAdherenceNote'))}</p>
+    </section>` : ''}
 
     <section class="card">
       <h2>${esc(t('progressPhotos'))}</h2>
@@ -170,10 +168,7 @@ export async function renderProgress(params) {
   };
   main().querySelectorAll('details.scan').forEach((d) => d.addEventListener('toggle', () => d.open && d.querySelectorAll('img[data-photo]').forEach(loadImg)));
   if (photos.length >= 2) renderCompare(photos, 0, photos.length - 1, loadImg);
-  renderWatchCard(document.getElementById('watch-card'));
-  renderWeeklyReport(document.getElementById('weekly-report'));
 
-  document.getElementById('ex-pick')?.addEventListener('change', (e) => (location.hash = '#progress?ex=' + e.target.value));
   document.getElementById('w-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     await saveWeight(e.target.d.value || today, num(e.target.v.value));
@@ -183,14 +178,6 @@ export async function renderProgress(params) {
   document.getElementById('waist-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     await data.save('measurements', { date: today, kind: 'waist', value: num(e.target.v.value), unit: 'cm', source: 'manual', notes: '' });
-    toast(t('saved'));
-    ctx.rerender();
-  });
-  document.getElementById('run-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const sec = parseMmss(e.target.v.value);
-    if (sec == null) return;
-    await data.save('measurements', { date: today, kind: 'run_3k_sec', value: sec, unit: 's', source: 'manual', notes: '' });
     toast(t('saved'));
     ctx.rerender();
   });

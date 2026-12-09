@@ -74,12 +74,13 @@ export async function renderWatchCard(box) {
 }
 
 /** This week's coaching report, from what was recorded — empty fields say "no data". */
-export async function renderWeeklyReport(box) {
+export async function renderWeeklyReport(box, week = null) {
   const b = ctx.bundle;
   if (!b) return void (box.hidden = true);
   const uid = data.userId();
-  const today = isoDate();
-  const weekStart = startOfWeek(today);
+  const now = isoDate();
+  const weekStart = week || startOfWeek(now);
+  const today = addDays(weekStart, 6) < now ? addDays(weekStart, 6) : now;
   const weekEnd = addDays(weekStart, 6);
   const range = { gte: weekStart, lte: weekEnd };
   const byDate = await itemsByDate(b, weekStart, weekEnd);

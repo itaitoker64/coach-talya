@@ -1,0 +1,85 @@
+{
+ "schema": "coach-talya/assessments@1",
+ "version": "2026-12-09.1",
+ "note": {
+  "en": "Mobility and movement-control tests from the spec. Protocols, units and checkpoint weeks come from the coach.",
+  "he": "מבדקי מוביליטי ושליטה בתנועה מהאפיון. הפרוטוקולים, יחידות המדידה ושבועות המבדק יגיעו מהמאמנת."
+ },
+ "checkpoints": {
+  "weeks": null,
+  "status": "missing"
+ },
+ "units": [
+  {
+   "key": "deg",
+   "name": {
+    "en": "degrees",
+    "he": "מעלות"
+   },
+   "short": "°"
+  },
+  {
+   "key": "cm",
+   "name": {
+    "en": "cm",
+    "he": "ס״מ"
+   },
+   "short": "cm"
+  },
+  {
+   "key": "score",
+   "name": {
+    "en": "score",
+    "he": "ציון"
+   },
+   "short": ""
+  }
+ ],
+ "tests": [
+  {
+   "key": "shoulder_flexion",
+   "name": "Shoulder flexion",
+   "name_he": "כפיפת כתף",
+   "sides": true,
+   "unit": null,
+   "protocol": null,
+   "status": "missing"
+  },
+  {
+   "key": "thoracic_rotation",
+   "name": "Thoracic rotation",
+   "name_he": "רוטציה של עמוד השדרה החזי",
+   "sides": true,
+   "unit": null,
+   "protocol": null,
+   "status": "missing"
+  },
+  {
+   "key": "aslr",
+   "name": "Active Straight Leg Raise",
+   "name_he": "הרמת רגל ישרה אקטיבית",
+   "sides": true,
+   "unit": null,
+   "protocol": null,
+   "status": "missing"
+  },
+  {
+   "key": "hip_rotation",
+   "name": "Hip rotation",
+   "name_he": "רוטציית ירך",
+   "sides": true,
+   "unit": null,
+   "protocol": null,
+   "status": "missing"
+  },
+  {
+   "key": "movement_control",
+   "name": "Movement control",
+   "name_he": "שליטה בתנועה",
+   "sides": false,
+   "unit": null,
+   "protocol": null,
+   "status": "missing"
+  }
+ ]
+}

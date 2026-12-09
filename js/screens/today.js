@@ -4,6 +4,7 @@ import { itemsByDate, itemStatus, weekOf, phaseOf, inProgram, reschedule, setSta
 import { isoDate, addDays } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, macroBars, toast, num, ltr, fmt } from '../ui.js';
+import { renderHabitsCard } from './challenges.js';
 
 export const KIND_ICON = { strength: 'training', hybrid: 'training', run_intervals: 'run', run_easy: 'run', recovery: 'progress' };
 
@@ -99,6 +100,8 @@ export async function renderToday() {
       ${todays.length ? todays.map((i) => workoutCard(i)).join('') : `<p class="muted">${esc(t('noWorkoutToday'))}</p>`}
     </section>
 
+    <section class="card" id="habits"></section>
+
     <section class="card">
       <div class="section-head"><h2>${esc(t('nutrition'))}</h2><a class="small" href="#nutrition">${esc(t('details'))}</a></div>
       ${macroBars(eaten, targets)}
@@ -127,6 +130,7 @@ export async function renderToday() {
     </section>`;
 
   bindWorkoutCards(main(), (d) => items.get(d) || []);
+  renderHabitsCard(document.getElementById('habits'));
   main().querySelectorAll('.add-water').forEach((btn) =>
     btn.addEventListener('click', async () => {
       await data.save('hydration_logs', { date, ml: +btn.dataset.ml });

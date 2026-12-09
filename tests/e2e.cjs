@@ -386,22 +386,31 @@ const REPLIES = {
 
   // --- watch file import + weekly report
   await page.click('a[data-route=progress]');
+  await page.locator('#test-photos-only').waitFor();
+  check(true, 'progress photos warn: test images only until secure storage');
+  await page.click('.subnav a[href="#progress-running"]');
   await page.locator('#watch-card #tcx-any').waitFor({ state: 'attached' });
-  check((await page.locator('#test-photos-only').count()) === 1, 'progress photos warn: test images only until secure storage');
   await page.locator('#tcx-any').setInputFiles(tcxFile);
   await page.locator('#watch-card .activity-list li').first().waitFor();
   check((await text('#watch-card .activity-list')).includes('File import'), 'imported activity is labelled with its source');
-  check((await text('#weekly-report')).includes('This week for the coach'), 'weekly coach report renders');
+  await page.click('.subnav a[href="#checkin"]');
+  await page.locator('#weekly-report').waitFor();
+  await waitText('#weekly-report', 'This week for the coach');
+  check(true, 'weekly coach report renders');
   check(await page.evaluate(async () => (await import('/js/ui.js')).lineChart([{ points: [{ x: 0, y: 80 }, { x: 10, y: 79 }] }], { markers: [{ x: 5, label: 'Creatine' }] }).includes('class="marker"')),
     'charts can carry a supplement start marker');
 
   // --- Progress
   await page.click('a[data-route=progress]');
-  await page.locator('#ex-pick').waitFor();
+  await page.locator('#phase-compare').waitFor();
   // Upper (Sun) and Speed (Mon) were completed; Monday only counts once it is not in the future.
   const doneExpected = wd >= 1 ? 2 : 1;
   check((await text('.stat-cards')).includes(`${doneExpected}/${doneExpected}`), `adherence ${doneExpected}/${doneExpected} (moved and pending-content workouts not counted)`);
-  check((await text('.big-stat .value')) === '76', 'bench estimated 1RM 76 kg from 60×8');
+  await page.click('.subnav a[href="#progress-training"]');
+  await page.locator('#ex-pick').waitFor();
+  check((await text('#ex-latest')).includes('76'), 'bench estimated 1RM 76 kg from 60×8');
+  await page.click('.subnav a[href="#progress"]');
+  await page.locator('#phase-compare').waitFor();
   check((await page.locator('#w-form ~ svg.chart').count()) === 0, 'no weight chart from a single weigh-in');
   for (let i = 0; i < 2; i++) {
     await page.locator('#front-file').setInputFiles(photo);

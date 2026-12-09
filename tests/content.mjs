@@ -120,9 +120,68 @@ for (const s of sup.supplements) {
   if (!(s.requires || []).includes('coach_confirmation')) bad(w, 'must require coach_confirmation');
 }
 
+// assessments.json
+const asDoc = load('assessments.json');
+header('assessments.json', asDoc, 'coach-talya/assessments@1');
+const unitKeys = new Set((asDoc.units || []).map((u) => u.key));
+for (const k of ['deg', 'cm', 'score']) if (!unitKeys.has(k)) bad('assessments.json', `unit "${k}" missing (the database accepts deg, cm, score)`);
+for (const k of unitKeys) if (!['deg', 'cm', 'score'].includes(k)) bad('assessments.json', `unit "${k}" is not accepted by the database`);
+uniqueKeys('assessments.json', asDoc.tests);
+for (const x of asDoc.tests) {
+  const w = `assessments.json ${x.key}`;
+  if (!x.name || !x.name_he) bad(w, 'name and name_he required');
+  if (typeof x.sides !== 'boolean') bad(w, 'sides must be true or false');
+  if (x.unit != null && !unitKeys.has(x.unit)) bad(w, `unknown unit "${x.unit}"`);
+  if (x.protocol != null && !bilingual(x.protocol)) bad(w, 'protocol must be { en, he } or null');
+  if (!STATUS.includes(x.status)) bad(w, `status must be one of ${STATUS}`);
+  if (x.status === 'approved' && (!x.protocol || !x.unit)) bad(w, 'approved needs a protocol and a unit');
+}
+if (asDoc.checkpoints?.weeks != null && !(Array.isArray(asDoc.checkpoints.weeks) && asDoc.checkpoints.weeks.every((n) => Number.isInteger(n) && n >= 1 && n <= 12)))
+  bad('assessments.json', 'checkpoints.weeks must be a list of week numbers 1–12, or null');
+
+// challenges.json
+const chDoc = load('challenges.json');
+header('challenges.json', chDoc, 'coach-talya/challenges@1');
+uniqueKeys('challenges.json', chDoc.challenges);
+for (const c of chDoc.challenges) {
+  const w = `challenges.json ${c.key}`;
+  if (!c.name || !c.name_he) bad(w, 'name and name_he required');
+  if (c.kind != null && !['habit', 'measure'].includes(c.kind)) bad(w, 'kind must be habit, measure or null');
+  if (c.auto_source != null && !['manual', 'workouts', 'meal_prep', 'runs'].includes(c.auto_source)) bad(w, 'auto_source must be manual, workouts, meal_prep, runs or null');
+  if (c.days_per_week != null && !(Number.isInteger(c.days_per_week) && c.days_per_week >= 1 && c.days_per_week <= 7)) bad(w, 'days_per_week must be 1–7 or null');
+  if (!numOrNull(c.target_value)) bad(w, 'target_value must be a number or null');
+  for (const f of ['goal', 'completion_criteria']) if (c[f] != null && !bilingual(c[f])) bad(w, `${f} must be { en, he } or null`);
+  if (!STATUS.includes(c.status)) bad(w, `status must be one of ${STATUS}`);
+  if (c.status === 'approved' && (!c.kind || !c.completion_criteria)) bad(w, 'approved needs kind and completion_criteria');
+  if (c.kind === 'habit' && c.status === 'approved' && !c.days_per_week) bad(w, 'an approved habit challenge needs days_per_week');
+}
+
+// checkin.json
+const ciDoc = load('checkin.json');
+header('checkin.json', ciDoc, 'coach-talya/checkin@1');
+uniqueKeys('checkin.json', ciDoc.questions);
+for (const q of ciDoc.questions) {
+  const w = `checkin.json ${q.key}`;
+  if (!['scale', 'text', 'auto'].includes(q.type)) bad(w, 'type must be scale, text or auto');
+  if (!bilingual(q.question)) bad(w, 'question must be { en, he }');
+  if (q.short != null && !bilingual(q.short)) bad(w, 'short must be { en, he }');
+  if (q.type === 'scale' && (!(q.min < q.max) || !bilingual(q.low) || !bilingual(q.high))) bad(w, 'scale needs min < max and low/high labels in both languages');
+}
+
+// analytics.json
+const anDoc = load('analytics.json');
+header('analytics.json', anDoc, 'coach-talya/analytics@1');
+const v = anDoc.volume || {};
+if (!(isNum(v.secondary_fraction) && v.secondary_fraction <= 1)) bad('analytics.json', 'volume.secondary_fraction must be 0–1');
+if (v.direct_set !== 1) bad('analytics.json', 'volume.direct_set must be 1');
+if (!(Number.isInteger(anDoc.trend?.min_points) && anDoc.trend.min_points >= 2)) bad('analytics.json', 'trend.min_points must be an integer ≥ 2');
+const progDoc = load('program-hybrid-12wk.json');
+for (const e of progDoc.exercises) for (const m of [...(e.primary_muscles || []), ...(e.secondary_muscles || [])])
+  if (!anDoc.muscles?.[m]) bad('analytics.json', `muscle "${m}" (exercise ${e.key}) has no Hebrew name in muscles`);
+
 if (problems.length) {
   console.error(problems.map((p) => '✗ ' + p).join('\n'));
   console.error(`\n${problems.length} problem(s) in data/`);
   process.exit(1);
 }
-console.log(`content ok — ${recDoc.recipes.length} recipes, ${ingDoc.ingredients.length} ingredients, ${fs.options.length} fuel options, ${sup.supplements.length} supplement(s)`);
+console.log(`content ok — ${recDoc.recipes.length} recipes, ${ingDoc.ingredients.length} ingredients, ${fs.options.length} fuel options, ${sup.supplements.length} supplement(s), ${asDoc.tests.length} assessments, ${chDoc.challenges.length} challenges, ${ciDoc.questions.length} check-in questions`);

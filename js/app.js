@@ -12,6 +12,10 @@ import { renderMealPrep, renderShopping } from './screens/mealprep.js';
 import { renderTools } from './screens/tools.js';
 import { renderGuides } from './screens/guides.js';
 import { renderProgress } from './screens/progress.js';
+import { renderTrainingAnalytics, renderRunningAnalytics } from './screens/analytics.js';
+import { renderMobility } from './screens/mobility.js';
+import { renderChallenges, renderChallengeEdit } from './screens/challenges.js';
+import { renderCheckin } from './screens/checkin.js';
 import { renderProfile, renderWelcome, renderAuth } from './screens/profile.js';
 
 const ROUTES = {
@@ -30,6 +34,12 @@ const ROUTES = {
   tools: renderTools,
   guides: renderGuides,
   progress: renderProgress,
+  'progress-training': renderTrainingAnalytics,
+  'progress-running': renderRunningAnalytics,
+  mobility: renderMobility,
+  challenges: renderChallenges,
+  'challenge-edit': renderChallengeEdit,
+  checkin: renderCheckin,
   profile: renderProfile,
 };
 const NAV = [
@@ -42,6 +52,7 @@ const NAV = [
 const TAB_OF = {
   'plan-workout': 'training', exercises: 'training', exercise: 'training', workout: 'training',
   recipes: 'nutrition', recipe: 'nutrition', 'recipe-edit': 'nutrition', 'meal-prep': 'nutrition', shopping: 'nutrition', tools: 'nutrition', guides: 'nutrition',
+  'progress-training': 'progress', 'progress-running': 'progress', mobility: 'progress', challenges: 'progress', 'challenge-edit': 'progress', checkin: 'progress',
 };
 
 function renderShell(showNav = true) {

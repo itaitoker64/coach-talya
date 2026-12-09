@@ -1,7 +1,7 @@
 # Coach Talya — notes for Claude
 
 Plain HTML/CSS/JS, ES modules, no build step. Static files + `api/ai.js` on Vercel; data in Supabase.
-Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete side) and 2 (nutrition) exist.
+Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete side), 2 (nutrition) and 3 (performance analytics) exist.
 
 - **Spec rules that bind every change:** no program content hard-coded in screens (it comes from the tables, seeded
   from `data/program-hybrid-12wk.json`); keep `approved` / `provisional` / `missing` status visible; never invent
@@ -16,11 +16,11 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   with no policies on purpose. `REAL_PHOTOS_OK` stays `false` until auth and the private bucket are verified live.
 - **Data** goes through `js/data.js` only (`list/get/save/remove`, photos). Two backends: Supabase when
   `js/config.js` has a key, IndexedDB ("local mode") otherwise — the tests use local mode, so both must keep working.
-- **Schema** changes: new migration file in `supabase/migrations/` (the app needs all of them — currently 0001 and 0002), idempotent, with RLS via `public.can_access()`.
+- **Schema** changes: new migration file in `supabase/migrations/` (the app needs all of them — currently 0001–0003), idempotent, with RLS via `public.can_access()`.
   The user pastes it into the SQL Editor. Test it on a local Postgres with the auth stub before handing it over.
 - Every user-facing string goes in `js/i18n.js` in **both** `en` and `he`. Hebrew is RTL: logical CSS properties,
   and wrap numbers that mix with text in `<bdi dir="ltr">` (`ltr()` in `ui.js`).
 - When adding a file the app loads, add it to `SHELL` in `sw.js` and bump `CACHE`.
-- Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs` and `node --check` on changed JS. Look at the screenshots in both languages
+- Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs`, `node tests/e2e-analytics.cjs` (sample data, test-only) and `node --check` on changed JS. Look at the screenshots in both languages
   before claiming a UI change works. Real Gemini and real Supabase have not been exercised from this environment —
   say so rather than claiming them verified.

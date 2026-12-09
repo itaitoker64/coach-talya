@@ -195,7 +195,7 @@ export function macroBars(eaten, targets) {
 /**
  * Simple line chart. series: [{ points: [{x: Date-ms, y}], cls }]. Optional band: [{x, lo, hi}].
  */
-export function lineChart(series, { band = null, unit = '', height = 160, fmtX, markers = [] } = {}) {
+export function lineChart(series, { band = null, unit = '', height = 160, fmtX, fmtY, markers = [] } = {}) {
   const pts = series.flatMap((s) => s.points);
   if (pts.length < 2) return '';
   const W = 340, H = height, PL = 34, PR = 10, PT = 10, PB = 22;
@@ -219,14 +219,37 @@ export function lineChart(series, { band = null, unit = '', height = 160, fmtX, 
   }).join('');
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">
       <line class="axis" x1="${PL}" y1="${H - PB}" x2="${W - PR}" y2="${H - PB}"/>
-      <text class="tick" x="2" y="${Y(y1) + 4}">${fmt(y1)}${unit}</text>
-      <text class="tick" x="2" y="${Y(y0) + 4}">${fmt(y0)}${unit}</text>
+      <text class="tick" x="2" y="${Y(y1) + 4}">${esc(fmtY ? fmtY(y1) : fmt(y1))}${unit}</text>
+      <text class="tick" x="2" y="${Y(y0) + 4}">${esc(fmtY ? fmtY(y0) : fmt(y0))}${unit}</text>
       ${bandSvg}${lines}
       ${markers.filter((m) => m.x >= x0 && m.x <= x1).map((m) => `<line class="marker" x1="${X(m.x)}" y1="${PT}" x2="${X(m.x)}" y2="${H - PB}"/>
         <text class="marker-label" x="${X(m.x) + 3}" y="${PT + 9}">${esc(m.label)}</text>`).join('')}
       <text class="tick" x="${PL}" y="${H - 6}">${esc(fx(x0))}</text>
       <text class="tick" x="${W - PR}" y="${H - 6}" text-anchor="end">${esc(fx(x1))}</text>
     </svg>`;
+}
+
+/**
+ * Vertical bar chart. bars: [{ label, value, max?, cls }] — `max` draws a faint outline bar behind
+ * (e.g. planned vs done). Values are printed above each bar; null values draw nothing.
+ */
+export function barChart(bars, { height = 140, fmtV = (v) => fmt(v) } = {}) {
+  if (!bars.length) return '';
+  const W = 340, H = height, PT = 16, PB = 20, PX = 6;
+  const top = Math.max(1, ...bars.map((b) => Math.max(b.value ?? 0, b.max ?? 0)));
+  const slot = (W - 2 * PX) / bars.length;
+  const bw = Math.min(28, slot * 0.6);
+  const Y = (v) => PT + (1 - v / top) * (H - PT - PB);
+  return `<svg class="chart bars" viewBox="0 0 ${W} ${H}" role="img">
+    <line class="axis" x1="${PX}" y1="${H - PB}" x2="${W - PX}" y2="${H - PB}"/>
+    ${bars.map((b, i) => {
+      const cx = PX + slot * i + slot / 2;
+      const out = b.max != null ? `<rect class="col-max" x="${cx - bw / 2}" y="${Y(b.max)}" width="${bw}" height="${H - PB - Y(b.max)}" rx="3"/>` : '';
+      const bar = b.value != null ? `<rect class="col ${b.cls || ''}" x="${cx - bw / 2}" y="${Y(b.value)}" width="${bw}" height="${Math.max(0, H - PB - Y(b.value))}" rx="3"/>
+        <text class="val" x="${cx}" y="${Y(Math.max(b.value, b.max ?? 0)) - 4}" text-anchor="middle">${esc(fmtV(b.value))}</text>` : '';
+      return `${out}${bar}<text class="tick" x="${cx}" y="${H - 6}" text-anchor="middle">${esc(b.label)}</text>`;
+    }).join('')}
+  </svg>`;
 }
 
 /** Wake lock during timers, where supported. */

@@ -1,0 +1,195 @@
+{
+ "schema": "coach-talya/checkin@1",
+ "version": "2026-12-09.1",
+ "status": "provisional",
+ "note": {
+  "en": "Question wording is a draft for the coach to approve. Training completion is filled from the logs, not asked.",
+  "he": "ניסוח השאלות הוא טיוטה לאישור המאמנת. השלמת האימונים מחושבת מהרישומים, לא נשאלת."
+ },
+ "questions": [
+  {
+   "key": "training",
+   "type": "auto",
+   "question": {
+    "en": "Training completed",
+    "he": "אימונים שהושלמו"
+   },
+   "short": {
+    "en": "Training",
+    "he": "אימונים"
+   }
+  },
+  {
+   "key": "energy",
+   "type": "scale",
+   "min": 1,
+   "max": 5,
+   "question": {
+    "en": "Energy this week",
+    "he": "אנרגיה השבוע"
+   },
+   "low": {
+    "en": "Very low",
+    "he": "נמוכה מאוד"
+   },
+   "high": {
+    "en": "Very high",
+    "he": "גבוהה מאוד"
+   },
+   "short": {
+    "en": "Energy",
+    "he": "אנרגיה"
+   }
+  },
+  {
+   "key": "sleep",
+   "type": "scale",
+   "min": 1,
+   "max": 5,
+   "question": {
+    "en": "Sleep quality",
+    "he": "איכות השינה"
+   },
+   "low": {
+    "en": "Poor",
+    "he": "גרועה"
+   },
+   "high": {
+    "en": "Excellent",
+    "he": "מצוינת"
+   },
+   "short": {
+    "en": "Sleep",
+    "he": "שינה"
+   }
+  },
+  {
+   "key": "recovery",
+   "type": "scale",
+   "min": 1,
+   "max": 5,
+   "question": {
+    "en": "Recovery between workouts",
+    "he": "התאוששות בין אימונים"
+   },
+   "low": {
+    "en": "Not recovered",
+    "he": "לא מתאושש"
+   },
+   "high": {
+    "en": "Fully recovered",
+    "he": "מתאושש לגמרי"
+   },
+   "short": {
+    "en": "Recovery",
+    "he": "התאוששות"
+   }
+  },
+  {
+   "key": "stress",
+   "type": "scale",
+   "min": 1,
+   "max": 5,
+   "question": {
+    "en": "Stress outside training",
+    "he": "לחץ מחוץ לאימונים"
+   },
+   "low": {
+    "en": "Low",
+    "he": "נמוך"
+   },
+   "high": {
+    "en": "High",
+    "he": "גבוה"
+   },
+   "short": {
+    "en": "Stress",
+    "he": "לחץ"
+   }
+  },
+  {
+   "key": "hunger",
+   "type": "scale",
+   "min": 1,
+   "max": 5,
+   "question": {
+    "en": "Hunger and fullness",
+    "he": "רעב ושובע"
+   },
+   "low": {
+    "en": "Often hungry",
+    "he": "רעב לעיתים קרובות"
+   },
+   "high": {
+    "en": "Often too full",
+    "he": "מלא מדי לעיתים קרובות"
+   },
+   "mid": {
+    "en": "Balanced",
+    "he": "מאוזן"
+   },
+   "short": {
+    "en": "Hunger",
+    "he": "רעב"
+   }
+  },
+  {
+   "key": "nutrition",
+   "type": "scale",
+   "min": 1,
+   "max": 5,
+   "question": {
+    "en": "Nutrition consistency",
+    "he": "עקביות בתזונה"
+   },
+   "low": {
+    "en": "Off plan",
+    "he": "רחוק מהתוכנית"
+   },
+   "high": {
+    "en": "On plan",
+    "he": "לפי התוכנית"
+   },
+   "short": {
+    "en": "Nutrition",
+    "he": "תזונה"
+   }
+  },
+  {
+   "key": "difficulty",
+   "type": "text",
+   "question": {
+    "en": "Main difficulty this week",
+    "he": "הקושי העיקרי השבוע"
+   },
+   "short": {
+    "en": "Difficulty",
+    "he": "קושי"
+   }
+  },
+  {
+   "key": "success",
+   "type": "text",
+   "question": {
+    "en": "Main success this week",
+    "he": "ההצלחה העיקרית השבוע"
+   },
+   "short": {
+    "en": "Success",
+    "he": "הצלחה"
+   }
+  },
+  {
+   "key": "schedule",
+   "type": "text",
+   "question": {
+    "en": "Schedule changes next week",
+    "he": "שינויים בלו״ז בשבוע הבא"
+   },
+   "short": {
+    "en": "Schedule",
+    "he": "לו״ז"
+   }
+  }
+ ]
+}

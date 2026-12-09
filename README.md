@@ -3,8 +3,9 @@
 Hybrid-performance training app: a 12-week coach-led program (strength, running, hybrid sessions, recovery) with
 nutrition tracking and AI for meal photos and progress photos. English and Hebrew. Installable web app (PWA).
 
-Built so far: **Phase 1** (athlete side, program, workout logging, basic progress) and **Phase 2** (hybrid nutrition,
-plus the data architecture for Garmin and supplements). Coach screens and Phases 3–4 are not built yet.
+Built so far: **Phase 1** (athlete side, program, workout logging, basic progress), **Phase 2** (hybrid nutrition,
+plus the data architecture for Garmin and supplements) and **Phase 3** (performance analytics, mobility assessments,
+challenges, weekly check-ins). Coach screens and Phase 4 are not built yet.
 
 ## What it does
 
@@ -59,8 +60,8 @@ checked on the live site.
 ### 1. Supabase (once)
 
 1. Supabase → your project → **SQL Editor** → paste all of `supabase/migrations/0001_init.sql` → Run, then the same
-   with `0002_nutrition_wearables.sql`. **Both are required** — the app writes columns that 0002 adds. Both are safe to
-   run again.
+   with `0002_nutrition_wearables.sql`, then `0003_performance_analytics.sql`. **All three are required** — the app
+   writes tables and columns the later ones add. All are safe to run again.
 2. **Authentication → URL Configuration**: set *Site URL* to the Vercel URL, and add it to *Redirect URLs*
    (used by the confirmation and password-reset emails).
 3. **Project Settings → API**: copy the *anon / publishable* key into `js/config.js` (`SUPABASE_ANON_KEY`).
@@ -99,6 +100,9 @@ With an empty key the app runs in **local mode** (data in the browser only, no l
 | `js/nutrition-logic.js`, `js/wearables.js` | Pure calculations (scaling, shopping merge, fuel, sweat rate, activity matching, TCX, weekly report) |
 | `supabase/migrations/0001_init.sql` | Tables, row-level security, storage bucket |
 | `supabase/migrations/0002_nutrition_wearables.sql` | Recipes, meal prep, shopping, supplements, wearable data, wellness, weekly reports |
+| `supabase/migrations/0003_performance_analytics.sql` | Mobility assessments, challenges, habit logs, weekly check-ins |
+| `data/assessments.json`, `challenges.json`, `checkin.json`, `analytics.json` | Phase 3 coaching content and analytics settings |
+| `js/analytics.js` | Pure analytics: trends, e1RM, PRs, fractional sets per muscle, adherence, running series, phase comparison, challenges |
 | `docs/GARMIN.md` | Garmin options researched and the integration plan |
 | `api/ai.js` | Vercel function that holds the Gemini key |
 | `sw.js` | Offline shell cache |
@@ -109,9 +113,14 @@ With an empty key the app runs in **local mode** (data in the browser only, no l
 node tests/content.mjs   # the content files are valid
 node tests/unit.mjs      # calculations
 node tests/e2e.cjs       # the app in a browser
+node tests/e2e-analytics.cjs   # Phase 3 screens with seven weeks of generated SAMPLE data
 ```
 
 `e2e.cjs` runs the Phase 1 and Phase 2 flow in a phone-sized Chromium, local mode, AI stubbed: onboarding, logging a strength workout,
 warm-up sets, moving a workout, the run timer, the plan editor, previous performance, nutrition and meal photo, progress
 and photos, recipes, scaling, meal prep, shopping list, fuel tools, sweat rate, guides, creatine confirmation, watch
 file import, Hebrew layout. It injects one TEST recipe with values (inside the test only) so the calculators run. Screenshots go to `tests/shots/` (or `$SHOTS`). Needs Playwright with Chromium.
+
+`e2e-analytics.cjs` starts a program seven weeks back and writes generated SAMPLE workouts, runs (with laps), weigh-ins,
+check-ins, mobility results and challenges into local mode **inside the test only** — the numbers are invented to
+exercise the charts and are not coaching values. It then checks every Progress page in English and Hebrew.

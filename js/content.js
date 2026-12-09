@@ -21,6 +21,10 @@ async function load(file) {
 
 export const loadGuides = () => load('nutrition-guides.json');
 export const loadSupplementContent = () => load('supplements.json');
+export const loadAssessments = () => load('assessments.json');
+export const loadChallenges = () => load('challenges.json');
+export const loadCheckin = () => load('checkin.json');
+export const loadAnalytics = () => load('analytics.json');
 
 /** Ingredient reference as a Map by key, plus the aisle names. */
 export async function loadIngredients() {

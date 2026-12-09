@@ -515,3 +515,62 @@ a.chip { display: inline-flex; align-items: center; gap: 4px; }
 .scroll-x > * { flex: none; }
 .water-row { flex-wrap: wrap; }
 .water-label { white-space: nowrap; }
+
+/* ---- Phase 3: performance analytics ---- */
+.range { margin: -4px 0 12px; }
+.chart .col { fill: var(--accent); }
+.chart .col.protein { fill: var(--protein); }
+.chart .col.good { fill: var(--good); }
+.chart .col.fat { fill: var(--fat); }
+.chart .col-max { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 2; }
+.chart .val { fill: var(--text); font-size: 10px; font-weight: 700; }
+.chart .line.protein { stroke: var(--protein); }
+.chart .dot.protein { stroke: var(--protein); }
+.chart .line.good { stroke: var(--good); }
+.chart .dot.good { stroke: var(--good); }
+.chart .line.fat { stroke: var(--fat); }
+.chart .dot.fat { stroke: var(--fat); }
+h3.sub { font-size: 13px; color: var(--muted); margin: 12px 0 2px; font-weight: 700; }
+.trend { margin: 6px 0 0; }
+.trend.good { color: var(--good); }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.legend .key { display: inline-block; width: 12px; height: 3px; border-radius: 2px; background: var(--accent); vertical-align: middle; margin-inline-end: 4px; }
+.legend .key.protein { background: var(--protein); }
+.legend .key.good { background: var(--good); }
+.legend .key.fat { background: var(--fat); }
+table.heat { border-collapse: separate; border-spacing: 3px; font-size: 13px; width: 100%; }
+table.heat th { color: var(--muted); font-weight: 600; font-size: 11px; white-space: nowrap; padding: 2px 4px; }
+table.heat tbody th { text-align: left; }
+table.heat td { text-align: center; min-width: 34px; padding: 5px 2px; border-radius: 6px; font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--protein) calc(var(--a, 0) * 60%), var(--card-2)); }
+.pr-list, .tpl-list, .checkin-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.pr-list li, .tpl-list li, .checkin-list li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.pr-list li:first-child, .tpl-list li:first-child, .checkin-list li:first-child { border-top: 0; }
+.pr-list a, .tpl-list a, .checkin-list a { display: flex; flex-direction: column; gap: 2px; color: var(--text); text-decoration: none; min-width: 0; }
+.challenge h2 { margin: 0; }
+.challenge .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.measure .bar i { background: var(--good); }
+.coach-feedback { background: var(--card-2); border-radius: 10px; padding: 8px 10px; margin-top: 10px; font-size: 14px; }
+section.coach-feedback { background: var(--card); padding: 16px; }
+.habit-weeks { display: flex; gap: 4px; flex-wrap: wrap; margin: 8px 0; }
+.habit-weeks .hw { min-width: 30px; text-align: center; font-size: 12px; padding: 3px 4px; border-radius: 6px; background: var(--card-2); color: var(--muted); font-variant-numeric: tabular-nums; }
+.habit-weeks .hw.met { background: rgba(74, 222, 128, 0.15); color: var(--good); }
+.habit-weeks .hw.current { outline: 1px solid var(--accent); }
+.habit-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.habit-row:first-of-type { border-top: 0; }
+.habit-row .check-row { margin: 0; flex: 1; }
+.q { border: 0; margin: 0; padding: 10px 0; border-top: 1px solid var(--line); }
+.q:first-of-type { border-top: 0; }
+.q legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
+.q.auto { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.scale-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.scale-row .chip { justify-content: center; font-size: 16px; padding: 8px 0; }
+.scale-labels { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+details.test summary { cursor: pointer; list-style: none; flex-wrap: wrap; }
+details.test summary::-webkit-details-marker { display: none; }
+details.test[open] summary { margin-bottom: 8px; }
+.assess-history { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 8px; }
+.tag.warn { background: rgba(251, 191, 36, 0.15); color: var(--warn); }
+table.phases th.on, table.phases td.on { background: rgba(255, 122, 89, 0.12); color: var(--accent); }
+table.phases td, table.phases th { padding: 6px 4px; text-align: center; }
+table.phases tbody th { text-align: start; color: var(--text); }

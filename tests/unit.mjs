@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import * as N from '../js/nutrition-logic.js';
 import * as W from '../js/wearables.js';
+import * as A from '../js/analytics.js';
 
 let passed = 0;
 const test = (name, fn) => {
@@ -279,6 +280,133 @@ test('weekly report: measured values only, null where nothing was measured', () 
   assert.equal(r.recovery.sleep_h, null);
   assert.equal(r.hydration.avg_ml, null);
   assert.deepEqual(r.subjective.pain_reports, [{ date: '2026-12-07', pain: 2, area: 'knee' }]);
+});
+
+// ---------- analytics (Phase 3) ----------
+
+const sessDate = new Map([['s1', '2026-11-01'], ['s2', '2026-11-08'], ['s3', '2026-11-15']]);
+const exs = [
+  { id: 'bench', name: 'Bench', primary_muscles: ['chest'], secondary_muscles: ['triceps', 'front delts'] },
+  { id: 'swing', name: 'KB swing', primary_muscles: ['glutes'], secondary_muscles: [], counts_for_volume: false },
+  { id: 'mob', name: 'Mobility', counts_for_volume: true },
+];
+const exById = new Map(exs.map((e) => [e.id, e]));
+const sl = (session_id, exercise_id, weight, reps, extra = {}) => ({ session_id, exercise_id, weight, reps, done: true, is_warmup: false, ...extra });
+const logs = [
+  sl('s1', 'bench', 40, 10, { is_warmup: true }), sl('s1', 'bench', 60, 8), sl('s1', 'bench', 60, 7),
+  sl('s2', 'bench', 62.5, 8), sl('s2', 'bench', 62.5, 8), sl('s2', 'swing', 24, 15),
+  sl('s3', 'bench', 65, 6), sl('s3', 'bench', 50, 14), sl('s3', 'mob', null, null), sl('s3', 'bench', 70, 1, { done: false }),
+];
+
+test('exercise history: warm-ups and unfinished sets ignored, top set and e1RM per session', () => {
+  const h = A.exerciseHistory(logs, sessDate, 'bench');
+  assert.deepEqual(h.map((x) => [x.date, x.topWeight, x.topWeightReps, x.sets]), [['2026-11-01', 60, 8, 2], ['2026-11-08', 62.5, 8, 2], ['2026-11-15', 65, 6, 2]]);
+  assert.equal(h[0].bestE1rm, 76);
+  assert.equal(h[0].volume, 900);
+  assert.equal(h[2].bestReps, 14);
+  assert.equal(h[2].bestE1rm, 78, '14 reps is outside the e1RM range; 65×6 = 78');
+});
+
+test('personal records with dates; recent PRs flagged only after an earlier session', () => {
+  const [pr] = A.personalRecords(logs, sessDate, [exs[0]], '2026-11-10');
+  assert.deepEqual([pr.e1rm.value, pr.e1rm.date], [79.2, '2026-11-08'], '62.5×8 beats 65×6');
+  assert.deepEqual([pr.weight.value, pr.weight.date], [65, '2026-11-15']);
+  assert.deepEqual([pr.reps.value, pr.reps.date], [14, '2026-11-15']);
+  assert.deepEqual(pr.recent.sort(), ['reps', 'weight'], 'the e1RM record is older than the window');
+  const [first] = A.personalRecords(logs.filter((l) => l.session_id === 's1'), sessDate, [exs[0]], '2026-10-01');
+  assert.deepEqual(first.recent, [], 'a first session is not a "new PR"');
+});
+
+test('fractional weekly sets: 1 primary, fraction secondary; explosive and muscle-less work excluded', () => {
+  const r = A.weeklyMuscleSets(logs, sessDate, exById, { secondaryFraction: 0.5 });
+  assert.deepEqual(r.sets.get('2026-11-01'), { chest: 2, triceps: 1, 'front delts': 1 });
+  assert.deepEqual(r.sets.get('2026-11-08'), { chest: 2, triceps: 1, 'front delts': 1 }, 'kettlebell swing not counted');
+  assert.equal(r.excluded, 2, 'swing + mobility set');
+  assert.equal(r.muscles[0], 'chest');
+  const zero = A.weeklyMuscleSets(logs, sessDate, exById, { secondaryFraction: 0 });
+  assert.deepEqual(zero.sets.get('2026-11-01'), { chest: 2 }, 'fraction 0 → only primary');
+});
+
+test('weekly volume excludes warm-ups and not-counted exercises', () => {
+  assert.deepEqual(A.weeklyVolume(logs, sessDate, exById).map((w) => [w.week, w.sets, w.kg]),
+    [['2026-11-01', 2, 900], ['2026-11-08', 2, 1000], ['2026-11-15', 3, 1090]]);
+});
+
+test('weekly adherence ignores future, missing content and today\'s open workout', () => {
+  const items = [
+    { date: '2026-11-01', status: 'completed' }, { date: '2026-11-02', status: 'planned' }, { date: '2026-11-03', status: 'planned', missing: true },
+    { date: '2026-11-08', status: 'completed' }, { date: '2026-11-09', status: 'planned' }, { date: '2026-11-10', status: 'planned' },
+  ];
+  assert.deepEqual(A.weeklyAdherence(items, '2026-11-09').map((w) => [w.week, w.done, w.planned, w.pct]),
+    [['2026-11-01', 1, 2, 50], ['2026-11-08', 1, 1, 100]]);
+});
+
+test('trend needs ≥3 points over ≥2 weeks; then gives a weekly slope', () => {
+  assert.equal(A.trend([{ date: '2026-11-01', value: 80 }]), null);
+  assert.equal(A.trend([{ date: '2026-11-01', value: 80 }, { date: '2026-11-03', value: 79.8 }, { date: '2026-11-05', value: 79.5 }]), null, 'only 4 days');
+  const t = A.trend([0, 7, 14, 21].map((d, i) => ({ date: A.addDays('2026-11-01', d), value: 80 - 0.5 * i })));
+  assert.equal(Math.round(t.perWeek * 100) / 100, -0.5);
+  assert.equal(t.points, 4);
+});
+
+test('runs: watch activity wins over the manual log of the same session; efficiency = m/min per bpm', () => {
+  const acts = [{ id: 'a1', sport: 'running', local_date: '2026-11-02', distance_m: 5000, duration_sec: 1800, avg_hr: 150, source: 'garmin', matched_session_id: 'r1', match_status: 'auto', recovery_hr: 28 }];
+  const sess = [
+    { id: 'r1', status: 'completed', scheduled_date: '2026-11-02', run_log: { distance_km: 5, duration_min: 31 } },
+    { id: 'r2', status: 'completed', scheduled_date: '2026-11-05', run_log: { distance_km: 4, duration_min: 24, avg_hr: 145 } },
+    { id: 'r3', status: 'skipped', scheduled_date: '2026-11-06', run_log: { distance_km: 4, duration_min: 24 } },
+  ];
+  const runs = A.runSeries(acts, sess);
+  assert.deepEqual(runs.map((r) => [r.date, r.source, r.km, r.pace]), [['2026-11-02', 'garmin', 5, 360], ['2026-11-05', 'manual', 4, 360]]);
+  assert.equal(runs[0].efficiency, 1.11, '166.7 m/min ÷ 150 bpm');
+  assert.equal(runs[0].recovery_hr, 28);
+  assert.deepEqual(A.weeklyRunning(runs), [{ week: '2026-11-01', km: 9, min: 54, runs: 2 }]);
+});
+
+test('interval consistency from the manual log when no watch laps', () => {
+  const s = [{ id: 'i1', status: 'completed', scheduled_date: '2026-11-02', run_log: { intervals: [{ pace: '4:40' }, { pace: '4:33' }, { pace: '4:45' }, { pace: '' }] } }];
+  const [r] = A.intervalConsistency(s);
+  assert.deepEqual([r.reps, r.spread, r.fastest, r.source], [3, 12, 273, 'manual']);
+});
+
+test('date ranges and phase comparison', () => {
+  const phases = [{ name: 'Foundation', week_start: 1, week_end: 4 }, { name: 'Build', week_start: 5, week_end: 8 }];
+  assert.deepEqual(A.dateRange('p2', { today: '2026-12-31', programStart: '2026-11-01', phases }), { from: '2026-11-29', to: '2026-12-26' });
+  assert.deepEqual(A.dateRange('4w', { today: '2026-11-28' }), { from: '2026-11-01', to: '2026-11-28' });
+  assert.equal(A.phaseIndex('2026-10-31', '2026-11-01', phases), -1);
+  const cmp = A.phaseComparison({ weight: [{ date: '2026-11-02', value: 80 }, { date: '2026-11-20', value: 79 }, { date: '2026-12-01', value: 78 }] }, '2026-11-01', phases);
+  assert.deepEqual(cmp.map((p) => [p.weight, p.weight_n]), [[79.5, 2], [78, 1]]);
+  const empty = A.phaseComparison({ weight: [] }, '2026-11-01', phases);
+  assert.equal(empty[0].weight, null, 'no data → null, not 0');
+});
+
+test('assessments grouped by unit, never compared across units; asymmetry', () => {
+  const rows = [
+    { test_key: 'aslr', date: '2026-11-01', unit: 'deg', left_value: 70, right_value: 78 },
+    { test_key: 'aslr', date: '2026-11-29', unit: 'deg', left_value: 76, right_value: 79 },
+    { test_key: 'aslr', date: '2026-11-15', unit: 'score', left_value: 2, right_value: 3 },
+    { test_key: 'hip_rotation', date: '2026-11-01', unit: 'deg', left_value: 40, right_value: 42 },
+  ];
+  const h = A.assessmentHistory(rows, 'aslr');
+  assert.deepEqual([...h.keys()].sort(), ['deg', 'score']);
+  assert.deepEqual(h.get('deg').map((x) => x.asymmetry), [8, 3]);
+});
+
+test('habit challenge: manual ticks and auto-counted workouts; open week not counted as missed', () => {
+  const c = { id: 'c1', kind: 'habit', days_per_week: 3, start_date: '2026-11-01', auto_source: 'manual' };
+  const habitLogs = ['2026-11-01', '2026-11-03', '2026-11-05', '2026-11-09', '2026-11-16'].map((date) => ({ challenge_id: 'c1', date, done: true }));
+  const p = A.challengeProgress(c, { habitLogs }, '2026-11-17');
+  assert.deepEqual(p.weeks.map((w) => [w.week, w.count, w.met]), [['2026-11-01', 3, true], ['2026-11-08', 1, false], ['2026-11-15', 1, false]]);
+  assert.deepEqual([p.weeksMet, p.weeksCounted], [1, 2], 'current week still open');
+  const auto = A.challengeProgress({ ...c, auto_source: 'workouts' }, { sessions: [{ status: 'completed', scheduled_date: '2026-11-02' }, { status: 'skipped', scheduled_date: '2026-11-03' }] }, '2026-11-07');
+  assert.equal(auto.weeks[0].count, 1, 'only completed workouts count');
+});
+
+test('measure challenge: progress from baseline toward target', () => {
+  const c = { id: 'c2', kind: 'measure', start_date: '2026-11-01', baseline_value: 4, target_value: 10, unit: 'reps' };
+  const habitLogs = [{ challenge_id: 'c2', date: '2026-11-08', value: 6 }, { challenge_id: 'c2', date: '2026-11-15', value: 7 }];
+  const p = A.challengeProgress(c, { habitLogs }, '2026-11-20');
+  assert.deepEqual([p.latest, p.baseline, p.target, p.fraction, p.met], [7, 4, 10, 0.5, false]);
 });
 
 console.log(`\n${passed} unit tests passed`);

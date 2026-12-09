@@ -1,0 +1,39 @@
+{
+ "schema": "coach-talya/analytics@1",
+ "version": "2026-12-09.1",
+ "volume": {
+  "direct_set": 1,
+  "secondary_fraction": 0.5,
+  "status": "provisional",
+  "note": {
+   "en": "Fractional-set model: a working set counts 1 for each primary muscle and the fraction for each secondary muscle. Warm-up sets, explosive, running, mobility and stabilization work are not counted (the exercise's 'counts for volume' setting). Editable.",
+   "he": "מודל סטים חלקיים: סט עבודה נספר 1 לכל שריר עיקרי ובחלק היחסי לכל שריר משני. לא נספרים סטים של חימום, תרגילים מתפרצים, ריצה, מוביליטי ויציבה (ההגדרה 'נספר בנפח' של התרגיל). ניתן לעריכה."
+  }
+ },
+ "trend": {
+  "min_points": 3,
+  "min_days": 14,
+  "note": {
+   "en": "A trend is shown only from at least 3 entries over at least 2 weeks. Single entries are not progress or regression.",
+   "he": "מגמה מוצגת רק מ-3 רישומים לפחות על פני שבועיים לפחות. רישום בודד אינו התקדמות או נסיגה."
+  }
+ },
+ "muscles": {
+  "chest": "חזה",
+  "triceps": "יד אחורית",
+  "front delts": "כתף קדמית",
+  "side delts": "כתף צידית",
+  "rear delts": "כתף אחורית",
+  "shoulders": "כתפיים",
+  "lats": "רחב גבי",
+  "upper back": "גב עליון",
+  "lower back": "גב תחתון",
+  "biceps": "יד קדמית",
+  "quads": "ארבע ראשי",
+  "hamstrings": "המסטרינג",
+  "glutes": "ישבן",
+  "adductors": "מקרבים",
+  "calves": "תאומים",
+  "obliques": "אלכסוניים"
+ }
+}
