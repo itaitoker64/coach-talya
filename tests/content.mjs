@@ -174,10 +174,18 @@ header('analytics.json', anDoc, 'coach-talya/analytics@1');
 const v = anDoc.volume || {};
 if (!(isNum(v.secondary_fraction) && v.secondary_fraction <= 1)) bad('analytics.json', 'volume.secondary_fraction must be 0–1');
 if (v.direct_set !== 1) bad('analytics.json', 'volume.direct_set must be 1');
+if (v.overrides != null && !Array.isArray(v.overrides)) bad('analytics.json', 'volume.overrides must be a list');
 if (!(Number.isInteger(anDoc.trend?.min_points) && anDoc.trend.min_points >= 2)) bad('analytics.json', 'trend.min_points must be an integer ≥ 2');
 const progDoc = load('program-hybrid-12wk.json');
 for (const e of progDoc.exercises) for (const m of [...(e.primary_muscles || []), ...(e.secondary_muscles || [])])
   if (!anDoc.muscles?.[m]) bad('analytics.json', `muscle "${m}" (exercise ${e.key}) has no Hebrew name in muscles`);
+for (const [i, o] of (v.overrides || []).entries()) {
+  const e = progDoc.exercises.find((x) => x.name === o.exercise);
+  if (!e) bad('analytics.json', `volume.overrides[${i}]: exercise "${o.exercise}" is not in the program`);
+  else if (!(e.secondary_muscles || []).includes(o.muscle)) bad('analytics.json', `volume.overrides[${i}]: "${o.muscle}" is not a secondary muscle of ${o.exercise}`);
+  if (!(isNum(o.fraction) && o.fraction <= 1)) bad('analytics.json', `volume.overrides[${i}]: fraction must be 0–1`);
+  if (!['approved', 'provisional'].includes(o.status)) bad('analytics.json', `volume.overrides[${i}]: status must be approved or provisional`);
+}
 
 if (problems.length) {
   console.error(problems.map((p) => '✗ ' + p).join('\n'));

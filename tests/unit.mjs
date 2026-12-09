@@ -325,6 +325,9 @@ test('fractional weekly sets: 1 primary, fraction secondary; explosive and muscl
   assert.equal(r.muscles[0], 'chest');
   const zero = A.weeklyMuscleSets(logs, sessDate, exById, { secondaryFraction: 0 });
   assert.deepEqual(zero.sets.get('2026-11-01'), { chest: 2 }, 'fraction 0 → only primary');
+  const bench = [...exById.values()].find((e) => (e.secondary_muscles || []).includes('triceps'));
+  const ov = A.weeklyMuscleSets(logs, sessDate, exById, { secondaryFraction: 0.5, overrides: [{ exercise: bench.name, muscle: 'triceps', fraction: 0.25 }] });
+  assert.deepEqual(ov.sets.get('2026-11-01'), { chest: 2, triceps: 0.5, 'front delts': 1 }, 'a per-exercise override applies to that muscle only');
 });
 
 test('weekly volume excludes warm-ups and not-counted exercises', () => {

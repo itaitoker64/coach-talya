@@ -143,7 +143,10 @@ export function personalRecords(setLogs, sessionDate, exercises, since = null) {
  * per secondary muscle. Warm-ups and exercises not counted for volume are skipped.
  * Returns { weeks: [week], muscles: [name], sets: Map(week → { muscle: sets }), excluded: count }.
  */
-export function weeklyMuscleSets(setLogs, sessionDate, exercisesById, { secondaryFraction = 0.5 } = {}) {
+export function weeklyMuscleSets(setLogs, sessionDate, exercisesById, { secondaryFraction = 0.5, overrides = [] } = {}) {
+  // Per-exercise, per-muscle fractions (analytics.json volume.overrides) win over the global fraction.
+  const over = new Map(overrides.filter((o) => o && typeof o.fraction === 'number').map((o) => [`${String(o.exercise).toLowerCase()}|${o.muscle}`, o.fraction]));
+  const fractionFor = (ex, m) => over.get(`${String(ex.name).toLowerCase()}|${m}`) ?? secondaryFraction;
   const sets = new Map();
   const muscles = new Set();
   let excluded = 0;
@@ -155,8 +158,9 @@ export function weeklyMuscleSets(setLogs, sessionDate, exercisesById, { secondar
     const row = sets.get(w) || {};
     for (const m of ex.primary_muscles) { row[m] = (row[m] || 0) + 1; muscles.add(m); }
     for (const m of ex.secondary_muscles || []) {
-      if ((ex.primary_muscles || []).includes(m) || !secondaryFraction) continue;
-      row[m] = (row[m] || 0) + secondaryFraction;
+      const f = fractionFor(ex, m);
+      if ((ex.primary_muscles || []).includes(m) || !f) continue;
+      row[m] = (row[m] || 0) + f;
       muscles.add(m);
     }
     sets.set(w, row);

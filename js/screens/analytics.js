@@ -85,7 +85,7 @@ export async function renderTrainingAnalytics(params) {
   const adherence = A.weeklyAdherence(items, today);
   const done = adherence.reduce((a, w) => a + w.done, 0), planned = adherence.reduce((a, w) => a + w.planned, 0);
   const volume = A.weeklyVolume(setLogs, sessionDate, exById);
-  const muscle = A.weeklyMuscleSets(setLogs, sessionDate, exById, { secondaryFraction: fraction });
+  const muscle = A.weeklyMuscleSets(setLogs, sessionDate, exById, { secondaryFraction: fraction, overrides: cfg.volume.overrides || [] });
 
   // Exercise progression (all-time history; the range only trims the chart).
   const keyIds = KEY_LIFTS.map((n) => exercises.find((e) => e.name === n)?.id).filter(Boolean);

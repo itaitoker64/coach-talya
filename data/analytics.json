@@ -1,14 +1,15 @@
 {
  "schema": "coach-talya/analytics@1",
- "version": "2026-12-09.1",
+ "version": "2026-12-09.2",
  "volume": {
   "direct_set": 1,
   "secondary_fraction": 0.5,
   "status": "provisional",
   "note": {
-   "en": "Fractional-set model: a working set counts 1 for each primary muscle and the fraction for each secondary muscle. Warm-up sets, explosive, running, mobility and stabilization work are not counted (the exercise's 'counts for volume' setting). Editable.",
-   "he": "מודל סטים חלקיים: סט עבודה נספר 1 לכל שריר עיקרי ובחלק היחסי לכל שריר משני. לא נספרים סטים של חימום, תרגילים מתפרצים, ריצה, מוביליטי ויציבה (ההגדרה 'נספר בנפח' של התרגיל). ניתן לעריכה."
-  }
+   "en": "Fractional-set model: a working set counts 1 for each primary muscle and the fraction for each secondary muscle. Warm-up sets, explosive, running, mobility and stabilization work are not counted (the exercise's 'counts for volume' setting). Editable. Per-exercise values can be set in 'overrides' (exercise name + secondary muscle + fraction); none are set yet.",
+   "he": "מודל סטים חלקיים: סט עבודה נספר 1 לכל שריר עיקרי ובחלק היחסי לכל שריר משני. לא נספרים סטים של חימום, תרגילים מתפרצים, ריצה, מוביליטי ויציבה (ההגדרה 'נספר בנפח' של התרגיל). ניתן לעריכה. ערכים לפי תרגיל ושריר אפשר להגדיר ב-'overrides' (שם תרגיל + שריר משני + חלק); עדיין לא הוגדרו."
+  },
+  "overrides": []
  },
  "trend": {
   "min_points": 3,

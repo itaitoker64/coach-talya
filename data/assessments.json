@@ -1,13 +1,18 @@
 {
  "schema": "coach-talya/assessments@1",
- "version": "2026-12-09.1",
+ "version": "2026-12-09.2",
  "note": {
-  "en": "Mobility and movement-control tests from the spec. Protocols, units and checkpoint weeks come from the coach.",
-  "he": "מבדקי מוביליטי ושליטה בתנועה מהאפיון. הפרוטוקולים, יחידות המדידה ושבועות המבדק יגיעו מהמאמנת."
+  "en": "Mobility and movement-control tests from the spec. Test weeks 1, 4, 8 and 12 are set by the coach; protocols, units and testing conditions are coming from the coach.",
+  "he": "מבדקי מוביליטי ושליטה בתנועה מהאפיון. שבועות המבדק 1, 4, 8 ו-12 נקבעו על ידי המאמנת; הפרוטוקולים, יחידות המדידה ותנאי המבדק יגיעו מהמאמנת."
  },
  "checkpoints": {
-  "weeks": null,
-  "status": "missing"
+  "weeks": [
+   1,
+   4,
+   8,
+   12
+  ],
+  "status": "approved"
  },
  "units": [
   {

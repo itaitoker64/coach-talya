@@ -10,10 +10,10 @@ the change up on its next load. Run `node tests/content.mjs` before pushing — 
 | `ingredients.json` | Ingredient reference: nutrition per 100 g, raw→cooked yield, shopping aisle |
 | `nutrition-guides.json` | Fuel adjustment table, Performance Fuel Selector, base & field guide, hand portions, emergency checklist, pre/post workout, hydration |
 | `supplements.json` | Supplement protocols (creatine) |
-| `assessments.json` | Mobility tests: name, sides, unit, protocol, test weeks (`checkpoints.weeks`) — protocols and units pending |
+| `assessments.json` | Mobility tests: name, sides, unit, protocol, test weeks (`checkpoints.weeks` = 1, 4, 8, 12, set by the coach) — protocols, units and testing conditions pending |
 | `challenges.json` | Challenge templates: goal, kind (habit / measure), days per week, target, completion criteria — all pending |
 | `checkin.json` | Weekly check-in questions (1–5 scales with labels, free text) — provisional |
-| `analytics.json` | Fractional-set model (`volume.secondary_fraction`, provisional 0.5), trend minimums, Hebrew muscle names |
+| `analytics.json` | Fractional-set model (`volume.secondary_fraction`, provisional 0.5; `volume.overrides`: `[{ "exercise": "<program exercise name>", "muscle": "<one of its secondary muscles>", "fraction": 0–1, "status": "approved"|"provisional" }]`, empty for now), trend minimums, Hebrew muscle names |
 
 ## Rules
 

@@ -205,6 +205,7 @@ async function seed() {
   check((await page.locator('details.test').count()) === 5, 'five mobility tests');
   check((await text('details.test[data-key=shoulder_flexion] summary')).includes('158'), 'latest shoulder flexion shown');
   check((await text('details.test[data-key=aslr]')).includes('coming from the coach'), 'missing protocol stays pending');
+  check((await text('main')).includes('1, 4, 8, 12'), 'test weeks 1, 4, 8, 12 shown');
   await page.locator('details.test[data-key=shoulder_flexion] summary').click();
   check((await page.locator('details.test[data-key=shoulder_flexion] .assess-history svg.chart').count()) === 1, 'left/right history chart');
   check(await noOverflow(), 'no horizontal overflow (mobility)');
