@@ -11,7 +11,7 @@ import { renderRecipes, renderRecipe, renderRecipeEdit } from './screens/recipes
 import { renderMealPrep, renderShopping } from './screens/mealprep.js';
 import { renderTools } from './screens/tools.js';
 import { renderGuides } from './screens/guides.js';
-import { renderProgress } from './screens/progress.js';
+import { renderProgress, renderJourney } from './screens/progress.js';
 import { renderTrainingAnalytics, renderRunningAnalytics } from './screens/analytics.js';
 import { renderMobility } from './screens/mobility.js';
 import { renderChallenges, renderChallengeEdit } from './screens/challenges.js';
@@ -35,7 +35,8 @@ const ROUTES = {
   shopping: renderShopping,
   tools: renderTools,
   guides: renderGuides,
-  progress: renderProgress,
+  progress: renderJourney,
+  'progress-details': renderProgress,
   'progress-training': renderTrainingAnalytics,
   'progress-running': renderRunningAnalytics,
   mobility: renderMobility,
@@ -55,7 +56,7 @@ const NAV = [
 const TAB_OF = {
   'plan-workout': 'training', exercises: 'training', exercise: 'training', workout: 'training',
   recipes: 'nutrition', recipe: 'nutrition', 'recipe-edit': 'nutrition', 'meal-prep': 'nutrition', shopping: 'nutrition', tools: 'nutrition', guides: 'nutrition',
-  'progress-training': 'progress', 'progress-running': 'progress', mobility: 'progress', challenges: 'progress', 'challenge-edit': 'progress', checkin: 'progress',
+  'progress-details': 'progress', 'progress-training': 'progress', 'progress-running': 'progress', mobility: 'progress', challenges: 'progress', 'challenge-edit': 'progress', checkin: 'progress',
 };
 
 function renderShell(showNav = true) {
@@ -78,6 +79,10 @@ let ready = false;
 async function route(keepScroll = false) {
   if (!ready) return;
   const { name, params } = parseHash();
+  if (!ctx.coach && ['plan-workout', 'exercises', 'exercise', 'challenge-edit'].includes(name)) {
+    location.hash = name === 'challenge-edit' ? '#challenges' : '#training';
+    return;
+  }
   releaseUrls();
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.route === (TAB_OF[name] || name)));
   try {
