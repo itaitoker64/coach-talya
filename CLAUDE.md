@@ -22,5 +22,7 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   and wrap numbers that mix with text in `<bdi dir="ltr">` (`ltr()` in `ui.js`).
 - When adding a file the app loads, add it to `SHELL` in `sw.js` and bump `CACHE`.
 - Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs`, `node tests/e2e-analytics.cjs` (sample data, test-only) and `node --check` on changed JS. Look at the screenshots in both languages
-  before claiming a UI change works. Real Gemini and real Supabase have not been exercised from this environment —
-  say so rather than claiming them verified.
+  before claiming a UI change works. Real Gemini was tested live on 2026-12-10 with public test images only
+  (a food photo and a marble statue): meal analysis worked in English and Hebrew; body analysis returned an estimate
+  for the statue without noticing it is not a person, and did not notice front = side. Real Supabase has not been
+  exercised from this environment — say so rather than claiming it verified.
