@@ -26,8 +26,8 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   bars, all from `weeklyReports()` in `wearables.js` (one set of queries for 8 weeks); pain reported in `wellness_logs`
   becomes a flag. Athlete-side inputs stay one tap: after a completed workout Today asks "how was it?" (RPE 1–10 saves on
   tap; pain/area/note optional → `wellness_logs` with `session_id`), and a check-in reminder shows Fri–Sun
-  (`checkinDue()` in `analytics.js`). Live: Talya (coach) linked to Itai on 2026-12-10; the coach screens were tested only against the
-  fake REST server (`tests/coach.cjs`), not yet signed in as Talya on the live site.
+  (`checkinDue()` in `analytics.js`). Live: Talya (coach) linked to Itai on 2026-12-10 and signed in on the live site the same day; the user
+  reports the coach screen works for her (no further detail). Automated coverage: `tests/coach.cjs` (fake REST server).
 - **Data** goes through `js/data.js` only (`list/get/save/remove`, photos). Two backends: Supabase when
   `js/config.js` has a key, IndexedDB ("local mode") otherwise — the tests use local mode, so both must keep working.
 - **Schema** changes: new migration file in `supabase/migrations/` (the app needs all of them — currently 0001–0006), idempotent, with RLS via `public.can_access()`.
