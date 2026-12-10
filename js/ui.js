@@ -296,15 +296,17 @@ export function runChart(activity) {
   const speeds = laps.map((l) => (l.distance_m ? l.distance_m / l.duration_sec : 0));
   const top = Math.max(...speeds, 0.1);
   const base = H - PB;
-  const kind = (l) => (l.intensity === 'active' ? 'work' : l.intensity === 'rest' || l.intensity === 'recovery' ? 'rest' : 'easy');
+  // Without rest laps (auto-lap every km, no structured workout) the laps are splits, not reps.
+  const structured = laps.some((l) => l.intensity === 'rest' || l.intensity === 'recovery');
+  const kind = (l) => (!structured ? 'split' : l.intensity === 'active' ? 'work' : l.intensity === 'rest' || l.intensity === 'recovery' ? 'rest' : 'easy');
   let rep = 0;
   const blocks = laps.map((l, i) => {
     const h = Math.max(4, (speeds[i] / top) * (base - PT - 30));
     const x = X(l.start_offset_sec), w = Math.max(1.5, X(l.start_offset_sec + l.duration_sec) - x - 1);
     const k = kind(l);
-    if (k === 'work') rep++;
+    if (k === 'work' || k === 'split') rep++;
     const prev = laps[i - 1];
-    const label = k === 'work' ? `<text class="lap-n" x="${x + w / 2}" y="${base - h - 4}" text-anchor="middle">${rep}</text>`
+    const label = k === 'work' || k === 'split' ? `<text class="lap-n" x="${x + w / 2}" y="${base - h - 4}" text-anchor="middle">${rep}</text>`
       : k === 'rest' && prev?.hr_drop_60 != null ? `<text class="lap-drop" x="${x + w / 2}" y="${base - h - 4}" text-anchor="middle">−${prev.hr_drop_60}</text>` : '';
     return `<rect class="lap ${k}" x="${x}" y="${base - h}" width="${w}" height="${h}" rx="3"/>${label}`;
   }).join('');
@@ -326,8 +328,8 @@ export function runChart(activity) {
         <text class="tick" x="${W - PR}" y="${H - 6}" text-anchor="end">${min(end)}</text>
       </svg>
       <figcaption class="legend">
-        <span><i class="key work"></i>${esc(t('lapWork'))}</span><span><i class="key rest"></i>${esc(t('lapRest'))}</span>
-        <span><i class="key easy"></i>${esc(t('lapEasy'))}</span><span><i class="key hr"></i>${esc(t('hrLine'))}</span>
+        ${structured ? `<span><i class="key work"></i>${esc(t('lapWork'))}</span><span><i class="key rest"></i>${esc(t('lapRest'))}</span>
+        <span><i class="key easy"></i>${esc(t('lapEasy'))}</span>` : `<span><i class="key split"></i>${esc(t('lapSplit'))}</span>`}<span><i class="key hr"></i>${esc(t('hrLine'))}</span>
       </figcaption>
     </figure>`;
 }

@@ -691,6 +691,7 @@ input, select, textarea { background: var(--card); }
 .chart .lap.work { fill: var(--accent); }
 .chart .lap.rest { fill: color-mix(in srgb, var(--protein) 35%, transparent); }
 .chart .lap.easy { fill: color-mix(in srgb, var(--muted) 30%, transparent); }
+.chart .lap.split { fill: color-mix(in srgb, var(--accent) 60%, transparent); }
 .chart .hr-line { fill: none; stroke: var(--carbs); stroke-width: 2; stroke-linejoin: round; }
 .chart .hr-tick { fill: var(--carbs); }
 .chart .lap-n { fill: var(--accent); font-size: 10px; font-weight: 800; }
@@ -701,6 +702,7 @@ input, select, textarea { background: var(--card); }
 .legend .key.work { background: var(--accent); }
 .legend .key.rest { background: color-mix(in srgb, var(--protein) 35%, transparent); }
 .legend .key.easy { background: color-mix(in srgb, var(--muted) 30%, transparent); }
+.legend .key.split { background: color-mix(in srgb, var(--accent) 60%, transparent); }
 .legend .key.hr { background: var(--carbs); height: 3px; border-radius: 2px; }
 
 /* watch tiles on Today */

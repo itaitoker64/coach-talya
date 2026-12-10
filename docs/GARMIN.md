@@ -129,3 +129,9 @@ reason in `detail_error`; a 401 leaves it pending. Re-syncing never overwrites l
 First live run (2026-12-10): the two runs failed with `http_406` — Garmin refuses `Accept: application/octet-stream`; now `*/*`, and 406 failures are retried. The other 7 are `none`, which should mean they are not runs (sport not yet checked).
 Needs migration 0006. Check after the first real run:
 `select external_id, detail_status, detail_error, jsonb_array_length(laps), recovery_hr from activities where source='garmin' order by start_time desc;`
+
+- **After the Accept fix (2026-12-10):** both runs read (`done`, 9 and 4 laps, 329 and 121 HR samples). Both were
+  recorded with auto-lap every 1 km (all laps `active`, no rest laps) and the recording stops at the end of the last
+  lap, so `recovery_hr` and `hr_drop_60` are correctly null: there are no samples after a work lap. The run chart
+  shows such laps as splits, not reps. Recovery HR needs a structured interval workout on the watch (rest laps) or
+  recording kept running ~60 s after the last rep.
