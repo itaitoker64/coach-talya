@@ -30,13 +30,13 @@ const mealLine = (m) =>
 export async function renderNutrition(params) {
   const date = params.get('d') || isoDate();
   const uid = data.userId();
-  const [meals, water, targets, guides, weekMeals] = await Promise.all([
-    data.list('meal_logs', { athlete_id: uid, date }, 'created_at'),
+  const [water, targets, guides, weekMeals] = await Promise.all([
     data.list('hydration_logs', { athlete_id: uid, date }),
     targetsOn(date),
     loadGuides(),
     data.list('meal_logs', { athlete_id: uid, date: { gte: addDays(date, -6), lte: date } }),
   ]);
+  const meals = weekMeals.filter((m) => m.date === date).sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
   const eaten = sumMacros(meals);
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(date, i - 6));
   const kcalTarget = num(targets?.calories) || null;

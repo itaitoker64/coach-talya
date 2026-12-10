@@ -21,7 +21,8 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
 - Every user-facing string goes in `js/i18n.js` in **both** `en` and `he`. Hebrew is RTL: logical CSS properties,
   and wrap numbers that mix with text in `<bdi dir="ltr">` (`ltr()` in `ui.js`).
 - **Design (direction A, chosen 2026-12-10):** light, calm, visual — tokens at the top of `styles.css` (green accent `#1f6f5c`, one colour per workout kind: `--run`, `--strength`, `--recovery`), Heebo font, calories as a ring (`ring()` in `ui.js`), week strip and water glasses on Today. Use the tokens, never new hex values; no red for food.
-- When adding a file the app loads, add it to `SHELL` in `sw.js` and bump `CACHE`.
+- When adding a file the app loads, add it to `SHELL` in `sw.js`. Bump `CACHE` on **every** deploy that changes app files: the worker serves the shell from the cache, so a new `CACHE` is what makes phones fetch the new version (on the next open).
+- **Speed:** `data.list` caches reads for 60 s and drops a table's cache on `save`/`remove`; anything written outside `data.js` (the server, e.g. Garmin sync) must be followed by `data.invalidate()`. Lists of `activities`/`daily_metrics` skip the `raw` column (`LIST_COLUMNS`).
 - Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs`, `node tests/e2e-analytics.cjs` (sample data, test-only), `node tests/garmin.mjs` + `node tests/garmin-handler.mjs` (fake Garmin) + `node tests/fit.mjs` (FIT laps) and `node --check` on changed JS. Look at the screenshots in both languages
   before claiming a UI change works. Real Gemini was tested live on 2026-12-10 with public test images only
   (a food photo and a marble statue): meal analysis worked in English and Hebrew; body analysis returned an estimate

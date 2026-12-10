@@ -10,15 +10,18 @@ export async function loadBundle() {
   const uid = data.userId();
   const program = (await data.list('programs', { athlete_id: uid, active: true }, '-created_at'))[0];
   if (!program) return null;
-  const [phases, templates, exercises] = await Promise.all([
+  // One round of parallel reads (blocks and prescriptions by athlete, then narrowed to this program here).
+  const [phases, templates, exercises, allBlocks, allPrescriptions] = await Promise.all([
     data.list('program_phases', { program_id: program.id }, 'sort'),
     data.list('workout_templates', { program_id: program.id }, 'sort'),
     data.list('exercises', { athlete_id: uid }, 'name'),
+    data.list('workout_blocks', { athlete_id: uid }, 'sort'),
+    data.list('exercise_prescriptions', { athlete_id: uid }, 'sort'),
   ]);
-  const ids = templates.map((t) => t.id);
-  const blocks = ids.length ? await data.list('workout_blocks', { workout_id: { in: ids } }, 'sort') : [];
-  const bids = blocks.map((b) => b.id);
-  const prescriptions = bids.length ? await data.list('exercise_prescriptions', { block_id: { in: bids } }, 'sort') : [];
+  const ids = new Set(templates.map((t) => t.id));
+  const blocks = allBlocks.filter((b) => ids.has(b.workout_id));
+  const bids = new Set(blocks.map((b) => b.id));
+  const prescriptions = allPrescriptions.filter((p) => bids.has(p.block_id));
   return { program, phases, templates, blocks, prescriptions, exercises, exerciseById: new Map(exercises.map((e) => [e.id, e])) };
 }
 

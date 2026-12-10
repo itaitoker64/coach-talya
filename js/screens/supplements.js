@@ -25,10 +25,12 @@ export async function loadSupplements() {
 }
 
 export async function renderSupplements(box) {
-  const { rows, content } = await loadSupplements();
-  if (!rows.length) return void (box.hidden = true);
   const today = isoDate();
-  const logs = await data.list('supplement_logs', { athlete_id: data.userId(), date: { gte: addDays(today, -60) } });
+  const [{ rows, content }, logs] = await Promise.all([
+    loadSupplements(),
+    data.list('supplement_logs', { athlete_id: data.userId(), date: { gte: addDays(today, -60) } }),
+  ]);
+  if (!rows.length) return void (box.hidden = true);
 
   box.innerHTML = `<h2>${icon('pill')} ${esc(t('supplements'))}</h2>` + rows.map((s) => {
     const c = content.get(s.template_key) || {};

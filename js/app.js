@@ -90,10 +90,10 @@ ctx.rerender = () => route(true);
 
 /** Logged in: load profile and program, then show the app. */
 async function afterLogin() {
-  ctx.profile = await data.get('profiles', data.userId());
-  if (!ctx.profile) ctx.profile = await data.save('profiles', { id: data.userId(), display_name: '', role: 'athlete', lang: settings.lang, settings: {} });
+  // Profile and program load in parallel: two round trips instead of one after the other.
+  const [profile] = await Promise.all([data.get('profiles', data.userId()), refreshBundle()]);
+  ctx.profile = profile || await data.save('profiles', { id: data.userId(), display_name: '', role: 'athlete', lang: settings.lang, settings: {} });
   if (ctx.profile.lang && ctx.profile.lang !== settings.lang) saveSettings({ lang: ctx.profile.lang });
-  await refreshBundle();
   renderShell(true);
   ready = true;
   await route();

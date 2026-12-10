@@ -51,6 +51,7 @@ async function garminApi(action, extra = {}) {
   });
   let body = {};
   try { body = await r.json(); } catch { /* not JSON */ }
+  data.invalidate(); // the server may have written activities, metrics or the integration
   if (!r.ok) throw Object.assign(new Error(body.error || `http_${r.status}`), { code: body.error || `http_${r.status}` });
   return body;
 }

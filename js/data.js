@@ -149,12 +149,46 @@ function matches(row, filters) {
 // ---------- table API ----------
 
 /** Rows of `table` matching filters, ordered by `order` (column name, prefix '-' for descending). */
+// Columns fetched for list(): everything except `raw` (the untouched Garmin response, kept for the coach and for
+// re-mapping, never shown) on the wearable tables, where it is most of the payload. save() upserts only the
+// columns it is given, so a row read without `raw` and saved back keeps its `raw`.
+const LIST_COLUMNS = {
+  activities: 'id,athlete_id,source,external_id,sport,name,start_time,local_date,duration_sec,moving_sec,distance_m,avg_hr,max_hr,' +
+    'avg_pace_sec_km,avg_cadence,elevation_gain_m,calories,training_load,aerobic_te,anaerobic_te,vo2max,recovery_hr,laps,file_path,' +
+    'sync_status,synced_at,matched_session_id,match_status,match_score,series,detail_status,detail_error,created_at,updated_at',
+  daily_metrics: 'id,athlete_id,date,metric,value,value_text,source,measured_at,synced_at,sync_status,external_id,created_at',
+};
+
+// Reads are cached for a short while and dropped for a table whenever this app writes to it, so moving between
+// tabs, or a redraw after logging water, does not fetch every table again. invalidate() drops everything
+// (after the server wrote, e.g. a Garmin sync).
+const CACHE_MS = 60_000;
+const cache = new Map(); // key → { at, promise }
+export function invalidate(table = null) {
+  for (const k of [...cache.keys()]) if (!table || k.startsWith(table + '|')) cache.delete(k);
+}
+const copy = (rows) => rows.map((r) => ({ ...r }));
+
 export async function list(table, filters = {}, order = null) {
+  const key = `${table}|${uid}|${JSON.stringify(filters)}|${order || ''}`;
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < CACHE_MS) return copy(await hit.promise);
+  const promise = fetchList(table, filters, order);
+  cache.set(key, { at: Date.now(), promise });
+  try {
+    return copy(await promise);
+  } catch (e) {
+    cache.delete(key);
+    throw e;
+  }
+}
+
+async function fetchList(table, filters, order) {
   let rows;
   if (mode === 'local') {
     rows = ((await idbRun(table, 'readonly', (s) => s.getAll())) || []).filter((r) => matches(r, filters));
   } else {
-    let q = sb.from(table).select('*');
+    let q = sb.from(table).select(LIST_COLUMNS[table] || '*');
     for (const [k, cond] of Object.entries(filters)) {
       if (cond && typeof cond === 'object' && !Array.isArray(cond)) {
         if ('gte' in cond) q = q.gte(k, cond.gte);
@@ -194,6 +228,7 @@ export async function save(table, rowOrRows) {
     return row;
   });
   if (!rows.length) return [];
+  invalidate(table);
   if (mode === 'local') {
     await idbRun(table, 'readwrite', (s) => {
       for (const r of rows) s.put(r);
@@ -208,6 +243,7 @@ export async function save(table, rowOrRows) {
 }
 
 export async function remove(table, id) {
+  invalidate(table);
   if (mode === 'local') return idbRun(table, 'readwrite', (s) => s.delete(id));
   const { error } = await sb.from(table).delete().eq('id', id);
   if (error) throw error;
