@@ -56,6 +56,12 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   next open of Recipes and leaves edited ones alone; only the program file waits for the coach's "Apply the update".
 - **Progress tab:** `#progress` is **My journey** (phase roadmap; goals from `phases[].goals` in the program file, with
   status); weight, waist, photos, supplements and recovery moved to `#progress-details` ("Measurements" tab).
+- **Detailed analytics are for whoever reads them** (branch `talya/athlete-interface-cleanup`, merged 2026-12-10 with
+  fixes): sets per muscle (with the secondary-muscle factor), weekly volume, top-set/reps charts, the set history, average
+  HR, running efficiency, interval consistency and HR recovery show when `showDetailedAnalytics()` (`ctx.js`) — the coach,
+  or an athlete with no coach. An athlete with a coach keeps exercise progress, records, weekly distance, pace and the 3 km
+  test. Progress tabs: My journey first, Measurements last. Checked both ways in `tests/coach.cjs`; the solo view in
+  `tests/e2e-analytics.cjs`.
 - **Data** goes through `js/data.js` only (`list/get/save/remove`, photos). Two backends: Supabase when
   `js/config.js` has a key, IndexedDB ("local mode") otherwise — the tests use local mode, so both must keep working.
 - **Schema** changes: new migration file in `supabase/migrations/` (the app needs all of them — currently 0001–0007), idempotent, with RLS via `public.can_access()`.

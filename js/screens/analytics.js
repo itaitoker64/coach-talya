@@ -1,7 +1,7 @@
 // Phase 3 — performance analytics: shared Progress navigation, date ranges, and the Training and
 // Running analysis screens. All numbers come from js/analytics.js over data the app already stores.
 import * as data from '../data.js';
-import { ctx, nameOf } from '../ctx.js';
+import { ctx, nameOf, showDetailedAnalytics } from '../ctx.js';
 import { itemsByDate, planOf } from '../program.js';
 import { isoDate, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
@@ -15,7 +15,7 @@ const SUB = ['progress', 'progress-training', 'progress-running', 'mobility', 'c
 /** Sub-navigation shown at the top of every Progress screen. */
 export const progressNav = (active) =>
   `<nav class="subnav scroll-x" aria-label="${esc(t('navProgress'))}">${SUB.map((r) =>
-    `<a href="#${r}" class="${r === active ? 'on' : ''}" ${r === active ? 'aria-current="page"' : ''}>${esc(r === 'progress' ? (settings.lang === 'he' ? 'המסע שלי' : 'My Journey') : r === 'progress-details' ? (settings.lang === 'he' ? 'מדידות' : 'Measurements') : t('progTabs')[r])}</a>`).join('')}</nav>`;
+    `<a href="#${r}" class="${r === active ? 'on' : ''}" ${r === active ? 'aria-current="page"' : ''}>${esc(t('progTabs')[r])}</a>`).join('')}</nav>`;
 
 export const ms = (iso) => new Date(iso + 'T12:00:00').getTime();
 export const shortDate = (iso) => fmtDate(iso, { day: 'numeric', month: 'short' });
@@ -67,6 +67,7 @@ const KEY_LIFTS = ['Barbell Bench Press', 'Conventional Deadlift', 'Pull Ups'];
 
 export async function renderTrainingAnalytics(params) {
   const uid = data.userId();
+  const detailed = showDetailedAnalytics();
   const today = isoDate();
   const { key, range } = rangeOf(params);
   const [setLogs, sessions, cfg] = await Promise.all([
@@ -130,9 +131,9 @@ export async function renderTrainingAnalytics(params) {
         <p class="small">${esc(t('latest'))}: <b id="ex-latest">${ltr(`${fmt(pts[pts.length - 1].value)}${bodyweight ? '' : ' kg'}`)}</b> · ${esc(shortDate(pts[pts.length - 1].date))}</p>
         ${lineChart([{ points: pts, cls: 'accent' }], { fmtX }) || `<p class="muted small">${esc(t('needTwoPoints'))}</p>`}
         ${trendLine(pts, { minPoints: cfg.trend.min_points, minDays: cfg.trend.min_days }, bodyweight ? '' : ' kg', { better: 'up' })}` : `<p class="muted small">${esc(t('strengthEmpty'))}</p>`}
-      ${ctx.coach && !bodyweight && topPts.length >= 2 ? `<h3 class="sub">${esc(t('topSetWeight'))}</h3>${lineChart([{ points: topPts, cls: 'accent' }], { fmtX, height: 120 })}` : ''}
-      ${ctx.coach && repPts.length >= 2 ? `<h3 class="sub">${esc(t('repsAtTopSet'))}</h3>${lineChart([{ points: repPts, cls: 'protein' }], { fmtX, height: 110 })}` : ''}
-      ${ctx.coach && hist.length ? `<div class="table-wrap"><table class="items" id="ex-history"><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('topSet'))}</th><th>${esc(t('sets'))}</th><th>${esc(bodyweight ? t('reps') : 'e1RM')}</th></tr></thead>
+      ${detailed && !bodyweight && topPts.length >= 2 ? `<h3 class="sub">${esc(t('topSetWeight'))}</h3>${lineChart([{ points: topPts, cls: 'accent' }], { fmtX, height: 120 })}` : ''}
+      ${detailed && repPts.length >= 2 ? `<h3 class="sub">${esc(t('repsAtTopSet'))}</h3>${lineChart([{ points: repPts, cls: 'protein' }], { fmtX, height: 110 })}` : ''}
+      ${detailed && hist.length ? `<div class="table-wrap"><table class="items" id="ex-history"><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('topSet'))}</th><th>${esc(t('sets'))}</th><th>${esc(bodyweight ? t('reps') : 'e1RM')}</th></tr></thead>
         <tbody>${[...hist].reverse().slice(0, 8).map((h) => `<tr><td>${esc(shortDate(h.date))}</td><td dir="ltr">${h.topWeight != null ? `${fmt(h.topWeight)}×${h.topWeightReps ?? '–'}` : `${h.bestReps ?? '–'}`}</td>
           <td>${h.sets}</td><td dir="ltr">${bodyweight ? h.bestReps ?? '–' : h.bestE1rm != null ? fmt(h.bestE1rm) : '–'}</td></tr>`).join('')}</tbody></table></div>` : ''}
       ${!bodyweight && pts.length ? `<p class="muted small">${esc(t('e1rmNote'))}</p>` : ''}
@@ -151,7 +152,7 @@ export async function renderTrainingAnalytics(params) {
         : `<p class="muted small">${esc(t('strengthEmpty'))}</p>`}
     </section>
 
-    ${ctx.coach ? `<section class="card" id="muscle-sets">
+    ${detailed ? `<section class="card" id="muscle-sets">
       <h2>${esc(t('setsPerMuscle'))} ${statusChip(cfg.volume.status)}</h2>
       ${lastWeeks.length ? `<div class="table-wrap"><table class="heat" dir="ltr"><thead><tr><th></th>${lastWeeks.map((w) => `<th>${esc(weekLabel(w))}</th>`).join('')}</tr></thead>
         <tbody>${muscle.muscles.map((m) => {
@@ -169,7 +170,7 @@ export async function renderTrainingAnalytics(params) {
 
     ` : ''}
 
-    ${ctx.coach ? `<section class="card" id="volume">
+    ${detailed ? `<section class="card" id="volume">
       <h2>${esc(t('weeklyVolume'))}</h2>
       ${volume.length ? barChart(volume.slice(-12).map((w) => ({ label: weekLabel(w.week), value: w.sets }))) +
         `<p class="small muted">${esc(t('volumeKgNote', fmt(volume.reduce((a, w) => a + w.kg, 0) / volume.length, 0)))}</p>` : `<p class="muted small">${esc(t('noDataRange'))}</p>`}
@@ -191,6 +192,7 @@ export const muscleName = (m, cfg) => (settings.lang === 'he' && cfg.muscles?.[m
 
 export async function renderRunningAnalytics(params) {
   const uid = data.userId();
+  const detailed = showDetailedAnalytics();
   const today = isoDate();
   const { key, range } = rangeOf(params);
   const [activities, sessions, measurements, cfg] = await Promise.all([
@@ -237,11 +239,11 @@ export async function renderRunningAnalytics(params) {
       <h2>${esc(t('paceTrend'))}</h2>
       ${lineChart([{ points: pace, cls: 'accent' }], { fmtX, fmtY: (v) => mmss(Math.round(v)) }) || `<p class="muted small">${esc(t('needTwoPoints'))}</p>`}
       ${pace.length ? trendLine(pace, tcfg, ' /km', { fmtV: (v) => `${Math.round(Math.abs(v))} s`, better: 'down' }) : ''}
-      ${ctx.coach && hr.length >= 2 ? `<h3 class="sub">${esc(t('avgHr'))}</h3>${lineChart([{ points: hr, cls: 'protein' }], { fmtX, height: 110 })}` : ''}
+      ${detailed && hr.length >= 2 ? `<h3 class="sub">${esc(t('avgHr'))}</h3>${lineChart([{ points: hr, cls: 'protein' }], { fmtX, height: 110 })}` : ''}
       <p class="small muted">${esc(t('paceMixNote'))}</p>
     </section>
 
-    ${ctx.coach ? `<section class="card" id="run-efficiency">
+    ${detailed ? `<section class="card" id="run-efficiency">
       <h2>${esc(t('runEfficiency'))}</h2>
       ${lineChart([{ points: eff, cls: 'accent' }], { fmtX }) || `<p class="muted small">${esc(t('efficiencyNeedsHr'))}</p>`}
       ${eff.length ? trendLine(eff, tcfg, '', { fmtV: (v) => fmt(Math.abs(v), 2), better: 'up' }) : ''}

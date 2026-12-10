@@ -268,6 +268,13 @@ function fakeSupabase() {
   await page.goto(base + '/#progress-running');
   await waitText('#garmin-box', 'connects and syncs the watch');
   check(true, 'coach does not get the Garmin connect/sync controls');
+  const DETAIL_RUN = ['#run-efficiency', '#interval-consistency', '#hr-recovery'];
+  const DETAIL_TRAIN = ['#muscle-sets', '#volume', '#fraction-form'];
+  const present = async (sels) => (await Promise.all(sels.map((q) => page.locator(q).count()))).map((n, i) => (n ? sels[i] : null)).filter(Boolean);
+  check((await present(DETAIL_RUN)).length === 3, "coach: running efficiency, interval consistency and HR recovery in the athlete's running analytics");
+  await page.goto(base + '/#progress-training');
+  await page.locator('#ex-progress').waitFor();
+  check((await present(DETAIL_TRAIN)).length === 3, 'coach: sets per muscle (with the secondary-muscle factor) and weekly volume');
 
   // Language is the coach's own.
   await page.goto(base + '/#profile');
@@ -295,6 +302,17 @@ function fakeSupabase() {
   await page.locator('main h1').waitFor();
   check(!(await page.locator('a[href^="#challenge-edit"]').count()), 'challenges are set by the coach: no create or edit links for the athlete');
   if (process.env.SHOTS !== '0') await page.screenshot({ path: path.join(shots, '62-athlete-feedback.png') });
+  await page.goto(base + '/#progress-training');
+  await page.locator('#ex-progress').waitFor();
+  check((await page.locator('#prs').count()) === 1 && !(await present([...DETAIL_TRAIN, '#ex-history'])).length,
+    'athlete with a coach: exercise progress and records, without the per-muscle, volume and set-history detail');
+  const tabs = await page.locator('.subnav a').evaluateAll((as) => as.map((a) => [a.getAttribute('href'), a.textContent.trim()]));
+  check(tabs[0][1] === 'My journey' && tabs.at(-1)[0] === '#progress-details' && tabs.at(-1)[1] === 'Measurements', 'Progress tabs: My journey first, Measurements last');
+  await page.goto(base + '/#progress-running');
+  await page.locator('#run-pace').waitFor();
+  check((await page.locator('#run-weekly').count()) === 1 && !(await present(DETAIL_RUN)).length,
+    'athlete with a coach: weekly distance and pace, without efficiency, interval consistency and HR recovery');
+  if (process.env.SHOTS !== '0') await page.screenshot({ path: path.join(shots, '63-athlete-running.png'), fullPage: true });
 
   check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();

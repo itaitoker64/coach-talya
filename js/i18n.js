@@ -224,7 +224,7 @@ const en = {
   testPhotosOnly: 'Test images only for now. Do not upload real body photos until secure accounts and private photo storage are switched on.',
   photoPrivacy: 'Stored privately: only the athlete and the coach can see them. For the analysis they are sent to Google Gemini.',
   // ---- Phase 3: performance analytics ----
-  progTabs: { progress: 'Journey', 'progress-details': 'Measurements', 'progress-training': 'Training', 'progress-running': 'Running', mobility: 'Mobility', challenges: 'Challenges', checkin: 'Check-in' },
+  progTabs: { progress: 'My journey', 'progress-details': 'Measurements', 'progress-training': 'Training', 'progress-running': 'Running', mobility: 'Mobility', challenges: 'Challenges', checkin: 'Check-in' },
   range4w: '4 weeks', range12w: '12 weeks', rangeAll: 'All', dateRange: 'Date range',
   trendNotEnough: (n) => `Not enough data for a trend yet (needs ${n}+ entries over 2+ weeks).`,
   trendPerWeek: { up: 'Trend: rising', down: 'Trend: falling', flat: 'Trend: steady' },
@@ -569,7 +569,7 @@ const he = {
   testPhotosOnly: 'בינתיים רק תמונות בדיקה. אל תעלו תמונות גוף אמיתיות עד שחשבונות מאובטחים ואחסון תמונות פרטי יופעלו.',
   photoPrivacy: 'נשמרות באחסון פרטי: רק המתאמן והמאמנת רואים אותן. לניתוח הן נשלחות ל-Google Gemini.',
   // ---- Phase 3: performance analytics ----
-  progTabs: { progress: 'המסע', 'progress-details': 'מדדים', 'progress-training': 'אימונים', 'progress-running': 'ריצה', mobility: 'מוביליטי', challenges: 'אתגרים', checkin: 'סיכום שבועי' },
+  progTabs: { progress: 'המסע שלי', 'progress-details': 'מדידות', 'progress-training': 'אימונים', 'progress-running': 'ריצה', mobility: 'מוביליטי', challenges: 'אתגרים', checkin: 'סיכום שבועי' },
   range4w: '4 שבועות', range12w: '12 שבועות', rangeAll: 'הכול', dateRange: 'טווח תאריכים',
   trendNotEnough: (n) => `עדיין אין מספיק נתונים למגמה (צריך ${n} רישומים לפחות על פני שבועיים).`,
   trendPerWeek: { up: 'מגמה: עולה', down: 'מגמה: יורדת', flat: 'מגמה: יציבה' },

@@ -16,6 +16,11 @@ export const ctx = {
  *  with a coach logs and the coach edits; the database enforces the same rule (migration 0007, can_edit_program). */
 export const canEditProgram = () => !!ctx.coach || !ctx.hasCoach;
 
+/** Who sees the detailed analytics — sets per muscle, weekly volume, top-set and reps charts, the set history, average
+ *  HR, running efficiency, interval consistency and HR recovery: the coach, and an athlete with no coach (nobody else
+ *  would read them for them). An athlete with a coach gets the simpler view; the coach reads the detail. */
+export const showDetailedAnalytics = () => !!ctx.coach || !ctx.hasCoach;
+
 export async function refreshBundle() {
   ctx.bundle = await loadBundle();
   return ctx.bundle;
