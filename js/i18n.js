@@ -291,6 +291,26 @@ const en = {
     garmin_unreachable: 'Garmin could not be reached. Try again in a few minutes.', server_not_configured: 'The server is not set up for Garmin yet (missing settings on Vercel).',
     sign_in_required: 'Sign in again, then retry.', not_connected: 'Garmin is not connected.', store_failed: 'The data came in but could not be saved. It is retried on the next sync.' },
   tcxStillWorks: 'You can still import a single run as a .tcx file.', garminManage: 'Connect or manage Garmin',
+  // Phase 4 — coach
+  navCoach: 'Coach', coachDashboard: 'Coach dashboard', athlete: 'Athlete',
+  noAthleteLinked: 'No athlete is linked to this coach account yet.',
+  needsAttention: 'Needs your attention', nothingOpen: 'Nothing open this week.',
+  flagCheckinWaiting: 'Weekly check-in sent — waiting for your feedback',
+  flagNoCheckin: 'No weekly check-in was sent this week',
+  flagSkipped: (n) => (n === 1 ? '1 workout skipped' : `${n} workouts skipped`),
+  flagMissed: (n) => (n === 1 ? '1 past workout not marked as done' : `${n} past workouts not marked as done`),
+  flagUnplanned: (n) => (n === 1 ? '1 activity from the watch outside the plan' : `${n} activities from the watch outside the plan`),
+  weekWorkouts: 'Workouts this week', noWorkoutsWeek: 'No workouts planned this week.',
+  unplannedActivities: 'Outside the plan',
+  yourFeedback: 'Your feedback', sendFeedback: 'Send feedback', feedbackSent: 'Feedback sent',
+  reviewedOn: (d) => `Reviewed ${d}`, checkinNotSent: 'The athlete has not sent this week\'s check-in yet.',
+  coachReportNotes: 'Your notes on this week', saveReport: 'Save the week\'s report',
+  reportSavedOn: (d) => `Report saved ${d}`, openChallenges: 'Open challenges',
+  athleteScreens: 'The athlete\'s screens',
+  coachEditsNote: 'You see and edit the athlete\'s own data: what you change there, the athlete sees too.',
+  coachAccount: 'Coach account', coachOfAthlete: (n) => `Viewing: ${n}`,
+  watchCoachNote: 'The athlete connects and syncs the watch from their own phone.',
+  newCoachFeedback: 'New feedback from your coach',
 };
 
 const he = {
@@ -575,6 +595,26 @@ const he = {
     garmin_unreachable: 'אין חיבור לגארמין. נסו שוב בעוד כמה דקות.', server_not_configured: 'השרת עוד לא הוגדר לגארמין (חסרות הגדרות ב-Vercel).',
     sign_in_required: 'התחברו מחדש ונסו שוב.', not_connected: 'גארמין לא מחובר.', store_failed: 'הנתונים הגיעו אבל לא נשמרו. ננסה שוב בסנכרון הבא.' },
   tcxStillWorks: 'עדיין אפשר לייבא ריצה בודדת כקובץ tcx.', garminManage: 'חיבור וניהול גארמין',
+  // Phase 4 — coach
+  navCoach: 'מאמנת', coachDashboard: 'לוח מאמנת', athlete: 'מתאמן',
+  noAthleteLinked: 'עדיין לא מחובר מתאמן לחשבון המאמנת הזה.',
+  needsAttention: 'דורש את תשומת ליבך', nothingOpen: 'אין פריטים פתוחים השבוע.',
+  flagCheckinWaiting: 'הסיכום השבועי נשלח — ממתין למשוב שלך',
+  flagNoCheckin: 'לא נשלח סיכום שבועי השבוע',
+  flagSkipped: (n) => (n === 1 ? 'אימון אחד דולג' : `${n} אימונים דולגו`),
+  flagMissed: (n) => (n === 1 ? 'אימון אחד שעבר לא סומן כבוצע' : `${n} אימונים שעברו לא סומנו כבוצעו`),
+  flagUnplanned: (n) => (n === 1 ? 'פעילות אחת מהשעון מחוץ לתוכנית' : `${n} פעילויות מהשעון מחוץ לתוכנית`),
+  weekWorkouts: 'האימונים השבוע', noWorkoutsWeek: 'אין אימונים מתוכננים השבוע.',
+  unplannedActivities: 'מחוץ לתוכנית',
+  yourFeedback: 'המשוב שלך', sendFeedback: 'שליחת משוב', feedbackSent: 'המשוב נשלח',
+  reviewedOn: (d) => `נבדק ב-${d}`, checkinNotSent: 'המתאמן עוד לא שלח את הסיכום של השבוע.',
+  coachReportNotes: 'ההערות שלך על השבוע', saveReport: 'שמירת הדוח השבועי',
+  reportSavedOn: (d) => `הדוח נשמר ב-${d}`, openChallenges: 'לכל האתגרים',
+  athleteScreens: 'המסכים של המתאמן',
+  coachEditsNote: 'את רואה ועורכת את הנתונים של המתאמן עצמו: מה שתשני שם, גם הוא יראה.',
+  coachAccount: 'חשבון מאמנת', coachOfAthlete: (n) => `צופה ב: ${n}`,
+  watchCoachNote: 'את השעון המתאמן מחבר ומסנכרן מהטלפון שלו.',
+  newCoachFeedback: 'משוב חדש מהמאמנת',
 };
 
 const dicts = { en, he };

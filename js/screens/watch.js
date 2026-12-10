@@ -81,7 +81,7 @@ export async function linkSyncedActivities() {
 let syncing = null;
 /** Runs after login: if Garmin is connected and the last sync is over an hour old, sync quietly, then link to the plan. */
 export async function backgroundGarminSync({ force = false } = {}) {
-  if (data.mode !== 'supabase' || syncing) return syncing;
+  if (data.mode !== 'supabase' || data.viewingAthlete() || syncing) return syncing;
   syncing = (async () => {
     try {
       const [g] = await data.list('integrations', { athlete_id: data.userId(), provider: 'garmin' });
@@ -145,7 +145,7 @@ export async function renderWatchCard(box) {
     <h2>${icon('watch')} ${esc(t('watchData'))}</h2>
     <p class="small"><span class="status-pill ${garmin?.status === 'connected' ? 'completed' : 'planned'}">${esc(t('garminStatus')[garmin?.status || 'not_connected'])}</span>
       ${garmin?.last_sync_at ? ` · ${esc(t('lastSync', new Date(garmin.last_sync_at).toLocaleString()))}` : ''}</p>
-    <div id="garmin-box">${garminHtml(garmin, runs[0])}</div>
+    <div id="garmin-box">${data.viewingAthlete() ? `<p class="small muted">${esc(t('watchCoachNote'))}</p>` : garminHtml(garmin, runs[0])}</div>
     <p class="small muted">${esc(t('tcxStillWorks'))}</p>
     <label class="btn secondary file-btn">${icon('upload')} ${esc(t('importTcx'))}<input type="file" id="tcx-any" accept=".tcx,application/vnd.garmin.tcx+xml,application/xml,text/xml" hidden></label>
     ${activities.length ? `<ul class="activity-list">${activities.slice(0, 10).map((a) => {
@@ -251,4 +251,5 @@ export async function renderWeeklyReport(box, week = null) {
     ${row(t('avgWater'), v(r.hydration.avg_ml, ' ml'))}
     ${r.subjective.pain_reports.length ? `<p class="small">${esc(t('painReported'))}: ${r.subjective.pain_reports.map((p) => esc(`${fmtDate(p.date, { weekday: 'short' })} ${p.pain}/10 ${p.area}`)).join(', ')}</p>` : ''}
     <p class="small muted">${esc(t('reportNote'))}</p>`;
+  return r;
 }

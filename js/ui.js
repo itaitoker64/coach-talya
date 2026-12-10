@@ -148,6 +148,7 @@ const ICONS = {
   nutrition: '<path d="M7 2v9a2 2 0 0 1-4 0V2M5 11v11M17 2c-2 0-3 3-3 6s1 4 3 4v10"/>',
   progress: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
   profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  coach: '<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 2h6v4H9zM9 12l2 2 4-4M9 18h6"/>',
   camera: '<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
   check: '<path d="m5 12 5 5L20 7"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',

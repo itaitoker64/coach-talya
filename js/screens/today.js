@@ -66,14 +66,17 @@ export async function renderToday() {
   const b = ctx.bundle;
   const uid = data.userId();
   const weekStart = addDays(date, -new Date(`${date}T12:00:00`).getDay());
-  const [items, meals, water, targets, weights, metrics] = await Promise.all([
+  const [items, meals, water, targets, weights, metrics, reviewed] = await Promise.all([
     itemsByDate(b, weekStart, addDays(weekStart, 6)),
     data.list('meal_logs', { athlete_id: uid, date }),
     data.list('hydration_logs', { athlete_id: uid, date }),
     targetsOn(date),
     data.list('measurements', { athlete_id: uid, kind: 'weight' }, '-date'),
     data.list('daily_metrics', { athlete_id: uid, date: { gte: addDays(date, -6), lte: date } }),
+    data.list('weekly_checkins', { athlete_id: uid, coach_reviewed_at: { gte: addDays(date, -7) } }, '-coach_reviewed_at'),
   ]);
+  // The coach answered a check-in in the last week: show it to the athlete (not on the coach's own view).
+  const feedback = !ctx.coach && reviewed.find((c) => c.coach_feedback);
   const todays = items.get(date) || [];
   const eaten = sumMacros(meals);
   const ml = water.reduce((a, w) => a + num(w.ml), 0);
@@ -98,6 +101,10 @@ export async function renderToday() {
     </header>
 
     ${b ? weekStrip(items, weekStart, date) : ''}
+
+    ${feedback ? `<a class="card coach-feedback-card" href="#checkin?w=${feedback.week_start}">
+      <h2 class="card-title"><span class="title-icon">${icon('coach')}</span>${esc(t('newCoachFeedback'))}</h2>
+      <p>${esc(feedback.coach_feedback.length > 220 ? feedback.coach_feedback.slice(0, 220) + '…' : feedback.coach_feedback)}</p></a>` : ''}
 
     <section class="card today-workout">
       <h2 class="card-title"><span class="title-icon">${icon('training')}</span>${esc(t('todayWorkout'))}</h2>

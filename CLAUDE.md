@@ -1,7 +1,7 @@
 # Coach Talya — notes for Claude
 
 Plain HTML/CSS/JS, ES modules, no build step. Static files + `api/ai.js` on Vercel; data in Supabase.
-Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete side), 2 (nutrition) and 3 (performance analytics) exist.
+Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete side), 2 (nutrition) and 3 (performance analytics) exist; Phase 4 has Supabase, Garmin sync, offline logging and the coach view.
 
 - **Spec rules that bind every change:** no program content hard-coded in screens (it comes from the tables, seeded
   from `data/program-hybrid-12wk.json`); keep `approved` / `provisional` / `missing` status visible; never invent
@@ -14,6 +14,15 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   anything a watch measures; wearable rows carry `source`, `measured_at`, `synced_at`, `sync_status` (`docs/GARMIN.md`).
 - **Secrets:** Gemini key and any Supabase service-role key stay server-side (Vercel env). `integration_secrets` has RLS
   with no policies on purpose. `REAL_PHOTOS_OK` stays `false` until auth and the private bucket are verified live.
+- **Coach (Phase 4):** a profile with `role = 'coach'` linked in `coach_athletes` (SQL in the Talya guide; no UI to link
+  yet). After login (`app.js afterLogin`) a coach's session calls `data.setActing(athleteId)`: `data.userId()` is then
+  the athlete, so every screen reads and writes the athlete's rows (RLS allows a linked coach); `data.selfId()` is the
+  coach. `ctx.me` = own profile (language), `ctx.profile` = the athlete's, `ctx.coach = { athletes, current }`. The coach
+  lands on `#coach` (`screens/coach.js`: flags from the logs — no thresholds of our own —, week's workouts with the watch
+  recording, check-in answers + feedback, weekly report saved to `weekly_reports` with her notes, challenge feedback).
+  A coach never syncs or connects Garmin (the server ties it to the signed-in user). The athlete sees feedback from the
+  last 7 days on Today. Live: Talya (coach) linked to Itai on 2026-12-10; the coach screens were tested only against the
+  fake REST server (`tests/coach.cjs`), not yet signed in as Talya on the live site.
 - **Data** goes through `js/data.js` only (`list/get/save/remove`, photos). Two backends: Supabase when
   `js/config.js` has a key, IndexedDB ("local mode") otherwise — the tests use local mode, so both must keep working.
 - **Schema** changes: new migration file in `supabase/migrations/` (the app needs all of them — currently 0001–0006), idempotent, with RLS via `public.can_access()`.
@@ -24,7 +33,7 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
 - When adding a file the app loads, add it to `SHELL` in `sw.js`. Bump `CACHE` on **every** deploy that changes app files: the worker serves the shell from the cache, so a new `CACHE` is what makes phones fetch the new version (on the next open).
 - **Speed:** `data.list` caches reads for 60 s and drops a table's cache on `save`/`remove`; anything written outside `data.js` (the server, e.g. Garmin sync) must be followed by `data.invalidate()`. Lists of `activities`/`daily_metrics` skip the `raw` column (`LIST_COLUMNS`).
 - **Offline (Supabase mode):** reads are copied to the IndexedDB `coach-talya-mirror`; writes without a connection (or while others wait) go to its `outbox` and are sent in order on `online`. Writes are upserts/deletes by client-made id, so a resend is harmless. A write the server refuses stays in the outbox marked `failed` and shows in the top-bar badge. Sign-out deletes the mirror.
-- Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs`, `node tests/e2e-analytics.cjs` (sample data, test-only), `node tests/garmin.mjs` + `node tests/garmin-handler.mjs` (fake Garmin) + `node tests/fit.mjs` (FIT laps) + `node tests/offline.cjs` (Supabase mode against a fake REST server, connection cut) and `node --check` on changed JS. Look at the screenshots in both languages
+- Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs`, `node tests/e2e-analytics.cjs` (sample data, test-only), `node tests/garmin.mjs` + `node tests/garmin-handler.mjs` (fake Garmin) + `node tests/fit.mjs` (FIT laps) + `node tests/offline.cjs` (Supabase mode against a fake REST server, connection cut) + `node tests/coach.cjs` (coach and athlete against the fake REST server) and `node --check` on changed JS. Look at the screenshots in both languages
   before claiming a UI change works. Real Gemini was tested live on 2026-12-10 with public test images only
   (a food photo and a marble statue): meal analysis worked in English and Hebrew; body analysis first returned an estimate
   for the statue; since the photo check (`photo_problem` in `ai.js`, plus a fingerprint check for front = side before any call)

@@ -724,3 +724,15 @@ input, select, textarea { background: var(--card); }
 .sync-state .icon { width: 16px; height: 16px; }
 .sync-state.off { background: var(--card-2); color: var(--muted); }
 .sync-state.failed { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
+
+/* ---- coach (Phase 4) ---- */
+.flag-list { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.coach-workouts { list-style: none; margin: 0; padding: 0; }
+.coach-workouts li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.coach-workouts li:first-child { border-top: 0; }
+.coach-workouts .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.coach-workouts .note { color: var(--muted); font-style: italic; }
+.coach-challenge { padding: 10px 0; border-top: 1px solid var(--line); }
+.coach-challenge:first-of-type { border-top: 0; }
+.coach-feedback-card { display: block; color: inherit; text-decoration: none; border-inline-start: 4px solid var(--accent); }
+.coach-feedback-card p { margin: 6px 0 0; }

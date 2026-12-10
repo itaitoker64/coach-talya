@@ -27,9 +27,27 @@ export const mode = SUPABASE_URL && SUPABASE_ANON_KEY ? 'supabase' : 'local';
 const LOCAL_USER = '00000000-0000-4000-8000-000000000001';
 
 let sb = null;
-let uid = null;
+let uid = null;    // the signed-in account
+let acting = null; // a coach viewing one of her athletes: whose rows are read and written
 
-export const userId = () => uid;
+/** Whose data the screens show and write: the athlete, or for a coach the athlete she has open. */
+export const userId = () => acting || uid;
+/** The signed-in account itself (a coach's own profile). */
+export const selfId = () => uid;
+export const viewingAthlete = () => !!acting;
+/** A coach opens an athlete's data (RLS lets a linked coach read and write it). null = own data. */
+export function setActing(athleteId) {
+  acting = athleteId && athleteId !== uid ? athleteId : null;
+  invalidate();
+}
+
+/** Athletes linked to the signed-in coach (Supabase only). */
+export async function coachAthletes() {
+  if (mode !== 'supabase' || !uid) return [];
+  const { data, error } = await sb.from('coach_athletes').select('athlete_id').eq('coach_id', uid);
+  if (error) throw error;
+  return (data || []).map((r) => r.athlete_id);
+}
 export const newId = () => crypto.randomUUID();
 
 // ---------- auth ----------
@@ -126,6 +144,7 @@ export async function signOut() {
     await new Promise((r) => { const req = indexedDB.deleteDatabase('coach-talya-mirror'); req.onsuccess = req.onerror = req.onblocked = r; });
   }
   uid = null;
+  acting = null;
 }
 
 // ---------- local backend (IndexedDB) ----------
@@ -292,7 +311,7 @@ export function invalidate(table = null) {
 const copy = (rows) => rows.map((r) => ({ ...r }));
 
 export async function list(table, filters = {}, order = null) {
-  const key = `${table}|${uid}|${JSON.stringify(filters)}|${order || ''}`;
+  const key = `${table}|${userId()}|${JSON.stringify(filters)}|${order || ''}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return copy(await hit.promise);
   const promise = fetchList(table, filters, order);
@@ -361,7 +380,7 @@ export async function save(table, rowOrRows) {
   const rows = (Array.isArray(rowOrRows) ? rowOrRows : [rowOrRows]).map((r) => {
     const row = { ...r };
     if (!row.id) row.id = newId();
-    if (table !== 'profiles' && !row.athlete_id) row.athlete_id = uid;
+    if (table !== 'profiles' && !row.athlete_id) row.athlete_id = userId();
     const now = new Date().toISOString();
     if (HAS_UPDATED_AT.has(table)) row.updated_at = now;
     if (!NO_CREATED_AT.has(table) && !row.created_at) row.created_at = now;
@@ -407,7 +426,7 @@ export async function remove(table, id) {
 // ---------- photos ----------
 // Paths are "<athlete_id>/<folder>/<name>.jpg" so storage rules can check the owner.
 
-export const photoPath = (folder, name) => `${uid}/${folder}/${name}.jpg`;
+export const photoPath = (folder, name) => `${userId()}/${folder}/${name}.jpg`;
 
 export async function uploadPhoto(path, blob) {
   if (mode === 'local') return idbRun('files', 'readwrite', (s) => s.put(blob, path));

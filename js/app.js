@@ -18,6 +18,7 @@ import { renderChallenges, renderChallengeEdit } from './screens/challenges.js';
 import { renderCheckin } from './screens/checkin.js';
 import { backgroundGarminSync } from './screens/watch.js';
 import { renderProfile, renderWelcome, renderAuth } from './screens/profile.js';
+import { renderCoach, renderNoAthlete } from './screens/coach.js';
 
 const ROUTES = {
   today: renderToday,
@@ -42,6 +43,7 @@ const ROUTES = {
   'challenge-edit': renderChallengeEdit,
   checkin: renderCheckin,
   profile: renderProfile,
+  coach: renderCoach,
 };
 const NAV = [
   ['today', 'navToday', 'today'],
@@ -62,13 +64,14 @@ function renderShell(showNav = true) {
   const nav = document.getElementById('nav');
   nav.hidden = !showNav;
   document.body.classList.toggle('no-nav', !showNav);
-  nav.innerHTML = NAV.map(([r, label, ic]) => `<a href="#${r}" data-route="${r}">${icon(ic)}<span>${esc(t(label))}</span></a>`).join('');
+  const items = ctx.coach ? [['coach', 'navCoach', 'coach'], ...NAV.slice(1)] : NAV;
+  nav.innerHTML = items.map(([r, label, ic]) => `<a href="#${r}" data-route="${r}">${icon(ic)}<span>${esc(t(label))}</span></a>`).join('');
 }
 ctx.renderShell = () => renderShell(true);
 
 function parseHash() {
   const [name, query] = location.hash.slice(1).split('?');
-  return { name: ROUTES[name] ? name : 'today', params: new URLSearchParams(query || '') };
+  return { name: ROUTES[name] ? name : ctx.coach ? 'coach' : 'today', params: new URLSearchParams(query || '') };
 }
 
 let ready = false;
@@ -78,7 +81,8 @@ async function route(keepScroll = false) {
   releaseUrls();
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.route === (TAB_OF[name] || name)));
   try {
-    if (!ctx.bundle && name !== 'profile') await renderWelcome();
+    if (ctx.coach && !ctx.coach.current && name !== 'profile') await renderNoAthlete();
+    else if (!ctx.bundle && name !== 'profile') await (ctx.coach ? renderNoAthlete() : renderWelcome());
     else await ROUTES[name](params);
   } catch (e) {
     console.error(e);
@@ -91,19 +95,49 @@ ctx.rerender = () => route(true);
 /** Logged in: load profile and program, then show the app. */
 async function afterLogin() {
   // Profile and program load in parallel: two round trips instead of one after the other.
-  const [profile] = await Promise.all([data.get('profiles', data.userId()), refreshBundle()]);
-  ctx.profile = profile || await data.save('profiles', { id: data.userId(), display_name: '', role: 'athlete', lang: settings.lang, settings: {} });
-  if (ctx.profile.lang && ctx.profile.lang !== settings.lang) saveSettings({ lang: ctx.profile.lang });
+  data.setActing(null);
+  const [profile] = await Promise.all([data.get('profiles', data.selfId()), refreshBundle()]);
+  ctx.me = profile || await data.save('profiles', { id: data.selfId(), display_name: '', role: 'athlete', lang: settings.lang, settings: {} });
+  ctx.profile = ctx.me;
+  if (ctx.me.lang && ctx.me.lang !== settings.lang) saveSettings({ lang: ctx.me.lang });
+  ctx.coach = null;
+  if (ctx.me.role === 'coach') {
+    // A coach works on an athlete's data: every screen reads and writes the athlete she has open.
+    const ids = await data.coachAthletes();
+    const athletes = (await Promise.all(ids.map((id) => data.get('profiles', id)))).filter(Boolean);
+    const current = athletes.find((a) => a.id === settings.athlete) || athletes[0] || null;
+    ctx.coach = { athletes, current };
+    if (current) {
+      data.setActing(current.id);
+      ctx.profile = current;
+      await refreshBundle();
+    } else ctx.bundle = null;
+  }
   renderShell(true);
   ready = true;
+  if (ctx.coach && (!location.hash || location.hash === '#today')) location.hash = '#coach';
   await route();
   showSyncState();
+  if (ctx.coach) return; // the watch belongs to the athlete: only her own session syncs it
   // New watch data arrives quietly; redraw only when something changed.
   backgroundGarminSync().then((r) => {
     if (r && !r.error && (r.linked || r.sync?.counts?.activities_new || r.sync?.counts?.metrics)) ctx.rerender?.();
   });
 }
 ctx.afterLogin = afterLogin;
+
+/** Coach: open another linked athlete. */
+ctx.switchAthlete = async (id) => {
+  const a = ctx.coach?.athletes.find((x) => x.id === id);
+  if (!a) return;
+  saveSettings({ athlete: id });
+  ctx.coach.current = a;
+  ctx.profile = a;
+  data.setActing(id);
+  await refreshBundle();
+  location.hash = '#coach';
+  await route();
+};
 
 // Connection and outbox state in the top bar (Supabase mode only): offline, changes waiting, changes refused.
 async function showSyncState(st) {

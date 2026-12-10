@@ -66,11 +66,16 @@ export async function renderProfile(params) {
   const gStatus = garmin?.status || 'not_connected';
   main().innerHTML = `
     <header class="page-head"><h1>${esc(t('navProfile'))}</h1>${data.mode === 'local' ? `<p class="notice small">${esc(t('localMode'))}</p>` : ''}</header>
-    <form class="card" id="profile-form">
+    ${ctx.coach ? `<section class="card" id="coach-account">
+      <h2>${esc(t('coachAccount'))}</h2>
+      <p><b>${esc(ctx.me.display_name || '')}</b></p>
+      ${ctx.coach.current ? `<p class="small muted">${esc(t('coachOfAthlete', ctx.coach.current.display_name || t('athlete')))}</p>` : ''}
+    </section>` : ''}
+    ${ctx.coach && !ctx.coach.current ? '' : `<form class="card" id="profile-form">
       <h2>${esc(t('athleteProfile'))}</h2>
       ${profileFields(p)}
       <button class="btn primary" type="submit">${esc(t('save'))}</button>
-    </form>
+    </form>`}
 
     <section class="card">
       <h2>${esc(t('language'))}</h2>
@@ -80,7 +85,7 @@ export async function renderProfile(params) {
       </div>
     </section>
 
-    ${prog ? `<section class="card">
+    ${prog && !ctx.coach ? `<section class="card">
       <h2>${esc(t('program'))}</h2>
       <p><b>${esc(prog.name)}</b></p>
       <label class="field"><span>${esc(t('programStart'))}</span><input id="prog-start" type="date" value="${esc(prog.start_date)}"></label>
@@ -112,15 +117,18 @@ export async function renderProfile(params) {
       <button class="btn danger" id="sign-out">${esc(t('signOut'))}</button>
     </section>` : ''}`;
 
-  document.getElementById('profile-form').addEventListener('submit', async (e) => {
+  document.getElementById('profile-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     ctx.profile = await data.save('profiles', readProfile(e.target, p));
+    if (ctx.coach?.current) ctx.coach.current = ctx.profile;
     toast(t('saved'));
   });
   main().querySelectorAll('[data-lang]').forEach((b) =>
     b.addEventListener('click', async () => {
       setLang(b.dataset.lang);
-      ctx.profile = await data.save('profiles', { ...ctx.profile, lang: b.dataset.lang });
+      // The language is the signed-in person's own (a coach's choice does not change the athlete's app).
+      const me = await data.save('profiles', { ...(ctx.me || ctx.profile), lang: b.dataset.lang });
+      if (ctx.coach) ctx.me = me; else ctx.profile = ctx.me = me;
       ctx.renderShell();
       ctx.rerender();
     }),
