@@ -175,7 +175,7 @@ async function seed() {
   check(await page.evaluate(async () => (await (await import('/js/data.js')).list('habit_logs', { date: (await import('/js/state.js')).isoDate() })).length === 1), 'habit ticked from Today is saved');
 
   // Overview
-  await go('#progress?r=all', '#phase-compare');
+  await go('#progress-details?r=all', '#phase-compare');
   const adh = await text('.stat-cards');
   check(/\d+%/.test(adh) && !adh.includes('100%'), 'adherence below 100% with missed sessions: ' + adh.trim().split(/\s+/).slice(0, 3).join(' '));
   check((await page.locator('main svg.chart').count()) >= 1, 'weight chart drawn');
@@ -185,7 +185,7 @@ async function seed() {
   check((await text('#recovery-card')).includes('From your check-ins'), 'recovery & lifestyle from check-ins');
   check(await noOverflow(), 'no horizontal overflow (overview)');
   await shot('30-overview-sample');
-  await go('#progress?r=p1', '#phase-compare');
+  await go('#progress-details?r=p1', '#phase-compare');
   check((await page.locator('.range .chip.on').textContent()).includes('Foundation'), 'phase range filter selected');
 
   // Training
@@ -232,7 +232,7 @@ async function seed() {
   check((await page.locator('.watch-tile').count()) === 3, 'today: steps, resting HR, body battery from the watch');
   check((await page.locator('.watch-tile svg.spark').count()) === 3, 'today: 7-day sparks');
   await shot('29-today-watch');
-  await go('#progress?r=all', '#recovery-card');
+  await go('#progress-details?r=all', '#recovery-card');
   check((await page.locator('#recovery-card svg.chart').count()) === 2, 'progress: resting HR line and steps bars');
 
   // Mobility
@@ -276,7 +276,7 @@ async function seed() {
   await go('#profile', '[data-lang=he]');
   await page.click('[data-lang=he]');
   await page.waitForTimeout(300);
-  for (const [hash, sel, name] of [['#progress?r=all', '#phase-compare', '36-overview-he'], ['#progress-training?r=all', '#ex-pick', '37-training-he'],
+  for (const [hash, sel, name] of [['#progress', '#journey-hero', '36a-journey-he'], ['#progress-details?r=all', '#phase-compare', '36-overview-he'], ['#progress-training?r=all', '#ex-pick', '37-training-he'],
     ['#progress-running?r=all', '#run-weekly', '38-running-he'], ['#today', '.watch-today', '42-today-watch-he'], [`#workout?s=${seeded.lastIntervalSession}`, '#watch-data .run-chart', '43-run-session-he'], ['#mobility', 'details.test', '39-mobility-he'], ['#challenges', '.challenge', '40-challenges-he'], ['#checkin', '#checkin-form', '41-checkin-he']]) {
     await go(hash, sel);
     if (name === '39-mobility-he') await page.locator('details.test[data-key=shoulder_flexion] summary').click();

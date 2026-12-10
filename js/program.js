@@ -37,9 +37,36 @@ export function workoutTree(bundle, workoutId) {
     }));
 }
 
+let templateLoad = null;
+/** The program file (the coach's current version). Read once per app load; the service worker keeps it fresh. */
+export function loadTemplate() {
+  templateLoad ||= fetch(TEMPLATE_URL).then((r) => {
+    if (!r.ok) throw new Error(`program file: HTTP ${r.status}`);
+    return r.json();
+  }).catch((e) => { templateLoad = null; throw e; });
+  return templateLoad;
+}
+
+/** An exercise-library row from a template exercise. */
+export const exerciseRow = (e) => ({
+  id: data.newId(), name: e.name, name_he: e.name_he || '', equipment: e.equipment || '',
+  primary_muscles: e.primary_muscles || [], secondary_muscles: e.secondary_muscles || [],
+  movement_pattern: e.movement_pattern || '', plane: e.plane || '', objective: e.objective || '',
+  media_url: '', notes: e.notes || '', alternatives: e.alternatives || [],
+  counts_for_volume: e.counts_for_volume !== false,
+});
+
+/** The prescription columns a template item sets (no ids). */
+export const prescriptionFields = (it) => ({
+  method: it.method || 'straight', superset_group: it.superset_group || '', sets: it.sets ?? null, reps: it.reps || '',
+  weight: it.weight ?? null, rir: it.rir || '', rpe: it.rpe || '', rest_sec: it.rest_sec ?? null, tempo: it.tempo || '',
+  duration_sec: it.duration_sec ?? null, distance_m: it.distance_m ?? null, notes: it.notes || '',
+  status: it.status || (it.sets ? 'provisional' : 'missing'),
+});
+
 /** Creates the program, its phases, workouts, exercise library and nutrition targets from the template file. */
 export async function seedProgram(startDate, template = null) {
-  const tpl = template || (await (await fetch(TEMPLATE_URL)).json());
+  const tpl = template || (await loadTemplate());
   const uid = data.userId();
 
   // Reuse exercises already in the library (same name) so history stays attached.
@@ -50,13 +77,7 @@ export async function seedProgram(startDate, template = null) {
   for (const e of tpl.exercises) {
     let row = byName.get(e.name.toLowerCase());
     if (!row) {
-      row = {
-        id: data.newId(), name: e.name, name_he: e.name_he || '', equipment: e.equipment || '',
-        primary_muscles: e.primary_muscles || [], secondary_muscles: e.secondary_muscles || [],
-        movement_pattern: e.movement_pattern || '', plane: e.plane || '', objective: e.objective || '',
-        media_url: '', notes: e.notes || '', alternatives: e.alternatives || [],
-        counts_for_volume: e.counts_for_volume !== false,
-      };
+      row = exerciseRow(e);
       newExercises.push(row);
     }
     exByKey.set(e.key, row);
@@ -87,13 +108,7 @@ export async function seedProgram(startDate, template = null) {
       (b.items || []).forEach((it, ii) => {
         const ex = exByKey.get(it.exercise);
         if (!ex) throw new Error('Unknown exercise key in template: ' + it.exercise);
-        prescriptions.push({
-          id: data.newId(), block_id: bid, exercise_id: ex.id, sort: ii, method: it.method || 'straight',
-          superset_group: it.superset_group || '', sets: it.sets ?? null, reps: it.reps || '', weight: it.weight ?? null,
-          rir: it.rir || '', rpe: it.rpe || '', rest_sec: it.rest_sec ?? null, tempo: it.tempo || '',
-          duration_sec: it.duration_sec ?? null, distance_m: it.distance_m ?? null, notes: it.notes || '',
-          status: it.status || (it.sets ? 'provisional' : 'missing'),
-        });
+        prescriptions.push({ id: data.newId(), block_id: bid, exercise_id: ex.id, sort: ii, ...prescriptionFields(it) });
       });
     });
   });
@@ -120,6 +135,20 @@ export function weekOf(program, iso) {
   const days = Math.round((new Date(iso + 'T12:00:00') - new Date(program.start_date + 'T12:00:00')) / 86400000);
   return Math.floor(days / 7) + 1;
 }
+
+/** The run plan for one program week: that week's row of the coach's table (run_plan.weekly) over the base plan.
+ *  When the table has no row for the week, the base plan is returned marked weekPending (not set by the coach yet). */
+export function runPlanForWeek(plan, week) {
+  if (!plan) return null;
+  const { weekly, ...base } = plan;
+  if (!weekly || !Object.keys(weekly).length || !(week >= 1)) return base;
+  const row = weekly[String(week)];
+  return row ? { ...base, ...row, week } : { ...base, week, weekPending: true };
+}
+
+/** The run plan of a workout on its planned date (a moved session keeps the week it was planned for). */
+export const planOf = (bundle, template, plannedDate) =>
+  template?.run_plan ? runPlanForWeek(template.run_plan, bundle?.program && plannedDate ? weekOf(bundle.program, plannedDate) : null) : null;
 
 export const inProgram = (program, iso) => {
   const w = weekOf(program, iso);
@@ -151,13 +180,14 @@ export async function itemsByDate(bundle, from, to) {
         if (!t.weekdays.includes(weekdayOf(d))) continue;
         const s = [...sessions.values()].find((x) => x.workout_id === t.id && x.original_date === d);
         if (s && s.scheduled_date !== d) continue; // moved elsewhere
-        items.push({ date: d, template: t, session: s || null });
+        items.push({ date: d, template: t, session: s || null, plan: planOf(bundle, t, d) });
       }
     }
     for (const s of sessions.values()) {
       if (s.scheduled_date !== d) continue;
       if (s.original_date === d && items.some((i) => i.session?.id === s.id)) continue;
-      items.push({ date: d, template: tplById.get(s.workout_id) || null, session: s, movedFrom: s.original_date !== d ? s.original_date : null });
+      const tpl = tplById.get(s.workout_id) || null;
+      items.push({ date: d, template: tpl, session: s, movedFrom: s.original_date !== d ? s.original_date : null, plan: planOf(bundle, tpl, s.original_date || d) });
     }
     out.set(d, items);
   }
@@ -227,6 +257,28 @@ export async function previousSets(exerciseIds, excludeSessionId) {
     out.set(exId, mine.filter((l) => l.session_id === latest).sort((a, b) => a.set_index - b.set_index));
   }
   return out;
+}
+
+const REP_RANGE = /^\d+(?:\s*[–-]\s*\d+)?$/;
+/** Rep target of each set when the prescription spells them out: "3–5; 3×6–8" (a top set, then back-off sets)
+ *  → ['3–5', '6–8', '6–8', '6–8']; a pyramid "10/8/6" → ['10', '8', '6']. null = the same target for every set. */
+export function repTargets(p) {
+  const reps = String(p.reps || '').trim();
+  if (reps.includes(';')) {
+    const out = [];
+    for (const part of reps.split(';').map((x) => x.trim()).filter(Boolean)) {
+      const m = part.match(/^(\d+)\s*[×x]\s*(.+)$/);
+      if (m && REP_RANGE.test(m[2].trim())) out.push(...Array(+m[1]).fill(m[2].trim()));
+      else if (REP_RANGE.test(part)) out.push(part);
+      else return null;
+    }
+    return out.length ? out : null;
+  }
+  if (p.method === 'pyramid' && reps.includes('/')) {
+    const parts = reps.split('/').map((x) => x.trim());
+    if (parts.length > 1 && parts.every((x) => REP_RANGE.test(x))) return parts;
+  }
+  return null;
 }
 
 /** Run plan → timer segments: [{ kind: 'warmup'|'work'|'recovery'|'main'|'cooldown', sec, n }]. */

@@ -1,14 +1,20 @@
 // Shared state across screens.
 import * as data from './data.js';
-import { loadBundle, TEMPLATE_URL } from './program.js';
+import { loadBundle, loadTemplate } from './program.js';
 import { settings } from './state.js';
 import { t } from './i18n.js';
 
 export const ctx = {
   bundle: null,   // active program with phases, workouts, blocks, prescriptions, exercises
   profile: null,
+  hasCoach: false, // the signed-in athlete has a coach linked
   rerender: () => {},
 };
+
+/** Who may change the program — phases, workouts, prescriptions, the exercise library, challenges and the start date:
+ *  a coach working on her athlete, or an athlete with no coach linked (on their own, and in local mode). An athlete
+ *  with a coach logs and the coach edits; the database enforces the same rule (migration 0007, can_edit_program). */
+export const canEditProgram = () => !!ctx.coach || !ctx.hasCoach;
 
 export async function refreshBundle() {
   ctx.bundle = await loadBundle();
@@ -31,7 +37,7 @@ export async function targetsOn(date) {
   if (!ctx.bundle?.program) return null;
   seeding ||= (async () => {
     try {
-      const tpl = await (await fetch(TEMPLATE_URL)).json();
+      const tpl = await loadTemplate();
       const n = tpl.nutrition;
       if (!n) return null;
       return await data.save('nutrition_targets', {

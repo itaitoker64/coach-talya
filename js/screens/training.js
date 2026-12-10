@@ -1,9 +1,10 @@
 import * as data from '../data.js';
-import { ctx, nameOf, refreshBundle, blockSubtitle } from '../ctx.js';
-import { itemsByDate, itemStatus, weekOf, phaseOf, startOfWeek } from '../program.js';
+import { ctx, nameOf, refreshBundle, blockSubtitle, canEditProgram } from '../ctx.js';
+import { itemsByDate, itemStatus, weekOf, phaseOf, startOfWeek, loadTemplate } from '../program.js';
+import { planProgramUpdate, hasUpdate, applyProgramUpdate } from '../program-update.js';
 import { isoDate, addDays } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
-import { main, esc, icon, toast, numOrNull, statusChip } from '../ui.js';
+import { main, esc, icon, toast, numOrNull, statusChip, busy, errorText } from '../ui.js';
 import { workoutCard, KIND_ICON } from './today.js';
 
 const STATUSES = ['approved', 'provisional', 'missing'];
@@ -30,6 +31,10 @@ export async function renderTraining(params) {
   const inRange = b && week >= 1 && week <= b.program.weeks;
 
   // The week's progress: recovery days still waiting for the coach's content are not counted.
+  // A newer program file than this program (whoever may edit the program sees it and decides).
+  const tpl = b && canEditProgram() ? await loadTemplate().catch(() => null) : null;
+  const update = tpl ? planProgramUpdate(b, tpl) : null;
+
   const counted = [...items.values()].flat().filter((i) => !(i.template?.kind === 'recovery' && i.template?.status === 'missing'));
   const doneN = counted.filter((i) => itemStatus(i) === 'completed').length;
   const days = [];
@@ -55,7 +60,9 @@ export async function renderTraining(params) {
       ${days.join('')}
     </section>
 
-    ${b ? `<section class="card">
+    ${update && hasUpdate(update) ? programUpdateCard(update) : ''}
+
+    ${b && canEditProgram() ? `<section class="card">
       <h2>${esc(t('phases'))}</h2>
       ${b.phases.map((p) => `<details class="phase ${phase?.id === p.id && inRange ? 'current' : ''}" data-id="${p.id}">
           <summary><b>${esc(nameOf(p))}</b> <span class="muted small">${esc(t('weeksRange', p.week_start, p.week_end))}</span> ${statusChip(p.status)}</summary>
@@ -77,6 +84,19 @@ export async function renderTraining(params) {
         <span class="small muted">${b.exercises.length}</span></span>${icon(document.dir === 'rtl' ? 'chevronL' : 'chevronR')}</a>
     </section>` : ''}`;
 
+  document.getElementById('pu-apply')?.addEventListener('click', (e) => {
+    busy(e.currentTarget, t('saving'), async () => {
+      try {
+        await applyProgramUpdate(update);
+        await refreshBundle();
+        toast(t('puApplied'));
+        ctx.rerender();
+      } catch (err) {
+        toast(errorText(err), true);
+      }
+    });
+  });
+
   main().querySelectorAll('details.phase').forEach((det) => {
     const p = b.phases.find((x) => x.id === det.dataset.id);
     det.querySelector('.ph-notes').addEventListener('change', async (e) => {
@@ -91,6 +111,43 @@ export async function renderTraining(params) {
       ctx.rerender();
     });
   });
+}
+
+// ---------- Program update (a newer program file) ----------
+
+function programUpdateCard(update) {
+  const byWorkout = new Map();
+  const added = [];
+  for (const it of update.items) {
+    if (it.kind === 'exercise_added') { added.push(it.exercise); continue; }
+    const key = it.workout.id;
+    if (!byWorkout.has(key)) byWorkout.set(key, { workout: it.workout, items: [] });
+    byWorkout.get(key).items.push(it);
+  }
+  const count = (list, kind) => list.filter((i) => i.kind === kind).length;
+  const runFields = (list) => [...new Set(list.filter((i) => i.kind === 'run').map((i) => t('puRunFields')[i.field] || i.field))].join(', ');
+  const rows = [...byWorkout.values()].map(({ workout: w, items }) => {
+    const bits = [];
+    if (count(items, 'workout_added')) bits.push(t('puWorkoutAdded'));
+    const st = items.find((i) => i.kind === 'status');
+    if (st) bits.push(t('puStatus', t('status')[st.from] || st.from, t('status')[st.to] || st.to));
+    if (count(items, 'coach_notes')) bits.push(t('puCoachNotes'));
+    if (count(items, 'block_added')) bits.push(t('puBlocks', count(items, 'block_added')));
+    if (count(items, 'filled')) bits.push(t('puFilled', count(items, 'filled')));
+    if (count(items, 'added')) bits.push(t('puAdded', count(items, 'added')));
+    if (runFields(items)) bits.push(t('puRun', runFields(items)));
+    const notes = items.filter((i) => i.kind === 'note_replaced');
+    const kept = items.filter((i) => i.kind === 'kept' || i.kind === 'conflict');
+    return `<li><b>${esc(nameOf(w))}</b>${bits.length ? `: ${esc(bits.join(' · '))}` : ''}
+      ${notes.map((n) => `<div class="small muted">${esc(t('puNoteReplaced', nameOf(n.exercise)))}: <bdi dir="auto">“${esc(n.from)}”</bdi> ${document.dir === 'rtl' ? '←' : '→'} <bdi dir="auto">“${esc(n.to)}”</bdi></div>`).join('')}
+      ${kept.length ? `<div class="small muted">${esc(t('puKept', kept.length))}: ${esc([...new Set(kept.map((k) => k.exercise ? nameOf(k.exercise) : t('puRunFields')[k.field] || k.field || t('coachNotes')))].join(', '))}</div>` : ''}</li>`;
+  });
+  return `<section class="card program-update" id="program-update">
+      <h2>${icon('sync')} ${esc(t('programUpdate'))}</h2>
+      <p class="small">${esc(t('puIntro', update.version))}</p>
+      <ul class="pu-list">${rows.join('')}${added.length ? `<li><b>${esc(t('puNewExercises'))}</b>: ${esc(added.map(nameOf).join(', '))}</li>` : ''}</ul>
+      <button class="btn primary block" id="pu-apply">${esc(t('puApply'))}</button>
+    </section>`;
 }
 
 // ---------- Workout template editor ----------

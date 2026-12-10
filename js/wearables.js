@@ -26,7 +26,7 @@ export function normSport(s) {
 const dayDiff = (a, b) => Math.round((Date.parse(a + 'T12:00:00Z') - Date.parse(b + 'T12:00:00Z')) / 86400000);
 
 /**
- * Score of an activity against one planned item ({ date, template: {kind, run_plan}, plannedSec }).
+ * Score of an activity against one planned item ({ date, template: {kind, run_plan}, plan (that week's run plan), plannedSec }).
  * null = cannot be this workout.
  */
 export function matchScore(activity, item) {
@@ -40,8 +40,9 @@ export function matchScore(activity, item) {
     if (r > 0.75 && r < 1.33) score += 20;
     else if (r > 0.5 && r < 2) score += 8;
   }
-  const n = item.template?.run_plan?.intervals;
-  if (kind === 'run_intervals' && n && workLaps(activity.laps || [], item.template.run_plan).length === n) score += 20;
+  const plan = item.plan || item.template?.run_plan;
+  const n = plan?.intervals;
+  if (kind === 'run_intervals' && n && workLaps(activity.laps || [], plan).length === n) score += 20;
   return score;
 }
 

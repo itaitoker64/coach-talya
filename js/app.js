@@ -1,5 +1,5 @@
 import * as data from './data.js';
-import { ctx, refreshBundle } from './ctx.js';
+import { ctx, refreshBundle, canEditProgram } from './ctx.js';
 import { settings, saveSettings } from './state.js';
 import { t, applyLang } from './i18n.js';
 import { main, esc, icon, releaseUrls, errorText } from './ui.js';
@@ -11,7 +11,7 @@ import { renderRecipes, renderRecipe, renderRecipeEdit } from './screens/recipes
 import { renderMealPrep, renderShopping } from './screens/mealprep.js';
 import { renderTools } from './screens/tools.js';
 import { renderGuides } from './screens/guides.js';
-import { renderProgress } from './screens/progress.js';
+import { renderProgress, renderJourney } from './screens/progress.js';
 import { renderTrainingAnalytics, renderRunningAnalytics } from './screens/analytics.js';
 import { renderMobility } from './screens/mobility.js';
 import { renderChallenges, renderChallengeEdit } from './screens/challenges.js';
@@ -35,7 +35,8 @@ const ROUTES = {
   shopping: renderShopping,
   tools: renderTools,
   guides: renderGuides,
-  progress: renderProgress,
+  progress: renderJourney,
+  'progress-details': renderProgress,
   'progress-training': renderTrainingAnalytics,
   'progress-running': renderRunningAnalytics,
   mobility: renderMobility,
@@ -55,7 +56,7 @@ const NAV = [
 const TAB_OF = {
   'plan-workout': 'training', exercises: 'training', exercise: 'training', workout: 'training',
   recipes: 'nutrition', recipe: 'nutrition', 'recipe-edit': 'nutrition', 'meal-prep': 'nutrition', shopping: 'nutrition', tools: 'nutrition', guides: 'nutrition',
-  'progress-training': 'progress', 'progress-running': 'progress', mobility: 'progress', challenges: 'progress', 'challenge-edit': 'progress', checkin: 'progress',
+  'progress-details': 'progress', 'progress-training': 'progress', 'progress-running': 'progress', mobility: 'progress', challenges: 'progress', 'challenge-edit': 'progress', checkin: 'progress',
 };
 
 function renderShell(showNav = true) {
@@ -74,10 +75,17 @@ function parseHash() {
   return { name: ROUTES[name] ? name : ctx.coach ? 'coach' : 'today', params: new URLSearchParams(query || '') };
 }
 
+const EDITOR_ROUTES = { 'plan-workout': '#training', exercises: '#training', exercise: '#training', 'challenge-edit': '#challenges' };
+
 let ready = false;
 async function route(keepScroll = false) {
   if (!ready) return;
   const { name, params } = parseHash();
+  // Program editing belongs to the coach once one is linked; the athlete's links to these screens are hidden too.
+  if (!canEditProgram() && EDITOR_ROUTES[name]) {
+    location.hash = EDITOR_ROUTES[name];
+    return;
+  }
   releaseUrls();
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.route === (TAB_OF[name] || name)));
   try {
@@ -96,11 +104,12 @@ ctx.rerender = () => route(true);
 async function afterLogin() {
   // Profile and program load in parallel: two round trips instead of one after the other.
   data.setActing(null);
-  const [profile] = await Promise.all([data.get('profiles', data.selfId()), refreshBundle()]);
+  const [profile, coaches] = await Promise.all([data.get('profiles', data.selfId()), linkedCoaches(), refreshBundle()]);
   ctx.me = profile || await data.save('profiles', { id: data.selfId(), display_name: '', role: 'athlete', lang: settings.lang, settings: {} });
   ctx.profile = ctx.me;
   if (ctx.me.lang && ctx.me.lang !== settings.lang) saveSettings({ lang: ctx.me.lang });
   ctx.coach = null;
+  ctx.hasCoach = ctx.me.role !== 'coach' && coaches.length > 0;
   if (ctx.me.role === 'coach') {
     // A coach works on an athlete's data: every screen reads and writes the athlete she has open.
     // The athlete list is kept on the device so a coach can open the app without a connection.
@@ -133,6 +142,17 @@ async function afterLogin() {
   });
 }
 ctx.afterLogin = afterLogin;
+
+/** The athlete's coaches; the answer is kept on the device so the app opens the same way without a connection. */
+async function linkedCoaches() {
+  try {
+    const ids = await data.myCoaches();
+    saveSettings({ hasCoach: ids.length > 0 });
+    return ids;
+  } catch {
+    return settings.hasCoach ? ['offline'] : [];
+  }
+}
 
 /** Coach: open another linked athlete. */
 ctx.switchAthlete = async (id) => {

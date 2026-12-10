@@ -33,7 +33,27 @@ the change up on its next load. Run `node tests/content.mjs` before pushing — 
   `recipes.json` gets a new `version`, new recipes are added and recipes the athlete has **not** edited are updated.
   Recipes the athlete edited are left alone. Nothing is ever deleted, so meal logs keep pointing at real recipes.
 - **Guides, ingredients and supplements** are read straight from the files.
-- **The program** is copied once when the athlete starts it (see `js/program.js`).
+- **The program** is copied once when the athlete starts it (see `js/program.js`). A later version of
+  `program-hybrid-12wk.json` reaches an athlete who already started through **Training → Program update**, which the
+  coach applies (`js/program-update.js`): prescriptions still empty are filled in place (same ids, so logged sets keep
+  pointing at them), new blocks, items, exercises and workouts are added, statuses only move up (missing → provisional
+  → approved), blank coach notes and run fields are filled. Nothing is deleted, and anything already filled in is kept
+  and listed as "kept". Weekdays, names and phases are never changed by an update. Bump `version` with every change.
+- **Phase goals** (`phases[].goals`) and **reference-photo credits** (`recipes[].image_credit`) are read straight from
+  the files.
+
+## program-hybrid-12wk.json
+
+- `phases[].goals` — what the phase aims at, shown on **My journey**: `[{ "name", "name_he", "text", "text_he",
+  "status" }]`. `provisional` goals show as not final until the coach sets them to `approved`.
+- Prescriptions (`workouts[].blocks[].items[]`): `sets` (whole number or `null`), `reps` as written by the coach.
+  Two schemes are understood per set: a top set + back-off sets `"3–5; 3×6–8"` (with `"method": "top_backoff"`) and a
+  pyramid `"10/8/6"` (with `"method": "pyramid"`); anything else is the same target for every set. Items in `prep`
+  and `warmup` blocks are logged as warm-up sets (never counted as volume). `superset` items with the same
+  `superset_group` rest after the last one of the group.
+- `run_plan.weekly` — week-by-week changes to a run: `{ "1": { "intervals": 6, "recovery_sec": 135 }, … }` (keys are
+  program weeks; values override the base plan's fields for that week). A week without a row shows the base plan
+  marked "week N pending".
 
 ## recipes.json
 
@@ -46,6 +66,7 @@ the change up on its next load. Run `node tests/content.mjs` before pushing — 
   "status": "approved",                 // the recipe itself
   "nutrition_status": "pending",        // verified | pending
   "image": "",                          // URL or path under /data/images/ (optional)
+  "image_credit": { "author": "…", "source": "https://…", "license": "https://…", "label": "CC BY 2.0" }, // required for a photo from another site
   "servings": 4,                        // the ingredient amounts below make this many servings
   "prep_min": 15, "cook_min": 25,       // active preparation / total cooking time
   "meal_prep": true, "fridge_days": 4, "freezer_ok": true, "freezer_months": 3,

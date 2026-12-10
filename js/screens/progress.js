@@ -3,16 +3,74 @@ import * as ai from '../ai.js';
 import { ctx, nameOf } from '../ctx.js';
 import { isoDate, addDays, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
-import { main, esc, icon, toast, num, fmt, lineChart, barChart, photoPicker, bindPicker, blobToB64, blobUrl, busy, ltr, fingerprint, fingerprintDiff } from '../ui.js';
+import { main, esc, icon, toast, num, fmt, lineChart, barChart, photoPicker, bindPicker, blobToB64, blobUrl, busy, ltr, fingerprint, fingerprintDiff, statusChip } from '../ui.js';
+import { loadTemplate } from '../program.js';
 
 const SAME_PHOTO_DIFF = 3; // mean grey difference below which front and side are the same picture
 import { saveWeight } from './today.js';
 import { aiErrorText } from './nutrition.js';
-import { loadSupplementContent, loadAnalytics, tx } from '../content.js';
+import { loadSupplementContent, loadAnalytics, tx, lx } from '../content.js';
 import * as A from '../analytics.js';
 import { supplementAdherence } from '../nutrition-logic.js';
 import { progressNav, rangeOf, rangeNav, programItems, trendLine, ms, shortDate } from './analytics.js';
 import { REAL_PHOTOS_OK } from '../config.js';
+
+
+/** Athlete-first roadmap. Time elapsed is kept apart from completed workouts; no invented performance data.
+ *  Phase goals come from the program file (`phases[].goals`), each with the coach's status. */
+export async function renderJourney(params) {
+  const b = ctx.bundle;
+  const today = isoDate();
+  const tpl = await loadTemplate().catch(() => null);
+  const start = b.program.start_date, total = b.program.weeks;
+  const elapsed = Math.round((ms(today) - ms(start)) / 86400000);
+  const week = Math.max(1, Math.min(total, Math.floor(elapsed / 7) + 1));
+  const pct = Math.round((100 * Math.max(0, Math.min(total * 7, elapsed))) / (total * 7));
+  const phases = b.phases || [];
+  const current = elapsed < 0 || elapsed >= total * 7 ? -1 : phases.findIndex((p) => week >= p.week_start && week <= p.week_end);
+  const requested = params.get('phase');
+  const selected = /^\d+$/.test(requested || '') && +requested < phases.length ? +requested : Math.max(0, current);
+  const phase = phases[selected];
+  const heroPhase = phases[current] || (elapsed < 0 ? phases[0] : phases[phases.length - 1]);
+  // Goals are read from the program file the athlete's program was made from, by phase position.
+  const fileGoals = tpl && tpl.key === b.program.template_key ? tpl.phases?.[selected]?.goals || [] : [];
+  const end = addDays(start, total * 7 - 1);
+  const items = elapsed < 0 ? [] : await programItems(start, today < end ? today : end);
+  const due = items.filter((i) => !i.missing && i.kind !== 'recovery' && (i.date < today || i.status === 'completed'));
+  const done = due.filter((i) => i.status === 'completed').length;
+  const status = elapsed < 0 ? t('journeyUpcoming', fmtDate(start, { day: 'numeric', month: 'long' }))
+    : elapsed >= total * 7 ? t('journeyEnded') : t('weekN', week, total);
+  const who = ctx.coach ? t('journeyOf', ctx.profile?.display_name || '') : t('journeyTitle');
+  main().innerHTML = `
+    ${progressNav('progress')}
+    <header class="page-head"><p class="eyebrow">${esc(t('journeyEyebrow'))}</p><h1>${esc(who)}</h1></header>
+    <section class="card journey-hero" id="journey-hero">
+      <p class="small">${esc(status)}</p>
+      <h2>${esc(nameOf(heroPhase))}</h2>
+      <div class="journey-weeks" role="img" aria-label="${esc(t('journeyWeeks'))}: ${Math.max(0, Math.min(total, Math.floor(elapsed / 7)))}/${total}">${Array.from({ length: total }, (_, i) =>
+        `<span class="${elapsed >= (i + 1) * 7 ? 'done' : elapsed >= i * 7 ? 'now' : ''}"></span>`).join('')}</div>
+      <p class="small">${esc(t('journeyElapsed', pct))}</p>
+      <p class="small">${due.length ? `${ltr(`${done}/${due.length}`)} ${esc(t('journeyDone'))}` : esc(t('journeyNoneDue'))}</p>
+    </section>
+    <section class="card" id="journey-roadmap"><h2>${esc(t('journeyRoadmap'))}</h2>
+      ${phases.map((ph, i) => `<a class="list-row ${i === selected ? 'on' : ''}" href="#progress?phase=${i}" ${i === selected ? 'aria-current="true"' : ''}>
+        <span class="phase-num">${ltr(String(i + 1).padStart(2, '0'))}</span>
+        <span class="grow"><b>${esc(nameOf(ph))}</b><small class="muted">${esc(t('weeksRange', ph.week_start, ph.week_end))}</small></span>
+        ${i === current ? `<span class="status-pill">${esc(t('journeyCurrent'))}</span>` : ''}</a>`).join('')}
+    </section>
+    ${phase ? `<section class="card" id="journey-phase"><p class="eyebrow">${esc(t('journeyPhase', selected + 1))}</p><h2>${esc(nameOf(phase))}</h2>
+      ${fileGoals.length ? fileGoals.map((g) => `<div class="report-row journey-goal"><span class="grow"><b>${esc(lx(g, 'name'))}</b>
+          <small class="muted">${esc(lx(g, 'text'))}</small></span>${statusChip(g.status)}</div>`).join('')
+        : `<p class="small pending">${esc(t('journeyGoalsPending'))}</p>`}
+      ${fileGoals.some((g) => g.status !== 'approved') ? `<p class="small muted">${esc(t('journeyGoalsProvisional'))}</p>` : ''}
+      <p class="small muted">${esc(t('journeyCheckpoint', phase.week_end))}</p>
+      <a class="btn secondary block" href="#challenges">${esc(t('progTabs').challenges)}</a>
+    </section>` : ''}
+    <section class="card" id="journey-links"><h2>${esc(t('journeyMyProgress'))}</h2>
+      ${['progress-details', 'progress-training', 'progress-running', 'mobility', 'checkin'].map((r) =>
+        `<a class="list-row" href="#${r}"><b class="grow">${esc(t('progTabs')[r])}</b>${icon(document.dir === 'rtl' ? 'chevronL' : 'chevronR')}</a>`).join('')}
+    </section>`;
+}
 
 export async function renderProgress(params) {
   const uid = data.userId();
@@ -76,9 +134,9 @@ export async function renderProgress(params) {
   const mealDays = new Set(meals.map((m) => m.date)).size;
 
   main().innerHTML = `
-    ${progressNav('progress')}
+    ${progressNav('progress-details')}
     <header class="page-head"><h1>${esc(t('navProgress'))}</h1></header>
-    ${rangeNav('progress', key)}
+    ${rangeNav('progress-details', key)}
 
     ${adherence ? `<section class="card stat-cards">
       <div><small class="muted">${esc(t('adherence'))}</small><b>${adherence.planned ? Math.round((adherence.done / adherence.planned) * 100) : 0}%</b>

@@ -4,13 +4,19 @@ import { ctx } from '../ctx.js';
 import { isoDate } from '../state.js';
 import { t } from '../i18n.js';
 import { main, esc, icon, toast, num, numOrNull, statusChip, ltr } from '../ui.js';
-import { syncRecipes, loadIngredients, lx } from '../content.js';
+import { syncRecipes, loadIngredients, loadImageCredits, lx } from '../content.js';
 import { scaleRecipe, recipeNutrition, shoppingAdds, mergeShopping } from '../nutrition-logic.js';
 import { subNav, SLOTS } from './nutrition.js';
 
 export const CATEGORIES = ['breakfast', 'lunch', 'dinner', 'snack', 'performance_fuel'];
 export const STATES = ['raw', 'cooked', 'dry', 'as_sold'];
 
+/** Attribution for a reference photo from the content file (recipes.json `image_credit`), matched by the image URL,
+ *  so a photo the athlete replaced never carries someone else's credit. */
+const photoCredit = (credits, r) => {
+  const p = credits.get(r.image);
+  return p ? `<small class="muted photo-credit">${esc(t('photoCredit'))}: <a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">${esc(p.author)}</a> · <a href="${esc(p.license)}" target="_blank" rel="noopener noreferrer">${esc(p.label)}</a></small>` : '';
+};
 const pendingChip = () => `<span class="status-chip pending">${esc(t('nutritionPending'))}</span>`;
 
 /** "650 kcal · P 55 · C 70 · F 15" or the pending label. */
@@ -72,6 +78,7 @@ export async function renderRecipes(params) {
       const n = recipeNutrition(r, 1);
       return `<div class="recipe-row" data-id="${r.id}">
         <a class="grow" href="#recipe?id=${r.id}">
+          ${r.image ? `<img class="recipe-thumb" src="${esc(r.image)}" alt="${esc(lx(r, 'name'))}" loading="lazy" onerror="this.hidden=true">` : ''}
           <b>${esc(lx(r, 'name'))}</b>
           <div class="small muted">${esc(t('categories')[r.category])}${r.meal_prep && r.category !== 'lunch' ? ` · ${esc(t('mealPrepOk'))}` : ''}${r.prep_min ? ` · <bdi>${esc(t('minN', r.prep_min))}</bdi>` : ''}</div>
           <div class="small">${n.pending ? pendingChip() : nutritionLine(n)} ${r.ingredients.length ? '' : `<span class="status-chip missing">${esc(t('ingredientsComing'))}</span>`}</div>
@@ -95,7 +102,7 @@ export async function renderRecipes(params) {
 // ---------- recipe card ----------
 
 export async function renderRecipe(params) {
-  const r = await data.get('recipes', params.get('id'));
+  const [r, credits] = await Promise.all([data.get('recipes', params.get('id')), loadImageCredits().catch(() => new Map())]);
   if (!r) return void (location.hash = '#recipes');
   let servings = num(params.get('n')) || r.servings;
   const stateLabel = (s) => (s ? t('states')[s] || s : '');
@@ -114,7 +121,7 @@ export async function renderRecipe(params) {
           <button class="icon-btn fav ${r.favorite ? 'on' : ''}" id="fav" aria-label="${esc(t('favorite'))}" aria-pressed="${r.favorite}">${icon('star')}</button></div>
         ${lx(r, 'description') ? `<p class="muted">${esc(lx(r, 'description'))}</p>` : ''}
       </header>
-      ${r.image ? `<img class="recipe-img" src="${esc(r.image)}" alt="">` : ''}
+      ${r.image ? `<img class="recipe-img" src="${esc(r.image)}" alt="${esc(lx(r, 'name'))}" onerror="this.hidden=true">${photoCredit(credits, r)}` : ''}
       <section class="card">
         <div class="meta-grid">
           <div>${icon('clock')}<small>${esc(t('activePrep'))}</small><b>${r.prep_min != null ? esc(t('minN', r.prep_min)) : '–'}</b></div>

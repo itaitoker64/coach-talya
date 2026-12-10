@@ -816,3 +816,23 @@ input, select, textarea { background: var(--card); }
 .week-progress { margin: 2px 0 10px; }
 .week-progress .bar i { background: var(--good); }
 .aw-watch { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+
+/* My journey: phase roadmap */
+.journey-hero { background: var(--accent); color: #ffffff; }
+.journey-hero h2 { font-size: 28px; font-weight: 800; margin: 2px 0 0; }
+.journey-hero .small { color: rgba(255, 255, 255, 0.88); }
+.journey-weeks { display: flex; gap: 4px; margin: 16px 0 10px; }
+.journey-weeks span { flex: 1; height: 9px; border-radius: 5px; background: rgba(255, 255, 255, 0.25); }
+.journey-weeks span.now { background: rgba(255, 255, 255, 0.6); }
+.journey-weeks span.done { background: #ffffff; }
+#journey-roadmap .list-row { padding: 14px 0; }
+#journey-roadmap .list-row.on b, #journey-roadmap .list-row.on .phase-num { color: var(--accent); }
+.phase-num { font-weight: 800; color: var(--muted); min-width: 24px; }
+.journey-goal .grow { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+/* Program file update (coach / solo athlete, Training) */
+.program-update .pu-list { margin: 8px 0 14px; padding-inline-start: 18px; font-size: 14px; }
+.program-update .pu-list li { margin: 6px 0; }
+.program-update .pu-list .small { display: block; margin-top: 2px; }
+/* Recipe reference photos */
+.recipe-thumb { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 12px; margin-bottom: 8px; }
+.photo-credit { display: block; margin: -6px 0 12px; }

@@ -2,7 +2,7 @@
 // and coach feedback. No points or badges. A habit challenge can count data the app already has
 // (workouts, meal prep, runs) so the athlete does not tick what is already recorded.
 import * as data from '../data.js';
-import { ctx } from '../ctx.js';
+import { ctx, canEditProgram } from '../ctx.js';
 import { isoDate, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, num, numOrNull, fmt, ltr, statusChip, lineChart } from '../ui.js';
@@ -53,18 +53,20 @@ export async function renderChallenges() {
   const active = all.filter((c) => c.status === 'active');
   const past = all.filter((c) => c.status !== 'active');
   const src = await sourcesFor(all);
+  // Setting and changing challenges is the coach's once one is linked; the athlete ticks, logs values and closes them.
+  const edit = canEditProgram();
 
   main().innerHTML = `
     ${progressNav('challenges')}
     <header class="page-head row-head"><h1>${esc(t('challenges'))}</h1>
-      <a class="btn small secondary" href="#challenge-edit">${icon('plus')} ${esc(t('ownChallenge'))}</a></header>
+      ${edit ? `<a class="btn small secondary" href="#challenge-edit">${icon('plus')} ${esc(t('ownChallenge'))}</a>` : ''}</header>
     <p class="muted small">${esc(tx(doc.note))}</p>
 
     ${active.length ? active.map((c) => {
       const p = A.challengeProgress(c, src, today);
       const manual = c.kind === 'habit' && c.auto_source === 'manual';
       return `<section class="card challenge" data-id="${c.id}">
-        <div class="row-head"><h2>${esc(lx(c, 'name'))}</h2><a class="icon-btn" href="#challenge-edit?id=${c.id}" aria-label="${esc(t('edit'))}">${icon('edit')}</a></div>
+        <div class="row-head"><h2>${esc(lx(c, 'name'))}</h2>${edit ? `<a class="icon-btn" href="#challenge-edit?id=${c.id}" aria-label="${esc(t('edit'))}">${icon('edit')}</a>` : ''}</div>
         <p class="small muted">${esc(shortDate(c.start_date))}${c.end_date ? ` – ${esc(shortDate(c.end_date))}` : ''}
           ${c.kind === 'habit' ? ` · ${c.days_per_week ? esc(t('daysPerWeekN', c.days_per_week)) : `<span class="pending">${esc(t('targetPending'))}</span>`}` : ''}
           ${c.auto_source !== 'manual' ? ` · <span class="source-chip">${esc(t('autoSources')[c.auto_source])}</span>` : ''}</p>
@@ -82,11 +84,11 @@ export async function renderChallenges() {
       </section>`;
     }).join('') : `<section class="card"><p class="muted">${esc(t('noActiveChallenges'))}</p></section>`}
 
-    <section class="card">
+    ${edit ? `<section class="card">
       <h2>${esc(t('startChallenge'))}</h2>
       <ul class="tpl-list">${doc.challenges.map((c) => `<li><a href="#challenge-edit?tpl=${c.key}" class="grow"><b>${esc(lx(c, 'name'))}</b>
         <span class="small muted">${c.goal ? esc(tx(c.goal)) : esc(t('detailsComingFromCoach'))}</span></a>${statusChip(c.status)}</li>`).join('')}</ul>
-    </section>
+    </section>` : active.length ? '' : `<p class="muted small">${esc(t('challengesFromCoach'))}</p>`}
 
     ${past.length ? `<section class="card"><h2>${esc(t('pastChallenges'))}</h2>${past.map((c) =>
       `<p class="small"><b>${esc(lx(c, 'name'))}</b> · ${esc(t('challengeStatus')[c.status])}${c.completed_on ? ` ${esc(shortDate(c.completed_on))}` : ''}

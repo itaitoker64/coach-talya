@@ -1,414 +1,498 @@
 {
- "schema": "coach-talya/ingredients@1",
- "version": "2026-12-09.1",
- "aisles": {
-  "produce": [
-   "Produce",
-   "ירקות ופירות"
-  ],
-  "meat_fish": [
-   "Meat & fish",
-   "בשר ודגים"
-  ],
-  "dairy_eggs": [
-   "Dairy & eggs",
-   "מוצרי חלב וביצים"
-  ],
-  "grains": [
-   "Grains & pasta",
-   "דגנים ופסטה"
-  ],
-  "bakery": [
-   "Bakery",
-   "מאפייה"
-  ],
-  "pantry": [
-   "Pantry",
-   "מזווה"
-  ],
-  "other": [
-   "Other",
-   "אחר"
+  "schema": "coach-talya/ingredients@1",
+  "version": "2026-12-10.2",
+  "aisles": {
+    "produce": [
+      "Produce",
+      "ירקות ופירות"
+    ],
+    "meat_fish": [
+      "Meat & fish",
+      "בשר ודגים"
+    ],
+    "dairy_eggs": [
+      "Dairy & eggs",
+      "מוצרי חלב וביצים"
+    ],
+    "grains": [
+      "Grains & pasta",
+      "דגנים ופסטה"
+    ],
+    "bakery": [
+      "Bakery",
+      "מאפייה"
+    ],
+    "pantry": [
+      "Pantry",
+      "מזווה"
+    ],
+    "other": [
+      "Other",
+      "אחר"
+    ]
+  },
+  "ingredients": [
+    {
+      "key": "chicken-breast",
+      "name": "Chicken breast",
+      "name_he": "חזה עוף",
+      "aisle": "meat_fish",
+      "default_state": "raw",
+      "per_100g": {
+        "raw": {
+          "calories": 120,
+          "protein": 22.5,
+          "carbs": 0,
+          "fat": 2.62,
+          "fiber": 0
+        },
+        "cooked": {
+          "calories": 165,
+          "protein": 31.02,
+          "carbs": 0,
+          "fat": 3.57,
+          "fiber": 0
+        }
+      },
+      "cooked_yield": 0.73,
+      "status": "verified",
+      "source": "USDA FoodData Central 171077 (raw) / 171477 (roasted); https://fdc.nal.usda.gov/food-details/171077/nutrients — values checked against FoodData Central on 2026-12-10"
+    },
+    {
+      "key": "beef-sirloin",
+      "name": "Beef sirloin",
+      "name_he": "סינטה בקר",
+      "aisle": "meat_fish",
+      "default_state": "raw",
+      "per_100g": {
+        "raw": {
+          "calories": 131,
+          "protein": 22.09,
+          "carbs": 0,
+          "fat": 4.1,
+          "fiber": 0
+        },
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "verified",
+      "source": "USDA FoodData Central 174055 — top sirloin steak, separable lean only, raw; https://fdc.nal.usda.gov/food-details/174055/nutrients — values checked against FoodData Central on 2026-12-10"
+    },
+    {
+      "key": "lean-ground-beef",
+      "name": "Lean ground beef",
+      "name_he": "בשר בקר טחון רזה",
+      "aisle": "meat_fish",
+      "default_state": "raw",
+      "per_100g": {
+        "raw": {
+          "calories": 137,
+          "protein": 21.41,
+          "carbs": 0,
+          "fat": 5,
+          "fiber": 0
+        },
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "verified",
+      "source": "USDA FoodData Central 171790 — ground beef 95% lean / 5% fat, raw; https://fdc.nal.usda.gov/food-details/171790/nutrients — values checked against FoodData Central on 2026-12-10"
+    },
+    {
+      "key": "salmon",
+      "name": "Salmon",
+      "name_he": "סלמון",
+      "aisle": "meat_fish",
+      "default_state": "raw",
+      "per_100g": {
+        "raw": {
+          "calories": 208,
+          "protein": 20.4,
+          "carbs": 0,
+          "fat": 13.4,
+          "fiber": 0
+        },
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "verified",
+      "source": "USDA FoodData Central 175167 — Atlantic salmon, farmed, raw; https://fdc.nal.usda.gov/food-details/175167/nutrients — values checked against FoodData Central on 2026-12-10"
+    },
+    {
+      "key": "tuna-canned",
+      "name": "Canned tuna",
+      "name_he": "טונה בקופסה",
+      "aisle": "pantry",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "eggs",
+      "name": "Eggs",
+      "name_he": "ביצים",
+      "aisle": "dairy_eggs",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": {
+          "calories": 143,
+          "protein": 12.56,
+          "carbs": 0.7,
+          "fat": 9.5,
+          "fiber": 0
+        },
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "verified",
+      "source": "USDA FoodData Central 171287 — egg, whole, raw, fresh (edible part, no shell); https://fdc.nal.usda.gov/food-details/171287/nutrients — values checked against FoodData Central on 2026-12-10"
+    },
+    {
+      "key": "cottage-cheese",
+      "name": "Cottage cheese",
+      "name_he": "קוטג'",
+      "aisle": "dairy_eggs",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": {
+          "calories": 95,
+          "protein": 11,
+          "carbs": 1.5,
+          "fat": 5,
+          "fiber": 0
+        },
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "verified",
+      "source": "Tnuva 5% cottage reference, Israeli food composition database via https://www.foodik.co.il/foods/cheese-cow-milk-cottage-5-percent-fat-tnuva/"
+    },
+    {
+      "key": "yogurt",
+      "name": "Yogurt",
+      "name_he": "יוגורט",
+      "aisle": "dairy_eggs",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "skyr",
+      "name": "Skyr",
+      "name_he": "סקיר",
+      "aisle": "dairy_eggs",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "rice",
+      "name": "Rice",
+      "name_he": "אורז",
+      "aisle": "grains",
+      "default_state": "dry",
+      "per_100g": {
+        "raw": {
+          "calories": 365,
+          "protein": 7.13,
+          "carbs": 79.95,
+          "fat": 0.66,
+          "fiber": 1.3
+        },
+        "cooked": {
+          "calories": 130,
+          "protein": 2.69,
+          "carbs": 28.2,
+          "fat": 0.3,
+          "fiber": 0.4
+        }
+      },
+      "cooked_yield": 2.8,
+      "status": "verified",
+      "source": "USDA FoodData Central 168877 (raw) / 168878 (cooked) — white long-grain rice; yield approximate; https://fdc.nal.usda.gov/food-details/168877/nutrients — values checked against FoodData Central on 2026-12-10"
+    },
+    {
+      "key": "pasta",
+      "name": "Pasta",
+      "name_he": "פסטה",
+      "aisle": "grains",
+      "default_state": "dry",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "noodles",
+      "name": "Noodles",
+      "name_he": "נודלס",
+      "aisle": "grains",
+      "default_state": "dry",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "oats",
+      "name": "Oats",
+      "name_he": "שיבולת שועל",
+      "aisle": "grains",
+      "default_state": "dry",
+      "per_100g": {
+        "raw": {
+          "calories": 379,
+          "protein": 13.15,
+          "carbs": 67.7,
+          "fat": 6.52,
+          "fiber": 10.1
+        },
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "verified",
+      "source": "USDA FoodData Central 173904 — oats, regular and quick, dry; https://fdc.nal.usda.gov/food-details/173904/nutrients — values checked against FoodData Central on 2026-12-10"
+    },
+    {
+      "key": "granola",
+      "name": "Granola",
+      "name_he": "גרנולה",
+      "aisle": "grains",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "whole-grain-bread",
+      "name": "Whole-grain bread",
+      "name_he": "לחם מלא",
+      "aisle": "bakery",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "tortilla",
+      "name": "Tortilla",
+      "name_he": "טורטייה",
+      "aisle": "bakery",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "rice-cakes",
+      "name": "Rice cakes",
+      "name_he": "פריכיות אורז",
+      "aisle": "pantry",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "crackers",
+      "name": "Crackers",
+      "name_he": "קרקרים",
+      "aisle": "pantry",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "potatoes",
+      "name": "Potatoes",
+      "name_he": "תפוחי אדמה",
+      "aisle": "produce",
+      "default_state": "raw",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "sweet-potatoes",
+      "name": "Sweet potatoes",
+      "name_he": "בטטה",
+      "aisle": "produce",
+      "default_state": "raw",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "vegetables",
+      "name": "Vegetables",
+      "name_he": "ירקות",
+      "aisle": "produce",
+      "default_state": "raw",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "avocado",
+      "name": "Avocado",
+      "name_he": "אבוקדו",
+      "aisle": "produce",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": {
+          "calories": 160,
+          "protein": 2,
+          "carbs": 8.53,
+          "fat": 14.66,
+          "fiber": 6.7
+        },
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "verified",
+      "source": "USDA FoodData Central 171705 — avocado, raw, all commercial varieties; https://fdc.nal.usda.gov/food-details/171705/nutrients — values checked against FoodData Central on 2026-12-10"
+    },
+    {
+      "key": "banana",
+      "name": "Banana",
+      "name_he": "בננה",
+      "aisle": "produce",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": {
+          "calories": 89,
+          "protein": 1.09,
+          "carbs": 22.84,
+          "fat": 0.33,
+          "fiber": 2.6
+        },
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "verified",
+      "source": "USDA FoodData Central 173944 — banana, raw (edible part); https://fdc.nal.usda.gov/food-details/173944/nutrients — values checked against FoodData Central on 2026-12-10"
+    },
+    {
+      "key": "dates",
+      "name": "Dates",
+      "name_he": "תמרים",
+      "aisle": "produce",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "honey",
+      "name": "Honey",
+      "name_he": "דבש",
+      "aisle": "pantry",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": {
+          "calories": 304,
+          "protein": 0.3,
+          "carbs": 82.4,
+          "fat": 0,
+          "fiber": null
+        },
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "verified",
+      "source": "USDA FoodData Central 169640 — honey; https://fdc.nal.usda.gov/food-details/169640/nutrients — values checked against FoodData Central on 2026-12-10"
+    },
+    {
+      "key": "nuts",
+      "name": "Nuts",
+      "name_he": "אגוזים",
+      "aisle": "pantry",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": ""
+    },
+    {
+      "key": "olive-oil",
+      "name": "Olive oil",
+      "name_he": "שמן זית",
+      "aisle": "pantry",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": {
+          "calories": 884,
+          "protein": 0,
+          "carbs": 0,
+          "fat": 100,
+          "fiber": 0
+        },
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "verified",
+      "source": "USDA FoodData Central 171413 — olive oil, salad or cooking; https://fdc.nal.usda.gov/food-details/171413/nutrients — values checked against FoodData Central on 2026-12-10"
+    }
   ]
- },
- "ingredients": [
-  {
-   "key": "chicken-breast",
-   "name": "Chicken breast",
-   "name_he": "חזה עוף",
-   "aisle": "meat_fish",
-   "default_state": "raw",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "beef-sirloin",
-   "name": "Beef sirloin",
-   "name_he": "סינטה בקר",
-   "aisle": "meat_fish",
-   "default_state": "raw",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "lean-ground-beef",
-   "name": "Lean ground beef",
-   "name_he": "בשר בקר טחון רזה",
-   "aisle": "meat_fish",
-   "default_state": "raw",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "salmon",
-   "name": "Salmon",
-   "name_he": "סלמון",
-   "aisle": "meat_fish",
-   "default_state": "raw",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "tuna-canned",
-   "name": "Canned tuna",
-   "name_he": "טונה בקופסה",
-   "aisle": "pantry",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "eggs",
-   "name": "Eggs",
-   "name_he": "ביצים",
-   "aisle": "dairy_eggs",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "cottage-cheese",
-   "name": "Cottage cheese",
-   "name_he": "קוטג'",
-   "aisle": "dairy_eggs",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "yogurt",
-   "name": "Yogurt",
-   "name_he": "יוגורט",
-   "aisle": "dairy_eggs",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "skyr",
-   "name": "Skyr",
-   "name_he": "סקיר",
-   "aisle": "dairy_eggs",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "rice",
-   "name": "Rice",
-   "name_he": "אורז",
-   "aisle": "grains",
-   "default_state": "dry",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "pasta",
-   "name": "Pasta",
-   "name_he": "פסטה",
-   "aisle": "grains",
-   "default_state": "dry",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "noodles",
-   "name": "Noodles",
-   "name_he": "נודלס",
-   "aisle": "grains",
-   "default_state": "dry",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "oats",
-   "name": "Oats",
-   "name_he": "שיבולת שועל",
-   "aisle": "grains",
-   "default_state": "dry",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "granola",
-   "name": "Granola",
-   "name_he": "גרנולה",
-   "aisle": "grains",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "whole-grain-bread",
-   "name": "Whole-grain bread",
-   "name_he": "לחם מלא",
-   "aisle": "bakery",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "tortilla",
-   "name": "Tortilla",
-   "name_he": "טורטייה",
-   "aisle": "bakery",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "rice-cakes",
-   "name": "Rice cakes",
-   "name_he": "פריכיות אורז",
-   "aisle": "pantry",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "crackers",
-   "name": "Crackers",
-   "name_he": "קרקרים",
-   "aisle": "pantry",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "potatoes",
-   "name": "Potatoes",
-   "name_he": "תפוחי אדמה",
-   "aisle": "produce",
-   "default_state": "raw",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "sweet-potatoes",
-   "name": "Sweet potatoes",
-   "name_he": "בטטה",
-   "aisle": "produce",
-   "default_state": "raw",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "vegetables",
-   "name": "Vegetables",
-   "name_he": "ירקות",
-   "aisle": "produce",
-   "default_state": "raw",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "avocado",
-   "name": "Avocado",
-   "name_he": "אבוקדו",
-   "aisle": "produce",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "banana",
-   "name": "Banana",
-   "name_he": "בננה",
-   "aisle": "produce",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "dates",
-   "name": "Dates",
-   "name_he": "תמרים",
-   "aisle": "produce",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "honey",
-   "name": "Honey",
-   "name_he": "דבש",
-   "aisle": "pantry",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "nuts",
-   "name": "Nuts",
-   "name_he": "אגוזים",
-   "aisle": "pantry",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  },
-  {
-   "key": "olive-oil",
-   "name": "Olive oil",
-   "name_he": "שמן זית",
-   "aisle": "pantry",
-   "default_state": "as_sold",
-   "per_100g": {
-    "raw": null,
-    "cooked": null
-   },
-   "cooked_yield": null,
-   "status": "pending",
-   "source": ""
-  }
- ]
 }

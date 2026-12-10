@@ -114,6 +114,9 @@ function fakeSupabase() {
   };
 
   // ---- athlete: program + a check-in ----
+  // The program is made from the previous program file — the state of the live athlete before the coach's update.
+  const OLD_TPL = fs.readFileSync(path.join(__dirname, 'fixtures/program-hybrid-12wk.unversioned.json'), 'utf8');
+  await page.route('**/data/program-hybrid-12wk.json', (r) => r.fulfill({ contentType: 'application/json', body: OLD_TPL }));
   await signInAs(ATH, 'athlete@example.com');
   await page.locator('#welcome-form').waitFor();
   await page.fill('#welcome-form [name=display_name]', 'Itai');
@@ -140,8 +143,15 @@ function fakeSupabase() {
       status: 'completed', started_at: new Date().toISOString(), completed_at: new Date().toISOString(), rpe: null, notes: '', overrides: {} });
     const a = await data.save('workout_sessions', mk(strength, today));
     const b = await data.save('workout_sessions', mk(run, addDays(today, -1)));
-    return { a: a.id, b: b.id };
+    // History on the program's first prescription (an empty one in the old file): it must survive the update.
+    const upper = ctx.bundle.templates.find((x) => x.key === 'upper');
+    const main = ctx.bundle.blocks.find((x) => x.workout_id === upper.id && x.kind === 'main');
+    const bench = ctx.bundle.prescriptions.filter((x) => x.block_id === main.id).sort((x, y) => x.sort - y.sort)[0];
+    const log = await data.save('set_logs', { session_id: a.id, prescription_id: bench.id, exercise_id: bench.exercise_id, exercise_name: 'Barbell Bench Press',
+      set_index: 0, is_warmup: false, weight: 70, reps: 6, rir: 2, done: true });
+    return { a: a.id, b: b.id, bench: bench.id, log: log.id, upper: upper.id, upperDays: upper.weekdays, presCount: ctx.bundle.prescriptions.length };
   });
+  await page.unroute('**/data/program-hybrid-12wk.json');
   await page.goto(base + '/#today');
   await page.locator('#after-workout:not([hidden]) .rpe-scale').waitFor({ timeout: 10000 });
   check(true, 'Today asks "How was it?" after a finished workout');
@@ -205,6 +215,8 @@ function fakeSupabase() {
   check(await page.locator('#coach-week .coach-workouts li').count() >= 3, "the athlete's planned workouts this week are listed");
   await waitText('#coach-report', 'This week for the coach');
   check(true, 'weekly report rendered from the athlete\'s data');
+  await waitText('#coach-flags', 'program file has a newer version');
+  check(true, 'flag: the coach\'s program file has changes for this athlete');
   check(await page.locator('#coach-checkin .report-row').count() >= 3, "check-in answers shown");
   if (process.env.SHOTS !== '0') await page.screenshot({ path: path.join(shots, '60-coach.png'), fullPage: true });
 
@@ -224,6 +236,28 @@ function fakeSupabase() {
   await page.waitForTimeout(500);
   const reps = sb.db.weekly_reports || [];
   check(reps.length === 1 && reps[0].athlete_id === ATH && reps[0].coach_notes.endsWith('Updated.') && reps[0].data?.training, 'weekly report saved once for the athlete, with the computed data; a second save replaces it');
+
+  // The program update, applied by the coach: in place, history kept.
+  const sessionsBefore = JSON.stringify(sb.db.workout_sessions);
+  const logsBefore = JSON.stringify(sb.db.set_logs);
+  await page.goto(base + '/#training');
+  await page.locator('#program-update').waitFor({ timeout: 10000 });
+  check((await page.locator('#program-update').textContent()).includes('Upper Body'), 'Training shows the update, workout by workout');
+  if (process.env.SHOTS !== '0') await page.locator('#program-update').screenshot({ path: path.join(shots, '64-program-update.png') });
+  await page.click('#pu-apply');
+  await page.waitForFunction(() => !document.getElementById('program-update'), null, { timeout: 15000 });
+  const pres = sb.db.exercise_prescriptions.filter((r) => r.athlete_id === ATH);
+  const benchNow = pres.find((r) => r.id === ids.bench);
+  check(benchNow && benchNow.sets === 4 && benchNow.reps === '3–5; 3×6–8' && benchNow.status === 'approved', 'the bench prescription is filled in place (same id)');
+  check(pres.length === ids.presCount + 6, 'six new preparation and warm-up items added; nothing removed');
+  check(JSON.stringify(sb.db.workout_sessions) === sessionsBefore && JSON.stringify(sb.db.set_logs) === logsBefore && sb.db.set_logs.some((l) => l.id === ids.log && l.prescription_id === ids.bench),
+    'workout history untouched: sessions and logged sets unchanged, the logged set still points at its prescription');
+  const upperNow = sb.db.workout_templates.find((w) => w.id === ids.upper);
+  check(upperNow.status === 'approved' && JSON.stringify(upperNow.weekdays) === JSON.stringify(ids.upperDays), 'workout approved, its days unchanged');
+  await page.goto(base + '/#coach');
+  await page.locator('#coach-flags').waitFor();
+  await page.waitForTimeout(300);
+  check(!(await page.locator('#coach-flags').textContent()).includes('program file has a newer version'), 'after the update the flag is gone');
 
   // The coach's writes elsewhere go to the athlete's rows.
   await page.goto(base + '/#today');
@@ -250,6 +284,16 @@ function fakeSupabase() {
   await page.locator('.coach-feedback-card').waitFor({ timeout: 20000 });
   await waitText('.coach-feedback-card', 'Keep the easy run easy');
   check(true, 'athlete sees the new feedback on Today');
+  await page.goto(base + '/#training');
+  await page.locator('.day-row').first().waitFor();
+  check(!(await page.locator('details.phase').count()) && !(await page.locator('a[href^="#plan-workout"]').count()) && !(await page.locator('#program-update').count()),
+    'athlete with a coach: the week to train, no program editor');
+  await page.goto(base + `/#plan-workout?id=${ids.upper}`);
+  await page.waitForFunction(() => location.hash.startsWith('#training'), null, { timeout: 8000 });
+  check(true, 'the program editor link sends the athlete back to Training');
+  await page.goto(base + '/#challenges');
+  await page.locator('main h1').waitFor();
+  check(!(await page.locator('a[href^="#challenge-edit"]').count()), 'challenges are set by the coach: no create or edit links for the athlete');
   if (process.env.SHOTS !== '0') await page.screenshot({ path: path.join(shots, '62-athlete-feedback.png') });
 
   check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));

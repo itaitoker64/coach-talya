@@ -3,146 +3,1189 @@
   "name": "Hybrid Performance — 12 weeks",
   "name_he": "ביצועים היברידיים — 12 שבועות",
   "weeks": 12,
-  "notes": "Initial structure from the product brief. Strength prescriptions (sets, reps, load, RIR, rest, tempo) are to be supplied by the coach.",
-
+  "notes": "Approved strength sessions and initial interval progression; weeks 5–12 intervals and recovery sessions pending. Loads selected by prescribed RIR and technique.",
   "phases": [
     {
-      "name": "Foundation", "name_he": "בסיס", "week_start": 1, "week_end": 4, "status": "approved",
-      "focus": ["Movement quality", "Training consistency", "Deadlift technique", "Aerobic development", "Nutrition education", "Recovery habits"]
+      "name": "Foundation",
+      "name_he": "בסיס",
+      "week_start": 1,
+      "week_end": 4,
+      "status": "approved",
+      "focus": [
+        "Movement quality",
+        "Training consistency",
+        "Deadlift technique",
+        "Aerobic development",
+        "Nutrition education",
+        "Recovery habits"
+      ],
+      "goals": [
+        {
+          "name": "Deadlift Control",
+          "name_he": "שליטה בדדליפט",
+          "text": "Technique and control before adding load.",
+          "text_he": "טכניקה ושליטה לפני העלאת משקל.",
+          "status": "provisional"
+        },
+        {
+          "name": "Easy 30",
+          "name_he": "ריצה קלה 30",
+          "text": "30 minutes at conversational effort.",
+          "text_he": "30 דקות בעצימות המאפשרת שיחה.",
+          "status": "provisional"
+        },
+        {
+          "name": "Commitment",
+          "name_he": "התמדה",
+          "text": "Two weeks of consistent practice.",
+          "text_he": "שבועיים של התמדה בתוכנית.",
+          "status": "provisional"
+        }
+      ]
     },
     {
-      "name": "Build", "name_he": "בנייה", "week_start": 5, "week_end": 8, "status": "approved",
-      "focus": ["Strength progression", "Running performance", "Active mobility", "Movement control", "Nutrition adaptation", "Optional creatine"]
+      "name": "Build",
+      "name_he": "בנייה",
+      "week_start": 5,
+      "week_end": 8,
+      "status": "approved",
+      "focus": [
+        "Strength progression",
+        "Running performance",
+        "Active mobility",
+        "Movement control",
+        "Nutrition adaptation",
+        "Optional creatine"
+      ],
+      "goals": [
+        {
+          "name": "Pull-Up Challenge",
+          "name_he": "אתגר מתח",
+          "text": "30 cumulative pull-ups.",
+          "text_he": "30 חזרות מתח מצטברות.",
+          "status": "provisional"
+        },
+        {
+          "name": "Aerobic Efficiency",
+          "name_he": "יעילות אירובית",
+          "text": "Improve pace at comparable effort.",
+          "text_he": "שיפור קצב בעצימות דומה.",
+          "status": "provisional"
+        },
+        {
+          "name": "Own Your Range",
+          "name_he": "שליטה בטווח",
+          "text": "Active mobility and movement control.",
+          "text_he": "מוביליות אקטיבית ושליטה בתנועה.",
+          "status": "provisional"
+        }
+      ]
     },
     {
-      "name": "Performance", "name_he": "ביצועים", "week_start": 9, "week_end": 12, "status": "approved",
-      "focus": ["Measurable performance", "Strength assessments", "Running assessments", "Independence", "Evaluation of the process"]
+      "name": "Performance",
+      "name_he": "ביצועים",
+      "week_start": 9,
+      "week_end": 12,
+      "status": "approved",
+      "focus": [
+        "Measurable performance",
+        "Strength assessments",
+        "Running assessments",
+        "Independence",
+        "Evaluation of the process"
+      ],
+      "goals": [
+        {
+          "name": "Bench Press Challenge",
+          "name_he": "אתגר לחיצת חזה",
+          "text": "Target 110 kg × 3 if ready.",
+          "text_he": "יעד 110 ק״ג × 3 בהתאם למוכנות.",
+          "status": "provisional"
+        },
+        {
+          "name": "Weighted Pull-Up",
+          "name_he": "מתח עם משקל",
+          "text": "Target to be set by coach.",
+          "text_he": "יעד יוגדר על ידי המאמנת.",
+          "status": "provisional"
+        },
+        {
+          "name": "3KM Challenge",
+          "name_he": "אתגר 3 ק״מ",
+          "text": "Aim for under 13 minutes if ready.",
+          "text_he": "יעד פחות מ־13 דקות בהתאם למוכנות.",
+          "status": "provisional"
+        }
+      ]
     }
   ],
-
   "exercises": [
-    { "key": "bench", "name": "Barbell Bench Press", "name_he": "לחיצת חזה במוט", "equipment": "Barbell, bench", "primary_muscles": ["chest"], "secondary_muscles": ["triceps", "front delts"], "movement_pattern": "Horizontal push", "plane": "Sagittal" },
-    { "key": "pullup", "name": "Pull Ups", "name_he": "מתח", "equipment": "Pull-up bar", "primary_muscles": ["lats"], "secondary_muscles": ["biceps", "upper back"], "movement_pattern": "Vertical pull", "plane": "Frontal" },
-    { "key": "cable_fly", "name": "Cable Fly", "name_he": "פרפר בכבלים", "equipment": "Cable", "primary_muscles": ["chest"], "secondary_muscles": ["front delts"], "movement_pattern": "Horizontal adduction", "plane": "Transverse" },
-    { "key": "seated_row", "name": "Seated Cable Row", "name_he": "חתירה בישיבה בכבל", "equipment": "Cable", "primary_muscles": ["upper back", "lats"], "secondary_muscles": ["biceps", "rear delts"], "movement_pattern": "Horizontal pull", "plane": "Sagittal" },
-    { "key": "pullover", "name": "Cable Pullover", "name_he": "פולאובר בכבל", "equipment": "Cable", "primary_muscles": ["lats"], "secondary_muscles": [], "movement_pattern": "Shoulder extension", "plane": "Sagittal" },
-    { "key": "lateral_raise", "name": "Dumbbell Lateral Raise", "name_he": "הרחקת כתפיים במשקולות", "equipment": "Dumbbells", "primary_muscles": ["side delts"], "secondary_muscles": [], "movement_pattern": "Shoulder abduction", "plane": "Frontal" },
-    { "key": "face_pull", "name": "Face Pull", "name_he": "פייס פול", "equipment": "Cable, rope", "primary_muscles": ["rear delts"], "secondary_muscles": ["upper back"], "movement_pattern": "Horizontal pull", "plane": "Transverse" },
-    { "key": "db_curl", "name": "Dumbbell Biceps Curl", "name_he": "כפיפת מרפקים במשקולות", "equipment": "Dumbbells", "primary_muscles": ["biceps"], "secondary_muscles": [], "movement_pattern": "Elbow flexion", "plane": "Sagittal" },
-    { "key": "rope_pushdown", "name": "Triceps Rope Pushdown", "name_he": "פשיטת מרפקים בחבל", "equipment": "Cable, rope", "primary_muscles": ["triceps"], "secondary_muscles": [], "movement_pattern": "Elbow extension", "plane": "Sagittal" },
-
-    { "key": "back_squat", "name": "High Bar Back Squat", "name_he": "סקוואט אחורי (מוט גבוה)", "equipment": "Barbell, rack", "primary_muscles": ["quads", "glutes"], "secondary_muscles": ["adductors"], "movement_pattern": "Squat", "plane": "Sagittal" },
-    { "key": "leg_ext", "name": "Leg Extension", "name_he": "פשיטת ברכיים", "equipment": "Machine", "primary_muscles": ["quads"], "secondary_muscles": [], "movement_pattern": "Knee extension", "plane": "Sagittal" },
-    { "key": "deadlift", "name": "Conventional Deadlift", "name_he": "דדליפט קונבנציונלי", "equipment": "Barbell", "primary_muscles": ["glutes", "hamstrings"], "secondary_muscles": ["lower back", "upper back"], "movement_pattern": "Hinge", "plane": "Sagittal" },
-    { "key": "leg_curl", "name": "Seated Leg Curl", "name_he": "כפיפת ברכיים בישיבה", "equipment": "Machine", "primary_muscles": ["hamstrings"], "secondary_muscles": [], "movement_pattern": "Knee flexion", "plane": "Sagittal" },
-    { "key": "bss", "name": "Bulgarian Split Squat", "name_he": "סקוואט בולגרי", "equipment": "Dumbbells, bench", "primary_muscles": ["quads", "glutes"], "secondary_muscles": ["adductors"], "movement_pattern": "Single-leg squat", "plane": "Sagittal" },
-    { "key": "standing_calf", "name": "Standing Calf Raise", "name_he": "הרמת עקבים בעמידה", "equipment": "Machine", "primary_muscles": ["calves"], "secondary_muscles": [], "movement_pattern": "Ankle plantar flexion", "plane": "Sagittal" },
-    { "key": "seated_calf", "name": "Seated Calf Raise", "name_he": "הרמת עקבים בישיבה", "equipment": "Machine", "primary_muscles": ["calves"], "secondary_muscles": [], "movement_pattern": "Ankle plantar flexion", "plane": "Sagittal" },
-
-    { "key": "joint_mobility", "name": "Full Body Joint Mobility", "name_he": "מוביליטי מפרקים לכל הגוף", "equipment": "None", "movement_pattern": "Mobility", "plane": "Multiplanar", "counts_for_volume": false },
-    { "key": "hinge_to_squat", "name": "Hip Hinge to Deep Squat", "name_he": "ציר ירך לסקוואט עמוק", "equipment": "None", "movement_pattern": "Mobility", "plane": "Sagittal", "counts_for_volume": false },
-    { "key": "hip_90_90", "name": "90/90 Hip Switches", "name_he": "החלפות ירך 90/90", "equipment": "None", "movement_pattern": "Mobility", "plane": "Transverse", "counts_for_volume": false },
-    { "key": "shoulder_cars", "name": "Shoulder CARs", "name_he": "סיבובי כתף מבוקרים (CARs)", "equipment": "None", "movement_pattern": "Mobility", "plane": "Multiplanar", "counts_for_volume": false },
-
-    { "key": "db_hang_snatch", "name": "Single Arm Dumbbell Hang Snatch", "name_he": "סנאץ׳ תלוי במשקולת יד אחת", "equipment": "Dumbbell", "primary_muscles": ["glutes", "hamstrings"], "secondary_muscles": ["shoulders"], "movement_pattern": "Explosive hinge", "plane": "Sagittal", "counts_for_volume": false },
-    { "key": "landmine_push_press", "name": "Rotational Landmine Push Press", "name_he": "לחיצת לנדמיין סיבובית", "equipment": "Landmine", "primary_muscles": ["shoulders"], "secondary_muscles": ["triceps", "obliques"], "movement_pattern": "Explosive push", "plane": "Transverse", "counts_for_volume": false },
-    { "key": "kb_swing", "name": "Kettlebell Swing", "name_he": "סווינג בקטלבל", "equipment": "Kettlebell", "primary_muscles": ["glutes", "hamstrings"], "secondary_muscles": [], "movement_pattern": "Explosive hinge", "plane": "Sagittal", "counts_for_volume": false },
-    { "key": "sl_rdl", "name": "Single Leg Romanian Deadlift", "name_he": "דדליפט רומני על רגל אחת", "equipment": "Dumbbell", "primary_muscles": ["hamstrings", "glutes"], "secondary_muscles": [], "movement_pattern": "Single-leg hinge", "plane": "Sagittal" },
-    { "key": "goblet_lateral_squat", "name": "Goblet Lateral Squat", "name_he": "סקוואט צידי גובלט", "equipment": "Dumbbell or kettlebell", "primary_muscles": ["adductors", "quads"], "secondary_muscles": ["glutes"], "movement_pattern": "Lateral squat", "plane": "Frontal" },
-
-    { "key": "hip_flexor_reach", "name": "Half Kneeling Hip Flexor Mobility + Reach", "name_he": "מוביליטי מכופפי ירך בכריעה + הושטה", "equipment": "None", "movement_pattern": "Mobility", "plane": "Sagittal", "counts_for_volume": false },
-    { "key": "adductor_rock", "name": "Adductor Rock Back", "name_he": "נדנוד מקרבים לאחור", "equipment": "None", "movement_pattern": "Mobility", "plane": "Frontal", "counts_for_volume": false },
-    { "key": "thread_needle", "name": "Thread the Needle to Reach", "name_he": "השחלת מחט עם הושטה", "equipment": "None", "movement_pattern": "Mobility", "plane": "Transverse", "counts_for_volume": false },
-    { "key": "prone_swimmers", "name": "Prone Swimmers", "name_he": "שחיינים בשכיבה על הבטן", "equipment": "None", "movement_pattern": "Mobility", "plane": "Multiplanar", "counts_for_volume": false },
-    { "key": "spine_twist", "name": "Pilates Spine Twist", "name_he": "פיתול עמוד שדרה (פילאטיס)", "equipment": "None", "movement_pattern": "Mobility", "plane": "Transverse", "counts_for_volume": false },
-    { "key": "aslr", "name": "Active Straight Leg Raise", "name_he": "הרמת רגל ישרה אקטיבית", "equipment": "None", "movement_pattern": "Mobility", "plane": "Sagittal", "counts_for_volume": false }
+    {
+      "key": "bench",
+      "name": "Barbell Bench Press",
+      "name_he": "לחיצת חזה במוט",
+      "equipment": "Barbell, bench",
+      "primary_muscles": [
+        "chest"
+      ],
+      "secondary_muscles": [
+        "triceps",
+        "front delts"
+      ],
+      "movement_pattern": "Horizontal push",
+      "plane": "Sagittal"
+    },
+    {
+      "key": "pullup",
+      "name": "Pull Ups",
+      "name_he": "מתח",
+      "equipment": "Pull-up bar",
+      "primary_muscles": [
+        "lats"
+      ],
+      "secondary_muscles": [
+        "biceps",
+        "upper back"
+      ],
+      "movement_pattern": "Vertical pull",
+      "plane": "Frontal"
+    },
+    {
+      "key": "cable_fly",
+      "name": "Cable Fly",
+      "name_he": "פרפר בכבלים",
+      "equipment": "Cable",
+      "primary_muscles": [
+        "chest"
+      ],
+      "secondary_muscles": [
+        "front delts"
+      ],
+      "movement_pattern": "Horizontal adduction",
+      "plane": "Transverse"
+    },
+    {
+      "key": "seated_row",
+      "name": "Seated Cable Row",
+      "name_he": "חתירה בישיבה בכבל",
+      "equipment": "Cable",
+      "primary_muscles": [
+        "upper back",
+        "lats"
+      ],
+      "secondary_muscles": [
+        "biceps",
+        "rear delts"
+      ],
+      "movement_pattern": "Horizontal pull",
+      "plane": "Sagittal"
+    },
+    {
+      "key": "pullover",
+      "name": "Cable Pullover",
+      "name_he": "פולאובר בכבל",
+      "equipment": "Cable",
+      "primary_muscles": [
+        "lats"
+      ],
+      "secondary_muscles": [],
+      "movement_pattern": "Shoulder extension",
+      "plane": "Sagittal"
+    },
+    {
+      "key": "lateral_raise",
+      "name": "Dumbbell Lateral Raise",
+      "name_he": "הרחקת כתפיים במשקולות",
+      "equipment": "Dumbbells",
+      "primary_muscles": [
+        "side delts"
+      ],
+      "secondary_muscles": [],
+      "movement_pattern": "Shoulder abduction",
+      "plane": "Frontal"
+    },
+    {
+      "key": "face_pull",
+      "name": "Face Pull",
+      "name_he": "פייס פול",
+      "equipment": "Cable, rope",
+      "primary_muscles": [
+        "rear delts"
+      ],
+      "secondary_muscles": [
+        "upper back"
+      ],
+      "movement_pattern": "Horizontal pull",
+      "plane": "Transverse"
+    },
+    {
+      "key": "db_curl",
+      "name": "Dumbbell Biceps Curl",
+      "name_he": "כפיפת מרפקים במשקולות",
+      "equipment": "Dumbbells",
+      "primary_muscles": [
+        "biceps"
+      ],
+      "secondary_muscles": [],
+      "movement_pattern": "Elbow flexion",
+      "plane": "Sagittal"
+    },
+    {
+      "key": "rope_pushdown",
+      "name": "Triceps Rope Pushdown",
+      "name_he": "פשיטת מרפקים בחבל",
+      "equipment": "Cable, rope",
+      "primary_muscles": [
+        "triceps"
+      ],
+      "secondary_muscles": [],
+      "movement_pattern": "Elbow extension",
+      "plane": "Sagittal"
+    },
+    {
+      "key": "back_squat",
+      "name": "High Bar Back Squat",
+      "name_he": "סקוואט אחורי (מוט גבוה)",
+      "equipment": "Barbell, rack",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "adductors"
+      ],
+      "movement_pattern": "Squat",
+      "plane": "Sagittal"
+    },
+    {
+      "key": "leg_ext",
+      "name": "Leg Extension",
+      "name_he": "פשיטת ברכיים",
+      "equipment": "Machine",
+      "primary_muscles": [
+        "quads"
+      ],
+      "secondary_muscles": [],
+      "movement_pattern": "Knee extension",
+      "plane": "Sagittal"
+    },
+    {
+      "key": "deadlift",
+      "name": "Conventional Deadlift",
+      "name_he": "דדליפט קונבנציונלי",
+      "equipment": "Barbell",
+      "primary_muscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "secondary_muscles": [
+        "lower back",
+        "upper back"
+      ],
+      "movement_pattern": "Hinge",
+      "plane": "Sagittal"
+    },
+    {
+      "key": "leg_curl",
+      "name": "Seated Leg Curl",
+      "name_he": "כפיפת ברכיים בישיבה",
+      "equipment": "Machine",
+      "primary_muscles": [
+        "hamstrings"
+      ],
+      "secondary_muscles": [],
+      "movement_pattern": "Knee flexion",
+      "plane": "Sagittal"
+    },
+    {
+      "key": "bss",
+      "name": "Bulgarian Split Squat",
+      "name_he": "סקוואט בולגרי",
+      "equipment": "Dumbbells, bench",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "adductors"
+      ],
+      "movement_pattern": "Single-leg squat",
+      "plane": "Sagittal"
+    },
+    {
+      "key": "standing_calf",
+      "name": "Standing Calf Raise",
+      "name_he": "הרמת עקבים בעמידה",
+      "equipment": "Machine",
+      "primary_muscles": [
+        "calves"
+      ],
+      "secondary_muscles": [],
+      "movement_pattern": "Ankle plantar flexion",
+      "plane": "Sagittal"
+    },
+    {
+      "key": "seated_calf",
+      "name": "Seated Calf Raise",
+      "name_he": "הרמת עקבים בישיבה",
+      "equipment": "Machine",
+      "primary_muscles": [
+        "calves"
+      ],
+      "secondary_muscles": [],
+      "movement_pattern": "Ankle plantar flexion",
+      "plane": "Sagittal"
+    },
+    {
+      "key": "joint_mobility",
+      "name": "Full Body Joint Mobility",
+      "name_he": "מוביליטי מפרקים לכל הגוף",
+      "equipment": "None",
+      "movement_pattern": "Mobility",
+      "plane": "Multiplanar",
+      "counts_for_volume": false
+    },
+    {
+      "key": "hinge_to_squat",
+      "name": "Hip Hinge to Deep Squat",
+      "name_he": "ציר ירך לסקוואט עמוק",
+      "equipment": "None",
+      "movement_pattern": "Mobility",
+      "plane": "Sagittal",
+      "counts_for_volume": false
+    },
+    {
+      "key": "hip_90_90",
+      "name": "90/90 Hip Switches",
+      "name_he": "החלפות ירך 90/90",
+      "equipment": "None",
+      "movement_pattern": "Mobility",
+      "plane": "Transverse",
+      "counts_for_volume": false
+    },
+    {
+      "key": "shoulder_cars",
+      "name": "Shoulder CARs",
+      "name_he": "סיבובי כתף מבוקרים (CARs)",
+      "equipment": "None",
+      "movement_pattern": "Mobility",
+      "plane": "Multiplanar",
+      "counts_for_volume": false
+    },
+    {
+      "key": "db_hang_snatch",
+      "name": "Single Arm Dumbbell Hang Snatch",
+      "name_he": "סנאץ׳ תלוי במשקולת יד אחת",
+      "equipment": "Dumbbell",
+      "primary_muscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "secondary_muscles": [
+        "shoulders"
+      ],
+      "movement_pattern": "Explosive hinge",
+      "plane": "Sagittal",
+      "counts_for_volume": false
+    },
+    {
+      "key": "landmine_push_press",
+      "name": "Rotational Landmine Push Press",
+      "name_he": "לחיצת לנדמיין סיבובית",
+      "equipment": "Landmine",
+      "primary_muscles": [
+        "shoulders"
+      ],
+      "secondary_muscles": [
+        "triceps",
+        "obliques"
+      ],
+      "movement_pattern": "Explosive push",
+      "plane": "Transverse",
+      "counts_for_volume": false
+    },
+    {
+      "key": "kb_swing",
+      "name": "Kettlebell Swing",
+      "name_he": "סווינג בקטלבל",
+      "equipment": "Kettlebell",
+      "primary_muscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "secondary_muscles": [],
+      "movement_pattern": "Explosive hinge",
+      "plane": "Sagittal",
+      "counts_for_volume": false
+    },
+    {
+      "key": "sl_rdl",
+      "name": "Single Leg Romanian Deadlift",
+      "name_he": "דדליפט רומני על רגל אחת",
+      "equipment": "Dumbbell",
+      "primary_muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary_muscles": [],
+      "movement_pattern": "Single-leg hinge",
+      "plane": "Sagittal"
+    },
+    {
+      "key": "goblet_lateral_squat",
+      "name": "Goblet Lateral Squat",
+      "name_he": "סקוואט צידי גובלט",
+      "equipment": "Dumbbell or kettlebell",
+      "primary_muscles": [
+        "adductors",
+        "quads"
+      ],
+      "secondary_muscles": [
+        "glutes"
+      ],
+      "movement_pattern": "Lateral squat",
+      "plane": "Frontal"
+    },
+    {
+      "key": "hip_flexor_reach",
+      "name": "Half Kneeling Hip Flexor Mobility + Reach",
+      "name_he": "מוביליטי מכופפי ירך בכריעה + הושטה",
+      "equipment": "None",
+      "movement_pattern": "Mobility",
+      "plane": "Sagittal",
+      "counts_for_volume": false
+    },
+    {
+      "key": "adductor_rock",
+      "name": "Adductor Rock Back",
+      "name_he": "נדנוד מקרבים לאחור",
+      "equipment": "None",
+      "movement_pattern": "Mobility",
+      "plane": "Frontal",
+      "counts_for_volume": false
+    },
+    {
+      "key": "thread_needle",
+      "name": "Thread the Needle to Reach",
+      "name_he": "השחלת מחט עם הושטה",
+      "equipment": "None",
+      "movement_pattern": "Mobility",
+      "plane": "Transverse",
+      "counts_for_volume": false
+    },
+    {
+      "key": "prone_swimmers",
+      "name": "Prone Swimmers",
+      "name_he": "שחיינים בשכיבה על הבטן",
+      "equipment": "None",
+      "movement_pattern": "Mobility",
+      "plane": "Multiplanar",
+      "counts_for_volume": false
+    },
+    {
+      "key": "spine_twist",
+      "name": "Pilates Spine Twist",
+      "name_he": "פיתול עמוד שדרה (פילאטיס)",
+      "equipment": "None",
+      "movement_pattern": "Mobility",
+      "plane": "Transverse",
+      "counts_for_volume": false
+    },
+    {
+      "key": "aslr",
+      "name": "Active Straight Leg Raise",
+      "name_he": "הרמת רגל ישרה אקטיבית",
+      "equipment": "None",
+      "movement_pattern": "Mobility",
+      "plane": "Sagittal",
+      "counts_for_volume": false
+    },
+    {
+      "key": "scap_wall",
+      "name": "Wall Scapular Protraction and Retraction",
+      "name_he": "פרוטרקציה ורטרקציה של השכמות על הקיר",
+      "equipment": "Bodyweight",
+      "primary_muscles": [],
+      "secondary_muscles": [],
+      "counts_for_volume": false
+    },
+    {
+      "key": "quad_rotation",
+      "name": "Quadruped Thoracic Rotation",
+      "name_he": "רוטציה חזית בעמידת שש",
+      "equipment": "Bodyweight",
+      "primary_muscles": [],
+      "secondary_muscles": [],
+      "counts_for_volume": false
+    }
   ],
-
   "workouts": [
     {
-      "key": "upper", "name": "Upper Body", "name_he": "פלג גוף עליון", "kind": "strength", "weekdays": [0], "status": "provisional",
+      "key": "upper",
+      "name": "Upper Body",
+      "name_he": "פלג גוף עליון",
+      "kind": "strength",
+      "weekdays": [
+        0
+      ],
+      "status": "approved",
       "blocks": [
-        { "kind": "prep", "name": "Movement preparation", "items": [] },
-        { "kind": "warmup", "name": "Exercise-specific warm-up", "items": [] },
-        { "kind": "main", "name": "Main training", "items": [
-          { "exercise": "bench", "method": "top_backoff" },
-          { "exercise": "pullup" },
-          { "exercise": "cable_fly" },
-          { "exercise": "seated_row" },
-          { "exercise": "pullover" },
-          { "exercise": "lateral_raise" },
-          { "exercise": "face_pull" },
-          { "exercise": "db_curl" },
-          { "exercise": "rope_pushdown" }
-        ] },
-        { "kind": "cooldown", "name": "Cooldown / mobility", "items": [] }
-      ]
+        {
+          "kind": "prep",
+          "name": "Movement preparation",
+          "items": [
+            {
+              "exercise": "joint_mobility",
+              "sets": 1,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": 120
+            },
+            {
+              "exercise": "scap_wall",
+              "sets": 1,
+              "reps": "10",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "Straight elbows / מרפקים ישרים",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            },
+            {
+              "exercise": "quad_rotation",
+              "sets": 1,
+              "reps": "6/side",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            }
+          ]
+        },
+        {
+          "kind": "warmup",
+          "name": "Exercise-specific warm-up",
+          "items": [
+            {
+              "exercise": "bench",
+              "sets": null,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "3–4 gradual warm-up sets; no working volume / 3–4 סטים מדורגים",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            }
+          ]
+        },
+        {
+          "kind": "main",
+          "name": "Main training",
+          "items": [
+            {
+              "exercise": "bench",
+              "sets": 4,
+              "reps": "3–5; 3×6–8",
+              "rir": "2",
+              "rest_sec": 180,
+              "notes": "Top set 1×3–5; back-off 3×6–8 at 10–15% less load, rest 120–180s. / סט עליון ולאחריו 3 סטים בהפחתת משקל",
+              "method": "top_backoff",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "pullup",
+              "sets": 3,
+              "reps": "5–7",
+              "rir": "2",
+              "rest_sec": 120,
+              "notes": "Pronated shoulder-width",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "cable_fly",
+              "sets": 3,
+              "reps": "10–15",
+              "rir": "1–2",
+              "rest_sec": 75,
+              "notes": "Shoulder height",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "seated_row",
+              "sets": 3,
+              "reps": "8–12",
+              "rir": "1–2",
+              "rest_sec": 90,
+              "notes": "Neutral V grip",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "pullover",
+              "sets": 2,
+              "reps": "12–15",
+              "rir": "1–2",
+              "rest_sec": 60,
+              "notes": "High cable, straight bar",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "lateral_raise",
+              "sets": 2,
+              "reps": "12–15",
+              "rir": "1",
+              "rest_sec": 75,
+              "notes": "Rest after pair",
+              "method": "superset",
+              "superset_group": "A",
+              "status": "approved"
+            },
+            {
+              "exercise": "face_pull",
+              "sets": 2,
+              "reps": "12–15",
+              "rir": "1–2",
+              "rest_sec": 75,
+              "notes": "Rope",
+              "method": "superset",
+              "superset_group": "A",
+              "status": "approved"
+            },
+            {
+              "exercise": "db_curl",
+              "sets": 2,
+              "reps": "10–12",
+              "rir": "0–1",
+              "rest_sec": 75,
+              "notes": "Failure only final set if safe",
+              "method": "superset",
+              "superset_group": "B",
+              "status": "approved"
+            },
+            {
+              "exercise": "rope_pushdown",
+              "sets": 2,
+              "reps": "10–12",
+              "rir": "0–1",
+              "rest_sec": 75,
+              "notes": "Failure only final set if safe",
+              "method": "superset",
+              "superset_group": "B",
+              "status": "approved"
+            }
+          ]
+        },
+        {
+          "kind": "cooldown",
+          "name": "Cooldown / mobility",
+          "items": []
+        }
+      ],
+      "coach_notes": "8–10 min total preparation including ramp sets; 23 working sets; approximately 60 min."
     },
     {
-      "key": "speed", "name": "Speed & Anaerobic", "name_he": "מהירות ואנאירובי", "kind": "run_intervals", "weekdays": [1], "status": "approved",
-      "run_plan": { "warmup_min": 15, "warmup_note": "Dynamic warm-up", "intervals": 6, "work_sec": 90, "recovery_sec": 135, "pace": "4:30–4:45 /km", "rpe": "7–8", "cooldown_min": 8, "note": "Pace is adjustable according to actual performance and recovery." },
+      "key": "speed",
+      "name": "Speed & Anaerobic",
+      "name_he": "מהירות ואנאירובי",
+      "kind": "run_intervals",
+      "weekdays": [
+        1
+      ],
+      "status": "approved",
+      "run_plan": {
+        "warmup_min": 15,
+        "warmup_note": "2 min joint mobility; 7 min easy jog; leg swings 8 each direction; A-skip 2×15m; 3×15s strides.",
+        "intervals": 6,
+        "work_sec": 90,
+        "recovery_sec": 135,
+        "pace": "4:30–4:45 /km",
+        "rpe": "7–8",
+        "cooldown_min": 8,
+        "note": "Pace is adjustable according to actual performance and recovery.",
+        "cooldown_note": "5 min easy walk/jog; calf stretch 30s/side; hip flexor mobility 6/side; hamstring mobility 6/side.",
+        "weekly": {
+          "1": {
+            "intervals": 6,
+            "recovery_sec": 135
+          },
+          "2": {
+            "intervals": 6,
+            "recovery_sec": 135
+          },
+          "3": {
+            "intervals": 6,
+            "recovery_sec": 120
+          },
+          "4": {
+            "intervals": 5,
+            "recovery_sec": 120
+          }
+        }
+      },
       "blocks": []
     },
     {
-      "key": "recovery_tue", "name": "Recovery", "name_he": "התאוששות", "kind": "recovery", "weekdays": [2], "status": "missing",
+      "key": "recovery_tue",
+      "name": "Recovery",
+      "name_he": "התאוששות",
+      "kind": "recovery",
+      "weekdays": [
+        2
+      ],
+      "status": "missing",
       "blocks": []
     },
     {
-      "key": "lower", "name": "Lower Body", "name_he": "פלג גוף תחתון", "kind": "strength", "weekdays": [3], "status": "provisional",
+      "key": "lower",
+      "name": "Lower Body",
+      "name_he": "פלג גוף תחתון",
+      "kind": "strength",
+      "weekdays": [
+        3
+      ],
+      "status": "approved",
       "blocks": [
-        { "kind": "prep", "name": "Movement preparation", "items": [] },
-        { "kind": "warmup", "name": "Exercise-specific warm-up", "items": [] },
-        { "kind": "main", "name": "Main training", "items": [
-          { "exercise": "back_squat", "method": "pyramid" },
-          { "exercise": "leg_ext" },
-          { "exercise": "deadlift", "notes": "Technique focus" },
-          { "exercise": "leg_curl" },
-          { "exercise": "bss" },
-          { "exercise": "standing_calf" },
-          { "exercise": "seated_calf" }
-        ] },
-        { "kind": "cooldown", "name": "Cooldown / mobility", "items": [] }
-      ]
+        {
+          "kind": "prep",
+          "name": "Movement preparation",
+          "items": [
+            {
+              "exercise": "joint_mobility",
+              "sets": 1,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": 120
+            },
+            {
+              "exercise": "hip_90_90",
+              "sets": 1,
+              "reps": "8/side",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            }
+          ]
+        },
+        {
+          "kind": "warmup",
+          "name": "Exercise-specific warm-up",
+          "items": []
+        },
+        {
+          "kind": "main",
+          "name": "Main training",
+          "items": [
+            {
+              "exercise": "back_squat",
+              "sets": 3,
+              "reps": "10/8/6",
+              "rir": "2–3",
+              "rest_sec": 180,
+              "notes": "Ascending load; 2–3 warm-up sets; rest 120–180s",
+              "method": "pyramid",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "leg_ext",
+              "sets": 3,
+              "reps": "10–12",
+              "rir": "2–3",
+              "rest_sec": 75,
+              "notes": "Seated; one light warm-up",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "deadlift",
+              "sets": 3,
+              "reps": "5–6",
+              "rir": "3–4",
+              "rest_sec": 180,
+              "notes": "2–3 ramp sets; reset each rep; technique first; rest 120–180s",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "leg_curl",
+              "sets": 3,
+              "reps": "10–12",
+              "rir": "1–2",
+              "rest_sec": 75,
+              "notes": "One light warm-up",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "bss",
+              "sets": 2,
+              "reps": "8/side",
+              "rir": "2–3",
+              "rest_sec": 90,
+              "notes": "Dumbbells; rest after both sides; one light warm-up",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "standing_calf",
+              "sets": 2,
+              "reps": "12–15",
+              "rir": "1–2",
+              "rest_sec": 90,
+              "notes": "One light warm-up; rest after pair",
+              "method": "superset",
+              "superset_group": "A",
+              "status": "approved"
+            },
+            {
+              "exercise": "seated_calf",
+              "sets": 2,
+              "reps": "12–15",
+              "rir": "1–2",
+              "rest_sec": 90,
+              "notes": "One light warm-up",
+              "method": "superset",
+              "superset_group": "A",
+              "status": "approved"
+            }
+          ]
+        },
+        {
+          "kind": "cooldown",
+          "name": "Cooldown / mobility",
+          "items": []
+        }
+      ],
+      "coach_notes": "18 working sets; approximately 60 min. Reduce load or reconsider order if deadlift technique deteriorates."
     },
     {
-      "key": "aerobic", "name": "Aerobic Endurance", "name_he": "סיבולת אירובית", "kind": "run_easy", "weekdays": [4], "status": "approved",
-      "run_plan": { "warmup_min": 7, "main_min": 25, "target_main_min": 45, "rpe": "3–4", "cooldown_min": 8, "note": "Conversational intensity. Progress gradually toward 45 minutes of continuous running." },
+      "key": "aerobic",
+      "name": "Aerobic Endurance",
+      "name_he": "סיבולת אירובית",
+      "kind": "run_easy",
+      "weekdays": [
+        4
+      ],
+      "status": "approved",
+      "run_plan": {
+        "warmup_min": 7,
+        "main_min": 25,
+        "target_main_min": 45,
+        "rpe": "3–4",
+        "cooldown_min": 8,
+        "note": "Conversational intensity. Progress gradually toward 45 minutes of continuous running.",
+        "weekly": {
+          "1": {
+            "main_min": 25
+          },
+          "2": {
+            "main_min": 30
+          },
+          "3": {
+            "main_min": 35
+          },
+          "4": {
+            "main_min": 30
+          },
+          "5": {
+            "main_min": 35
+          },
+          "6": {
+            "main_min": 40
+          },
+          "7": {
+            "main_min": 40
+          },
+          "8": {
+            "main_min": 30
+          },
+          "9": {
+            "main_min": 40
+          },
+          "10": {
+            "main_min": 45
+          },
+          "11": {
+            "main_min": 35
+          },
+          "12": {
+            "main_min": 25,
+            "rpe": "2–3"
+          }
+        },
+        "warmup_note": "2 min joint mobility, hinge to deep squat 8, leg swings 8 each, 3 min easy jog.",
+        "cooldown_note": "3 min walk; ankle mobility 8/side; calf stretch 30s/side; hip flexor and hamstring mobility 6/side."
+      },
       "blocks": []
     },
     {
-      "key": "recovery_fri", "name": "Recovery", "name_he": "התאוששות", "kind": "recovery", "weekdays": [5], "status": "missing",
+      "key": "recovery_fri",
+      "name": "Recovery",
+      "name_he": "התאוששות",
+      "kind": "recovery",
+      "weekdays": [
+        5
+      ],
+      "status": "missing",
       "blocks": []
     },
     {
-      "key": "hybrid", "name": "Hybrid", "name_he": "היברידי", "kind": "hybrid", "weekdays": [6], "status": "provisional",
+      "key": "hybrid",
+      "name": "Hybrid",
+      "name_he": "היברידי",
+      "kind": "hybrid",
+      "weekdays": [
+        6
+      ],
+      "status": "approved",
       "blocks": [
-        { "kind": "warmup", "name": "Warm-up", "items": [
-          { "exercise": "joint_mobility", "method": "mobility" },
-          { "exercise": "hinge_to_squat", "method": "mobility" },
-          { "exercise": "hip_90_90", "method": "mobility" },
-          { "exercise": "shoulder_cars", "method": "mobility" }
-        ] },
-        { "kind": "main", "name": "Main training", "items": [
-          { "exercise": "db_hang_snatch", "method": "explosive" },
-          { "exercise": "landmine_push_press", "method": "explosive" },
-          { "exercise": "kb_swing", "method": "explosive" },
-          { "exercise": "pullup" },
-          { "exercise": "sl_rdl" },
-          { "exercise": "goblet_lateral_squat" }
-        ] },
-        { "kind": "cooldown", "name": "Mobility flow", "items": [
-          { "exercise": "hip_flexor_reach", "method": "mobility" },
-          { "exercise": "adductor_rock", "method": "mobility" },
-          { "exercise": "thread_needle", "method": "mobility" },
-          { "exercise": "prone_swimmers", "method": "mobility" },
-          { "exercise": "spine_twist", "method": "mobility" },
-          { "exercise": "aslr", "method": "mobility" }
-        ] }
-      ]
+        {
+          "kind": "warmup",
+          "name": "Warm-up",
+          "items": [
+            {
+              "exercise": "joint_mobility",
+              "sets": 1,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": 120
+            },
+            {
+              "exercise": "hinge_to_squat",
+              "sets": 1,
+              "reps": "8",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            },
+            {
+              "exercise": "hip_90_90",
+              "sets": 1,
+              "reps": "6/side",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            },
+            {
+              "exercise": "shoulder_cars",
+              "sets": 1,
+              "reps": "3/direction/arm",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            }
+          ]
+        },
+        {
+          "kind": "main",
+          "name": "Main training",
+          "items": [
+            {
+              "exercise": "db_hang_snatch",
+              "sets": 3,
+              "reps": "4/side",
+              "rir": "",
+              "rest_sec": 120,
+              "notes": "Explosive quality; rest 90–120s",
+              "method": "explosive",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "landmine_push_press",
+              "sets": 3,
+              "reps": "5/side",
+              "rir": "",
+              "rest_sec": 90,
+              "notes": "Explosive quality",
+              "method": "explosive",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "kb_swing",
+              "sets": 2,
+              "reps": "10",
+              "rir": "",
+              "rest_sec": 90,
+              "notes": "Russian swing; hinge quality",
+              "method": "explosive",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "pullup",
+              "sets": 3,
+              "reps": "4–6",
+              "rir": "2–3",
+              "rest_sec": 120,
+              "notes": "Pronated",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "sl_rdl",
+              "sets": 2,
+              "reps": "8/side",
+              "rir": "3",
+              "rest_sec": 90,
+              "notes": "Contralateral dumbbell",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "goblet_lateral_squat",
+              "sets": 3,
+              "reps": "8/side",
+              "rir": "2–3",
+              "rest_sec": 90,
+              "notes": "Wide stance weight shifts",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            }
+          ]
+        },
+        {
+          "kind": "cooldown",
+          "name": "Mobility flow",
+          "items": [
+            {
+              "exercise": "hip_flexor_reach",
+              "sets": 1,
+              "reps": "6/side",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            },
+            {
+              "exercise": "adductor_rock",
+              "sets": 1,
+              "reps": "8/side",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            },
+            {
+              "exercise": "thread_needle",
+              "sets": 1,
+              "reps": "5/side",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            },
+            {
+              "exercise": "prone_swimmers",
+              "sets": 1,
+              "reps": "6",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "Slow",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            },
+            {
+              "exercise": "spine_twist",
+              "sets": 1,
+              "reps": "6/side",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            },
+            {
+              "exercise": "aslr",
+              "sets": 1,
+              "reps": "8/side",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            }
+          ]
+        }
+      ],
+      "coach_notes": "6 min warm-up, specific warm-up before lifts, 16 working sets including explosive, 10 min mobility flow. No failure on explosive work; adequate shoulder range and hinge technique required. Approximately 60 min."
     }
   ],
-
   "nutrition": {
-    "calories": 2800, "protein": 180, "carbs": 340, "fat": 80, "water_ml": 3000, "status": "provisional"
-  }
+    "calories": 2800,
+    "protein": 180,
+    "carbs": 340,
+    "fat": 80,
+    "water_ml": 3000,
+    "status": "provisional"
+  },
+  "version": "2026-12-10.2"
 }

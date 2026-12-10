@@ -1,7 +1,7 @@
 // Workout logging: strength / hybrid sets, run timer and run log, recovery.
 import * as data from '../data.js';
 import { ctx, nameOf, blockSubtitle } from '../ctx.js';
-import { itemsByDate, ensureSession, setStatus, reschedule, previousSets, workoutTree, runSegments, weekOf } from '../program.js';
+import { itemsByDate, ensureSession, setStatus, reschedule, previousSets, workoutTree, runSegments, weekOf, planOf, repTargets } from '../program.js';
 import { addDays, isoDate } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, num, numOrNull, fmt, mmss, parseMmss, statusChip, cue, keepAwake, ltr, runChart } from '../ui.js';
@@ -14,12 +14,13 @@ export async function renderSession(params) {
   if (params.get('s')) {
     const s = await data.get('workout_sessions', params.get('s'));
     if (!s) return void (location.hash = '#today');
-    item = { date: s.scheduled_date, template: b?.templates.find((x) => x.id === s.workout_id) || null, session: s };
+    const tpl = b?.templates.find((x) => x.id === s.workout_id) || null;
+    item = { date: s.scheduled_date, template: tpl, session: s, plan: planOf(b, tpl, s.original_date || s.scheduled_date) };
   } else {
     const d = params.get('d') || isoDate();
     const items = (await itemsByDate(b, d, d)).get(d) || [];
-    item = items.find((i) => i.template?.id === params.get('w')) ||
-      { date: d, template: b?.templates.find((x) => x.id === params.get('w')) || null, session: null };
+    const tpl = b?.templates.find((x) => x.id === params.get('w')) || null;
+    item = items.find((i) => i.template?.id === params.get('w')) || { date: d, template: tpl, session: null, plan: planOf(b, tpl, d) };
   }
   const tpl = item.template;
   if (!tpl && !item.session) return void (location.hash = '#today');
@@ -43,7 +44,7 @@ export async function renderSession(params) {
         </div>
       </div>
       <div class="sh-progress" hidden><div class="bar"><i></i></div><span class="small"></span></div>
-      ${tpl?.coach_notes ? `<p class="coach-note">${esc(tpl.coach_notes)}</p>` : ''}
+      ${tpl?.coach_notes ? `<p class="coach-note" dir="auto">${esc(tpl.coach_notes)}</p>` : ''}
     </section>
     <div id="session-body"></div>
     <section class="card">
@@ -145,15 +146,29 @@ export async function renderSession(params) {
 
 // ---------- strength / hybrid ----------
 
-function prescriptionText(p) {
-  if (p.status === 'missing' && !p.sets && !p.reps) return t('prescriptionPending');
+/** "1 × 3–5 + 3 × 6–8" for a top set with back-off sets; otherwise "sets × reps". */
+function setsText(p) {
+  const targets = String(p.reps || '').includes(';') ? repTargets(p) : null;
+  if (!targets) return `${p.sets || '?'} × ${p.reps || '?'}`;
+  const groups = [];
+  for (const r of targets) {
+    if (groups.length && groups.at(-1).r === r) groups.at(-1).n++;
+    else groups.push({ r, n: 1 });
+  }
+  return groups.map((g) => `${g.n} × ${g.r}`).join(' + ');
+}
+
+/** The prescription as HTML: numbers and ranges are kept left-to-right ("3 × 5–7" must not turn into "7–5 × 3" in Hebrew). */
+function prescriptionHtml(p) {
+  if (p.status === 'missing' && !p.sets && !p.reps) return esc(t('prescriptionPending'));
+  const n = (x) => ltr(esc(x));
   const bits = [];
-  if (p.sets || p.reps) bits.push(`${p.sets || '?'} × ${p.reps || '?'}`);
-  if (p.weight != null) bits.push(`${fmt(p.weight)} ${t('kg')}`);
-  if (p.rir) bits.push(`RIR ${p.rir}`);
-  if (p.rpe) bits.push(`RPE ${p.rpe}`);
-  if (p.rest_sec) bits.push(`${t('rest')} ${mmss(p.rest_sec)}`);
-  if (p.tempo) bits.push(`${t('tempo')} ${p.tempo}`);
+  if (p.sets || p.reps) bits.push(n(setsText(p)));
+  if (p.weight != null) bits.push(`${n(fmt(p.weight))} ${esc(t('kg'))}`);
+  if (p.rir) bits.push(n(`RIR ${p.rir}`));
+  if (p.rpe) bits.push(n(`RPE ${p.rpe}`));
+  if (p.rest_sec) bits.push(`${esc(t('rest'))} ${n(mmss(p.rest_sec))}`);
+  if (p.tempo) bits.push(`${esc(t('tempo'))} ${n(p.tempo)}`);
   return bits.join(' · ');
 }
 
@@ -167,16 +182,30 @@ async function renderSets(body, item) {
   const logMap = new Map(logs.map((l) => [logKey(l.prescription_id, l.set_index), l]));
   const allEx = tree.flatMap((bl) => bl.items.map((p) => exFor(p)?.id)).filter(Boolean);
   const prev = await previousSets([...new Set(allEx)], item.session?.id);
+  // Sets in the preparation and warm-up blocks are warm-up sets: they never count toward volume or records.
+  const warmBlock = new Set(tree.filter((bl) => bl.kind === 'prep' || bl.kind === 'warmup').flatMap((bl) => bl.items.map((p) => p.id)));
+  const targetsOf = new Map(tree.flatMap((bl) => bl.items).map((p) => [p.id, repTargets(p)]));
+  // Last time's working sets are hints for working sets only — not for the ramp-up before them.
+  const lastOf = (p, ex) => (warmBlock.has(p.id) ? [] : prev.get(ex.id) || []);
+  // A superset rests after the pair: the rest timer starts after the last exercise of the group, not between them.
+  const pairEnd = new Set(tree.flatMap((bl) => {
+    const last = new Map();
+    for (const p of bl.items) if (p.method === 'superset' && p.superset_group) last.set(p.superset_group, p.id);
+    return [...last.values()];
+  }));
+  const restAfter = (p) => (p.method === 'superset' && p.superset_group && !pairEnd.has(p.id) ? 0 : p.rest_sec || 0);
 
   const setRow = (p, i, ex) => {
     const l = logMap.get(logKey(p.id, i)) || {};
-    const last = prev.get(ex.id) || [];
+    const warm = l.is_warmup ?? warmBlock.has(p.id);
+    const last = lastOf(p, ex);
     const ref = last[i] || last[last.length - 1];
+    const target = targetsOf.get(p.id)?.[i];
     const wHint = ref?.weight ?? p.weight ?? '';
-    const rHint = ref?.reps ?? (parseInt(p.reps, 10) || '');
+    const rHint = ref?.reps ?? (parseInt(target ?? p.reps, 10) || '');
     const rirHint = parseInt(p.rir, 10);
-    return `<div class="set-row ${l.done ? 'done' : ''} ${l.is_warmup ? 'warmup' : ''}" data-p="${p.id}" data-i="${i}">
-        <button class="set-num" title="${esc(t('warmupToggle'))}" aria-label="${esc(t('warmupToggle'))}">${l.is_warmup ? 'W' : i + 1}</button>
+    return `<div class="set-row ${l.done ? 'done' : ''} ${warm ? 'warmup' : ''}" data-p="${p.id}" data-i="${i}">
+        <button class="set-num" title="${esc(t('warmupToggle'))}" aria-label="${esc(t('warmupToggle'))}">${warm ? 'W' : i + 1}</button>
         <label class="set-field"><input class="w" type="number" inputmode="decimal" step="0.5" min="0" value="${l.weight ?? ''}" placeholder="${esc(wHint)}"><span>${esc(t('kg'))}</span></label>
         <label class="set-field"><input class="r" type="number" inputmode="numeric" min="0" value="${l.reps ?? ''}" placeholder="${esc(rHint)}"><span>${esc(t('repsShort'))}</span></label>
         <label class="set-field narrow"><input class="rir" type="number" inputmode="numeric" min="0" max="10" value="${l.rir ?? ''}" placeholder="${Number.isFinite(rirHint) ? rirHint : ''}"><span>RIR</span></label>
@@ -190,20 +219,20 @@ async function renderSets(body, item) {
     if (p.method === 'mobility') {
       const l = logMap.get(logKey(p.id, 0)) || {};
       return `<div class="mobility-row ${l.done ? 'done' : ''}" data-p="${p.id}">
-          <span class="grow"><b>${esc(nameOf(ex))}</b>${p.reps || p.duration_sec ? `<span class="small muted"> ${esc(p.reps || mmss(p.duration_sec))}</span>` : ''}
-          ${p.notes ? `<div class="small muted">${esc(p.notes)}</div>` : ''}</span>
+          <span class="grow"><b>${esc(nameOf(ex))}</b>${p.reps || p.duration_sec ? `<span class="small muted"> ${ltr(esc(p.reps || mmss(p.duration_sec)))}</span>` : ''}
+          ${p.notes ? `<div class="small muted" dir="auto">${esc(p.notes)}</div>` : ''}</span>
           <button class="set-check mob" aria-pressed="${!!l.done}" aria-label="✓">${icon('check')}</button>
         </div>`;
     }
-    const last = prev.get(ex.id) || [];
+    const last = lastOf(p, ex);
     const loggedCount = logs.filter((l) => l.prescription_id === p.id).reduce((m, l) => Math.max(m, l.set_index + 1), 0);
-    const rows = Math.max(p.sets || 1, loggedCount);
-    return `<div class="exercise" data-p="${p.id}" data-rest="${p.rest_sec || 0}">
+    const rows = Math.max(p.sets || 1, targetsOf.get(p.id)?.length || 0, loggedCount);
+    return `<div class="exercise" data-p="${p.id}" data-rest="${restAfter(p)}">
         <div class="ex-head"><h3>${esc(nameOf(ex))}${swapped ? ` <span class="small muted">(${esc(t('swappedFrom', nameOf(p.exercise)))})</span>` : ''}</h3>
           <button class="icon-btn swap" aria-label="${esc(t('swapExercise'))}" title="${esc(t('swapExercise'))}">${icon('swap')}</button></div>
-        <p class="small ${p.status === 'missing' ? 'pending' : 'muted'}">${p.method !== 'straight' ? `<span class="method">${esc(t('methods')[p.method])}</span> ` : ''}${esc(prescriptionText(p))}</p>
+        <p class="small ${p.status === 'missing' ? 'pending' : 'muted'}">${p.method !== 'straight' ? `<span class="method">${esc(t('methods')[p.method])}</span> ` : ''}${prescriptionHtml(p)}</p>
         ${last.length ? `<p class="last small">${esc(t('lastTime'))}: ${ltr(last.map((s) => `${fmt(s.weight)}×${s.reps}${s.rir != null ? ` @${s.rir}` : ''}`).join(', '))}</p>` : ''}
-        ${p.notes ? `<p class="muted small">${esc(p.notes)}</p>` : ''}
+        ${p.notes ? `<p class="muted small" dir="auto">${esc(p.notes)}</p>` : ''}
         ${ex.media_url ? `<a class="small" href="${esc(ex.media_url)}" target="_blank" rel="noopener">${esc(t('demo'))}</a>` : ''}
         <div class="swap-box" hidden><select class="swap-select"><option value="">${esc(t('chooseExercise'))}…</option>
           ${[p.exercise_id, ...b.exercises.filter((e) => ex.alternatives.includes(e.name)).map((e) => e.id)].concat(b.exercises.map((e) => e.id))
@@ -229,7 +258,7 @@ async function renderSets(body, item) {
     const ex = exFor(p);
     const key = logKey(pid, i);
     const row = await data.save('set_logs', {
-      ...(logMap.get(key) || { session_id: s.id, prescription_id: pid, set_index: i, is_warmup: false, done: false }),
+      ...(logMap.get(key) || { session_id: s.id, prescription_id: pid, set_index: i, is_warmup: warmBlock.has(pid), done: false }),
       exercise_id: ex.id,
       exercise_name: ex.name,
       ...patch,
@@ -349,7 +378,7 @@ function runSummary(plan, kind) {
 let timer = null; // { segs, idx, segEnd, pausedLeft, iv }
 
 async function renderRun(body, item) {
-  const plan = item.template?.run_plan || {};
+  const plan = item.plan || item.template?.run_plan || {};
   const kind = item.template.kind;
   const segs = runSegments(plan);
   const total = segs.reduce((a, s) => a + s.sec, 0);
@@ -363,8 +392,11 @@ async function renderRun(body, item) {
   body.innerHTML = `
     <section class="card">
       <p><b>${esc(runSummary(plan, kind))}</b></p>
+      ${plan.weekPending ? `<p class="small pending" id="run-week-pending">${esc(t('runWeekPending', plan.week))}</p>` : ''}
       <p class="muted small">${esc(t('totalTime'))}: ${ltr(mmss(total))}${plan.target_main_min ? ` · ${esc(t('progressTo', plan.target_main_min))}` : ''}</p>
-      ${plan.note ? `<p class="muted small">${esc(plan.note)}</p>` : ''}
+      ${plan.warmup_note ? `<p class="small" dir="auto"><b>${esc(t('segKinds').warmup)}:</b> ${esc(plan.warmup_note)}</p>` : ''}
+      ${plan.cooldown_note ? `<p class="small" dir="auto"><b>${esc(t('segKinds').cooldown)}:</b> ${esc(plan.cooldown_note)}</p>` : ''}
+      ${plan.note ? `<p class="muted small" dir="auto">${esc(plan.note)}</p>` : ''}
     </section>
     ${segs.length ? `<section class="card run-timer" id="run-timer">
       <div class="seg-strip" dir="ltr">${segs.map((s, i) => `<i class="seg ${s.kind}" data-i="${i}" style="flex:${s.sec}"></i>`).join('')}</div>

@@ -1,5 +1,5 @@
 import * as data from '../data.js';
-import { ctx, refreshBundle } from '../ctx.js';
+import { ctx, refreshBundle, canEditProgram } from '../ctx.js';
 import { seedProgram, startOfWeek } from '../program.js';
 import { isoDate, settings, saveSettings } from '../state.js';
 import { t, setLang } from '../i18n.js';
@@ -32,6 +32,14 @@ function readProfile(form, p) {
 
 export async function renderWelcome() {
   const p = ctx.profile || {};
+  if (!canEditProgram()) {
+    // A linked coach sets the program up; until then there is nothing to plan here.
+    main().innerHTML = `
+      <header class="page-head"><h1>${esc(t('welcomeTitle'))}</h1></header>
+      <section class="card empty-state" id="wait-for-coach">${icon('coach')}<p>${esc(t('coachSetsUpProgram'))}</p>
+        <a class="btn secondary" href="#profile">${esc(t('navProfile'))}</a></section>`;
+    return;
+  }
   main().innerHTML = `
     <header class="page-head"><h1>${esc(t('welcomeTitle'))}</h1><p class="muted">${esc(t('welcomeText'))}</p></header>
     <form class="card" id="welcome-form">
@@ -85,7 +93,7 @@ export async function renderProfile(params) {
       </div>
     </section>
 
-    ${prog && !ctx.coach ? `<section class="card">
+    ${prog && canEditProgram() ? `<section class="card">
       <h2>${esc(t('program'))}</h2>
       <p><b>${esc(prog.name)}</b></p>
       <label class="field"><span>${esc(t('programStart'))}</span><input id="prog-start" type="date" value="${esc(prog.start_date)}"></label>

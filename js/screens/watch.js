@@ -8,7 +8,10 @@ import { t, fmtDate } from '../i18n.js';
 import { esc, icon, toast, fmt, mmss, ltr } from '../ui.js';
 import { parseTcx, matchActivities, weeklyReport } from '../wearables.js';
 
-const plannedSec = (tpl) => (tpl?.run_plan ? runSegments(tpl.run_plan).reduce((a, s) => a + s.sec, 0) : null);
+const plannedSec = (item) => {
+  const plan = item.plan || item.template?.run_plan;
+  return plan ? runSegments(plan).reduce((a, s) => a + s.sec, 0) : null;
+};
 
 /**
  * Saves an imported activity and links it to the planned workout it matches (same or next day,
@@ -34,7 +37,7 @@ export async function linkToPlan(saved) {
     : []);
   const items = all
     .filter((i) => !(i.session && taken.has(i.session.id)))
-    .map((i) => ({ ...i, plannedSec: plannedSec(i.template) }));
+    .map((i) => ({ ...i, plannedSec: plannedSec(i) }));
   const [match] = matchActivities([saved], items);
   if (!match) {
     return { activity: await data.save('activities', { ...saved, match_status: 'unplanned' }), match: null };
