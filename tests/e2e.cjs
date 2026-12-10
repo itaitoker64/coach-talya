@@ -404,7 +404,8 @@ const REPLIES = {
   await page.click('a[data-route=progress]');
   await page.locator('#phase-compare').waitFor();
   // Upper (Sun) and Speed (Mon) were completed; Monday only counts once it is not in the future.
-  const doneExpected = wd >= 1 ? 2 : 1;
+  // On Thursdays the imported 25-min .tcx run (dated today) auto-matches the planned Aerobic run and completes it.
+  const doneExpected = (wd >= 1 ? 2 : 1) + (wd === 4 ? 1 : 0);
   check((await text('.stat-cards')).includes(`${doneExpected}/${doneExpected}`), `adherence ${doneExpected}/${doneExpected} (moved and pending-content workouts not counted)`);
   await page.click('.subnav a[href="#progress-training"]');
   await page.locator('#ex-pick').waitFor();

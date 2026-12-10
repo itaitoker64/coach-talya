@@ -59,8 +59,8 @@ checked on the live site.
 
 ### 1. Supabase (once)
 
-1. Supabase → your project → **SQL Editor** → paste all of `supabase/setup_all.sql` → Run. It is the three
-   migrations in `supabase/migrations/` in order; **all are required** and it is safe to run again.
+1. Supabase → your project → **SQL Editor** → paste all of `supabase/setup_all.sql` → Run. It is the
+   migrations in `supabase/migrations/` (0001–0004) in order; **all are required** and it is safe to run again.
 2. **Authentication → URL Configuration**: set *Site URL* to the Vercel URL, and add it to *Redirect URLs*
    (used by the confirmation and password-reset emails).
 3. **Project Settings → API**: copy the *anon / publishable* key into `js/config.js` (`SUPABASE_ANON_KEY`).
@@ -100,6 +100,8 @@ With an empty key the app runs in **local mode** (data in the browser only, no l
 | `supabase/migrations/0001_init.sql` | Tables, row-level security, storage bucket |
 | `supabase/migrations/0002_nutrition_wearables.sql` | Recipes, meal prep, shopping, supplements, wearable data, wellness, weekly reports |
 | `supabase/migrations/0003_performance_analytics.sql` | Mobility assessments, challenges, habit logs, weekly check-ins |
+| `supabase/migrations/0004_grants.sql` | Table privileges for logged-in users (newer Supabase projects grant none); nothing for logged-out visitors |
+| `supabase/setup_all.sql` | All migrations in one file — what gets run in the SQL Editor |
 | `data/assessments.json`, `challenges.json`, `checkin.json`, `analytics.json` | Phase 3 coaching content and analytics settings |
 | `js/analytics.js` | Pure analytics: trends, e1RM, PRs, fractional sets per muscle, adherence, running series, phase comparison, challenges |
 | `docs/GARMIN.md` | Garmin options researched and the integration plan |

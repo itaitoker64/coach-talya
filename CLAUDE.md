@@ -16,7 +16,7 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   with no policies on purpose. `REAL_PHOTOS_OK` stays `false` until auth and the private bucket are verified live.
 - **Data** goes through `js/data.js` only (`list/get/save/remove`, photos). Two backends: Supabase when
   `js/config.js` has a key, IndexedDB ("local mode") otherwise — the tests use local mode, so both must keep working.
-- **Schema** changes: new migration file in `supabase/migrations/` (the app needs all of them — currently 0001–0003), idempotent, with RLS via `public.can_access()`.
+- **Schema** changes: new migration file in `supabase/migrations/` (the app needs all of them — currently 0001–0004), idempotent, with RLS via `public.can_access()`.
   Regenerate `supabase/setup_all.sql` (all migrations concatenated, checked by `tests/content.mjs`) — that is the one file the user pastes into the SQL Editor. Test it on a local Postgres with the auth stub before handing it over.
 - Every user-facing string goes in `js/i18n.js` in **both** `en` and `he`. Hebrew is RTL: logical CSS properties,
   and wrap numbers that mix with text in `<bdi dir="ltr">` (`ltr()` in `ui.js`).
