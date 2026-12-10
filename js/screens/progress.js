@@ -150,7 +150,7 @@ export async function renderProgress(params) {
 
     <section class="card">
       <h2>${esc(t('progressPhotos'))}</h2>
-      ${REAL_PHOTOS_OK ? '' : `<p class="notice" id="test-photos-only">${esc(t('testPhotosOnly'))}</p>`}
+      ${REAL_PHOTOS_OK ? `<p class="small muted" id="photo-privacy">${esc(t('photoPrivacy'))}</p>` : `<p class="notice" id="test-photos-only">${esc(t('testPhotosOnly'))}</p>`}
       <p class="muted small">${esc(t('checkinHint'))}</p>
       <div class="photo-pair">${photoPicker('front-file', t('front'))}${photoPicker('side-file', t('side'))}</div>
       <button class="btn primary block" id="photo-analyze">${esc(t('analyzePhotos'))}</button>

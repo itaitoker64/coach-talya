@@ -4,6 +4,7 @@
 export const SUPABASE_URL = 'https://gbdnoyacyaujjsvoeszh.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_O4KXbyguTmqqld3uv8RgxQ_US8lFtsr';
 
-// Real body photos only once accounts and private photo storage are switched on and checked
-// (Supabase key above + all migrations run). Until then the app asks for test images.
-export const REAL_PHOTOS_OK = false;
+// Real body photos: on since 2026-12-10, after accounts and the private photo storage were checked on the
+// live project (supabase/checks/photo_privacy.sql). The analysis sends the photos to Gemini; the user chose the
+// free tier knowingly (on it Google may use them to improve its products). false = the app asks for test images.
+export const REAL_PHOTOS_OK = true;

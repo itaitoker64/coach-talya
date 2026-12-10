@@ -222,6 +222,7 @@ const en = {
   avgProtein: 'Avg protein', avgWater: 'Avg water', painReported: 'Pain reported',
   reportNote: 'Built only from recorded data. Watch metrics appear once Garmin is connected.',
   testPhotosOnly: 'Test images only for now. Do not upload real body photos until secure accounts and private photo storage are switched on.',
+  photoPrivacy: 'Stored privately: only the athlete and the coach can see them. For the analysis they are sent to Google Gemini.',
   // ---- Phase 3: performance analytics ----
   progTabs: { progress: 'Overview', 'progress-training': 'Training', 'progress-running': 'Running', mobility: 'Mobility', challenges: 'Challenges', checkin: 'Check-in' },
   range4w: '4 weeks', range12w: '12 weeks', rangeAll: 'All', dateRange: 'Date range',
@@ -539,6 +540,7 @@ const he = {
   avgProtein: 'ממוצע חלבון', avgWater: 'ממוצע מים', painReported: 'דווח כאב',
   reportNote: 'נבנה רק מנתונים שנרשמו. מדדי השעון יופיעו אחרי חיבור גארמין.',
   testPhotosOnly: 'בינתיים רק תמונות בדיקה. אל תעלו תמונות גוף אמיתיות עד שחשבונות מאובטחים ואחסון תמונות פרטי יופעלו.',
+  photoPrivacy: 'נשמרות באחסון פרטי: רק המתאמן והמאמנת רואים אותן. לניתוח הן נשלחות ל-Google Gemini.',
   // ---- Phase 3: performance analytics ----
   progTabs: { progress: 'סקירה', 'progress-training': 'אימונים', 'progress-running': 'ריצה', mobility: 'מוביליטי', challenges: 'אתגרים', checkin: 'סיכום שבועי' },
   range4w: '4 שבועות', range12w: '12 שבועות', rangeAll: 'הכול', dateRange: 'טווח תאריכים',

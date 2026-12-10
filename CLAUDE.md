@@ -16,10 +16,11 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   with no policies on purpose. Auth and the private bucket were verified live on 2026-12-10
   (`supabase/checks/photo_privacy.sql`: bucket private; athlete and coach see the one file, a made-up stranger sees 0 files
   and 0 rows; only the `photos_rw` rule; logged out, the bucket lists empty, the public link is refused, table reads are
-  denied). `REAL_PHOTOS_OK` is still `false`: body photos go to Gemini, and on a project without Cloud Billing (Unpaid
-  Services) Google may use them to improve its products and human reviewers may read them — the Gemini API terms
-  (effective 2026-03-23) say "Do not submit sensitive, confidential, or personal information to the Unpaid Services".
-  Flip it only once the user confirms billing is on for the key's project (or chooses photos without AI analysis).
+  denied). `REAL_PHOTOS_OK` is `true` since 2026-12-10 by the user's informed choice: body photos go to Gemini on the
+  free tier (no Cloud Billing = Unpaid Services), where Google may use them to improve its products and human reviewers
+  may read them — the Gemini API terms (effective 2026-03-23) say "Do not submit sensitive, confidential, or personal
+  information to the Unpaid Services". The user was told and said they take the risk. The photos card says where the
+  photos go (`photoPrivacy`). The body analysis has still never seen a real person: false refusals are unknown.
 - **Coach (Phase 4):** a profile with `role = 'coach'` linked in `coach_athletes` (SQL in the Talya guide; no UI to link
   yet). After login (`app.js afterLogin`) a coach's session calls `data.setActing(athleteId)`: `data.userId()` is then
   the athlete, so every screen reads and writes the athlete's rows (RLS allows a linked coach); `data.selfId()` is the
