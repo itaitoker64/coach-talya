@@ -72,6 +72,7 @@ export async function renderRecipes(params) {
       const n = recipeNutrition(r, 1);
       return `<div class="recipe-row" data-id="${r.id}">
         <a class="grow" href="#recipe?id=${r.id}">
+          ${r.image ? `<img src="${esc(r.image)}" alt="${esc(lx(r, 'name'))}" loading="lazy" style="display:block;width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:12px;margin-bottom:8px" onerror="this.hidden=true">` : ''}
           <b>${esc(lx(r, 'name'))}</b>
           <div class="small muted">${esc(t('categories')[r.category])}${r.meal_prep && r.category !== 'lunch' ? ` · ${esc(t('mealPrepOk'))}` : ''}${r.prep_min ? ` · <bdi>${esc(t('minN', r.prep_min))}</bdi>` : ''}</div>
           <div class="small">${n.pending ? pendingChip() : nutritionLine(n)} ${r.ingredients.length ? '' : `<span class="status-chip missing">${esc(t('ingredientsComing'))}</span>`}</div>
