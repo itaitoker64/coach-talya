@@ -13,7 +13,14 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
 - **Principle:** maximum information for the coach, minimum manual input for the athlete. Do not add manual inputs for
   anything a watch measures; wearable rows carry `source`, `measured_at`, `synced_at`, `sync_status` (`docs/GARMIN.md`).
 - **Secrets:** Gemini key and any Supabase service-role key stay server-side (Vercel env). `integration_secrets` has RLS
-  with no policies on purpose. `REAL_PHOTOS_OK` stays `false` until auth and the private bucket are verified live.
+  with no policies on purpose. Auth and the private bucket were verified live on 2026-12-10
+  (`supabase/checks/photo_privacy.sql`: bucket private; athlete and coach see the one file, a made-up stranger sees 0 files
+  and 0 rows; only the `photos_rw` rule; logged out, the bucket lists empty, the public link is refused, table reads are
+  denied). `REAL_PHOTOS_OK` is `true` since 2026-12-10 by the user's informed choice: body photos go to Gemini on the
+  free tier (no Cloud Billing = Unpaid Services), where Google may use them to improve its products and human reviewers
+  may read them — the Gemini API terms (effective 2026-03-23) say "Do not submit sensitive, confidential, or personal
+  information to the Unpaid Services". The user was told and said they take the risk. The photos card says where the
+  photos go (`photoPrivacy`). The body analysis has still never seen a real person: false refusals are unknown.
 - **Coach (Phase 4):** a profile with `role = 'coach'` linked in `coach_athletes` (SQL in the Talya guide; no UI to link
   yet). After login (`app.js afterLogin`) a coach's session calls `data.setActing(athleteId)`: `data.userId()` is then
   the athlete, so every screen reads and writes the athlete's rows (RLS allows a linked coach); `data.selfId()` is the
@@ -21,8 +28,13 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   lands on `#coach` (`screens/coach.js`: flags from the logs — no thresholds of our own —, week's workouts with the watch
   recording, check-in answers + feedback, weekly report saved to `weekly_reports` with her notes, challenge feedback).
   A coach never syncs or connects Garmin (the server ties it to the signed-in user). The athlete sees feedback from the
-  last 7 days on Today. Live: Talya (coach) linked to Itai on 2026-12-10; the coach screens were tested only against the
-  fake REST server (`tests/coach.cjs`), not yet signed in as Talya on the live site.
+  last 7 days on Today. The coach screen opens with "week at a glance" (workouts ring + run km, resting HR, protein,
+  weight, each with ▲/▼ vs last week in a neutral colour — whether down is good is the coach's call) and 8-week trend
+  bars, all from `weeklyReports()` in `wearables.js` (one set of queries for 8 weeks); pain reported in `wellness_logs`
+  becomes a flag. Athlete-side inputs stay one tap: after a completed workout Today asks "how was it?" (RPE 1–10 saves on
+  tap; pain/area/note optional → `wellness_logs` with `session_id`), and a check-in reminder shows Fri–Sun
+  (`checkinDue()` in `analytics.js`). Live: Talya (coach) linked to Itai on 2026-12-10 and signed in on the live site the same day; the user
+  reports the coach screen works for her (no further detail). Automated coverage: `tests/coach.cjs` (fake REST server).
 - **Data** goes through `js/data.js` only (`list/get/save/remove`, photos). Two backends: Supabase when
   `js/config.js` has a key, IndexedDB ("local mode") otherwise — the tests use local mode, so both must keep working.
 - **Schema** changes: new migration file in `supabase/migrations/` (the app needs all of them — currently 0001–0006), idempotent, with RLS via `public.can_access()`.

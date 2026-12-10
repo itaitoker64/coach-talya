@@ -274,7 +274,7 @@ export function weeklyReport(w) {
       resting_hr: avg(metric('resting_hr').map((m) => m.value)),
       hrv_ms: avg(metric('hrv_ms').map((m) => m.value)),
       sleep_h: metric('sleep_sec').length ? Math.round((avg(metric('sleep_sec').map((m) => m.value)) / 3600) * 10) / 10 : null,
-      steps: avg(metric('steps').map((m) => m.value)),
+      steps: metric('steps').length ? Math.round(avg(metric('steps').map((m) => m.value))) : null,
       sources: [...new Set(['resting_hr', 'hrv_ms', 'sleep_sec', 'steps'].flatMap(sources))],
     },
     subjective: {
@@ -285,4 +285,31 @@ export function weeklyReport(w) {
       logged_days: new Set(w.supplementLogs.filter((l) => l.taken).map((l) => l.date)).size,
     },
   };
+}
+
+const isoAdd = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+
+/** weeklyReport for several weeks from rows covering all of them (one query per table instead of one per week),
+ *  plus the week's average body weight. Weeks after today are not reported. */
+export function weeklyReports(weekStarts, w) {
+  return weekStarts.filter((ws) => ws <= w.today).map((ws) => {
+    const we = isoAdd(ws, 6);
+    const inWeek = (d) => !!d && d >= ws && d <= we;
+    const items = w.items.filter((i) => inWeek(i.date));
+    const sessionIds = new Set(items.map((i) => i.session?.id).filter(Boolean));
+    const r = weeklyReport({
+      weekStart: ws, today: we < w.today ? we : w.today, items,
+      activities: w.activities.filter((a) => inWeek(a.local_date)),
+      metrics: w.metrics.filter((m) => inWeek(m.date)),
+      setLogs: w.setLogs.filter((x) => sessionIds.has(x.session_id)),
+      exercisesById: w.exercisesById,
+      meals: w.meals.filter((m) => inWeek(m.date)),
+      targets: w.targets,
+      water: w.water.filter((x) => inWeek(x.date)),
+      supplementLogs: w.supplementLogs.filter((x) => inWeek(x.date)),
+      wellness: w.wellness.filter((x) => inWeek(x.date)),
+    });
+    r.body = { weight_avg: avg(w.weights.filter((m) => inWeek(m.date) && m.value != null).map((m) => Number(m.value))) };
+    return r;
+  });
 }

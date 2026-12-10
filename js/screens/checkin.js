@@ -45,7 +45,7 @@ export async function renderCheckin(params) {
         <div class="scale-labels small muted" dir="ltr"><span>${esc(tx(q.low))}</span>${q.mid ? `<span>${esc(tx(q.mid))}</span>` : ''}<span>${esc(tx(q.high))}</span></div>
       </fieldset>`;
     }
-    return `<label class="field q text"><span>${esc(tx(q.question))}</span><textarea data-key="${q.key}" rows="2">${esc(answers[q.key] || '')}</textarea></label>`;
+    return `<label class="field q text"><span>${esc(tx(q.question))}</span><textarea dir="auto" data-key="${q.key}" rows="2">${esc(answers[q.key] || '')}</textarea></label>`;
   };
 
   main().innerHTML = `

@@ -354,16 +354,25 @@ export function runChart(activity) {
 }
 
 /** Tiny bar sparkline (decorative; the number is printed beside it). The last bar is highlighted. */
-export function sparkBars(values, cls = '') {
-  const v = values.map((x) => (Number.isFinite(x) ? x : 0));
+export function sparkBars(values, cls = '', { min = null, max = null } = {}) {
+  // null / missing = no bar; a real 0 = a faint tick, so "nothing logged" and "zero" look different.
+  const v = values.map((x) => (Number.isFinite(x) ? x : null));
   if (!v.some((x) => x > 0)) return '';
-  const W = 84, H = 30, gap = 2, top = Math.max(...v);
+  const W = 84, H = 30, gap = 2;
   const pos = v.filter((x) => x > 0);
+  const top = max ?? Math.max(...pos);
   const low = Math.min(...pos);
-  const lo = Math.max(0, low - (top - low)); // values like resting HR vary little: show the variation, not the zero
+  // Values like resting HR vary little: show the variation, not the zero. A flat series (or a single week)
+  // is drawn from zero, so it is not reduced to a 3 px stub.
+  const lo = min ?? (top === low ? 0 : Math.max(0, low - (top - low)));
   const bw = (W - gap * (v.length - 1)) / v.length;
   return `<svg class="spark ${cls}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${v
-    .map((x, i) => { const h = x > 0 ? Math.max(3, ((x - lo) / (top - lo || 1)) * H) : 0; return `<rect class="${i === v.length - 1 ? 'now' : ''}" x="${(i * (bw + gap)).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2"/>`; })
+    .map((x, i) => {
+      if (x == null) return '';
+      const zero = x <= 0;
+      const h = zero ? 2 : Math.max(3, ((x - lo) / (top - lo || 1)) * H);
+      return `<rect class="${[i === v.length - 1 ? 'now' : '', zero ? 'zero' : ''].join(' ').trim()}" x="${(i * (bw + gap)).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${zero ? 1 : 2}"/>`;
+    })
     .join('')}</svg>`;
 }
 

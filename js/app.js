@@ -108,7 +108,15 @@ async function afterLogin() {
   ctx.coach = null;
   if (ctx.me.role === 'coach') {
     // A coach works on an athlete's data: every screen reads and writes the athlete she has open.
-    const ids = await data.coachAthletes();
+    // The athlete list is kept on the device so a coach can open the app without a connection.
+    let ids;
+    try {
+      ids = await data.coachAthletes();
+      saveSettings({ coachAthletes: ids });
+    } catch (e) {
+      ids = settings.coachAthletes || [];
+      if (!ids.length) throw e;
+    }
     const athletes = (await Promise.all(ids.map((id) => data.get('profiles', id)))).filter(Boolean);
     const current = athletes.find((a) => a.id === settings.athlete) || athletes[0] || null;
     ctx.coach = { athletes, current };

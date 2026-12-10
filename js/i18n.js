@@ -222,6 +222,7 @@ const en = {
   avgProtein: 'Avg protein', avgWater: 'Avg water', painReported: 'Pain reported',
   reportNote: 'Built only from recorded data. Watch metrics appear once Garmin is connected.',
   testPhotosOnly: 'Test images only for now. Do not upload real body photos until secure accounts and private photo storage are switched on.',
+  photoPrivacy: 'Stored privately: only the athlete and the coach can see them. For the analysis they are sent to Google Gemini.',
   // ---- Phase 3: performance analytics ----
   progTabs: { progress: 'Overview', 'progress-training': 'Training', 'progress-running': 'Running', mobility: 'Mobility', challenges: 'Challenges', checkin: 'Check-in' },
   range4w: '4 weeks', range12w: '12 weeks', rangeAll: 'All', dateRange: 'Date range',
@@ -311,6 +312,19 @@ const en = {
   coachAccount: 'Coach account', coachOfAthlete: (n) => `Viewing: ${n}`,
   watchCoachNote: 'The athlete connects and syncs the watch from their own phone.',
   newCoachFeedback: 'New feedback from your coach',
+  // after-workout question, check-in reminder, coach trends
+  todayWord: 'today', howWasIt: 'How was it?', notNow: 'Not now',
+  rpeAsk: 'How hard was it? One tap is enough.', rpeEasy: '1 · very easy', rpeMax: '10 · all-out',
+  painOrNote: 'Pain, or a note for the coach', noteForCoach: 'Note for the coach', thanksSaved: 'Saved — thanks',
+  checkinDueTitle: 'Weekly check-in', checkinDueText: 'Two minutes on how the week felt. The training numbers are already filled in.',
+  athleteNoProgram: 'The athlete has not set up the program yet.',
+  flagPain: (n) => (n === 1 ? 'Pain reported once this week' : `Pain reported ${n} times this week`),
+  trends8: 'Trends · 8 weeks', trendWorkouts: 'Workouts done', vsLastWeek: 'vs last week',
+  noChange: 'no change', changeVsLastWeek: '▲ ▼ change vs last week',
+  daysLoggedN: (n) => (n === 1 ? '1 day logged' : `${n} days logged`),
+  trendsNote: (d) => `Weekly values since ${d}; the last bar is the week shown. No bar = nothing recorded.`,
+  setsDoneOf: (d, n) => `${d} of ${n} sets done`, weekDoneOf: (d, n) => `${d} of ${n} workouts done this week`,
+  weekAtGlance: 'The week at a glance',
 };
 
 const he = {
@@ -526,6 +540,7 @@ const he = {
   avgProtein: 'ממוצע חלבון', avgWater: 'ממוצע מים', painReported: 'דווח כאב',
   reportNote: 'נבנה רק מנתונים שנרשמו. מדדי השעון יופיעו אחרי חיבור גארמין.',
   testPhotosOnly: 'בינתיים רק תמונות בדיקה. אל תעלו תמונות גוף אמיתיות עד שחשבונות מאובטחים ואחסון תמונות פרטי יופעלו.',
+  photoPrivacy: 'נשמרות באחסון פרטי: רק המתאמן והמאמנת רואים אותן. לניתוח הן נשלחות ל-Google Gemini.',
   // ---- Phase 3: performance analytics ----
   progTabs: { progress: 'סקירה', 'progress-training': 'אימונים', 'progress-running': 'ריצה', mobility: 'מוביליטי', challenges: 'אתגרים', checkin: 'סיכום שבועי' },
   range4w: '4 שבועות', range12w: '12 שבועות', rangeAll: 'הכול', dateRange: 'טווח תאריכים',
@@ -615,6 +630,19 @@ const he = {
   coachAccount: 'חשבון מאמנת', coachOfAthlete: (n) => `צופה ב: ${n}`,
   watchCoachNote: 'את השעון המתאמן מחבר ומסנכרן מהטלפון שלו.',
   newCoachFeedback: 'משוב חדש מהמאמנת',
+  // after-workout question, check-in reminder, coach trends
+  todayWord: 'היום', howWasIt: 'איך היה?', notNow: 'לא עכשיו',
+  rpeAsk: 'כמה קשה זה היה? מספיק לגעת במספר.', rpeEasy: '1 · קל מאוד', rpeMax: '10 · מקסימלי',
+  painOrNote: 'כאב, או הערה למאמנת', noteForCoach: 'הערה למאמנת', thanksSaved: 'נשמר, תודה',
+  checkinDueTitle: 'הסיכום השבועי', checkinDueText: 'שתי דקות על איך היה השבוע. נתוני האימונים כבר ממולאים.',
+  athleteNoProgram: 'המתאמן עוד לא הקים את התוכנית.',
+  flagPain: (n) => (n === 1 ? 'דווח כאב פעם אחת השבוע' : `דווח כאב ${n} פעמים השבוע`),
+  trends8: 'מגמות · 8 שבועות', trendWorkouts: 'אימונים שבוצעו', vsLastWeek: 'מהשבוע הקודם',
+  noChange: 'ללא שינוי', changeVsLastWeek: '▲ ▼ שינוי לעומת השבוע הקודם',
+  daysLoggedN: (n) => (n === 1 ? 'יום אחד עם רישום' : `${n} ימים עם רישום`),
+  trendsNote: (d) => `ערכים שבועיים מ-${d}; העמודה האחרונה היא השבוע המוצג. אין עמודה = לא נרשם כלום.`,
+  setsDoneOf: (d, n) => `${d} מתוך ${n} סטים בוצעו`, weekDoneOf: (d, n) => `${d} מתוך ${n} אימונים בוצעו השבוע`,
+  weekAtGlance: 'השבוע במבט אחד',
 };
 
 const dicts = { en, he };

@@ -412,6 +412,19 @@ const REPLIES = {
   await page.click('a[data-route=progress]');
   await page.locator('#test-photos-only').waitFor();
   check(true, 'progress photos warn: test images only until secure storage');
+  // Real photos switched on in config: the privacy note takes the warning's place. Then back, for the rest of the run.
+  const configWith = (real) => async () => {
+    await page.unroute('**/js/config.js');
+    await page.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const SUPABASE_URL = ''; export const SUPABASE_ANON_KEY = ''; export const REAL_PHOTOS_OK = ${real};` }));
+    await page.reload();
+  };
+  await configWith(true)();
+  await page.locator('#photo-privacy').waitFor();
+  check((await page.locator('#test-photos-only').count()) === 0 && (await text('#photo-privacy')).includes('Google Gemini'),
+    'real photos on: a privacy note (private storage, sent to Gemini) instead of the test-images warning');
+  await shot('08b-photo-privacy');
+  await configWith(false)();
+  await page.locator('#test-photos-only').waitFor();
   await page.click('.subnav a[href="#progress-running"]');
   await page.locator('#watch-card #tcx-any').waitFor({ state: 'attached' });
   await page.locator('#tcx-any').setInputFiles(tcxFile);
