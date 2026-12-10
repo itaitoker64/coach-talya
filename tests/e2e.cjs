@@ -424,6 +424,27 @@ const REPLIES = {
   check(await page.evaluate(async () => (await import('/js/ui.js')).lineChart([{ points: [{ x: 0, y: 80 }, { x: 10, y: 79 }] }], { markers: [{ x: 5, label: 'Creatine' }] }).includes('class="marker"')),
     'charts can carry a supplement start marker');
 
+  // --- A workout already completed by hand still gets its watch recording linked (and only one).
+  const linked = await page.evaluate(async () => {
+    const data = await import('/js/data.js');
+    const { ctx } = await import('/js/ctx.js');
+    const P = await import('/js/program.js');
+    const W = await import('/js/screens/watch.js');
+    const d = new Date(); d.setDate(d.getDate() + 3); // inside the program (it starts today in this test)
+    const day = d.toISOString().slice(0, 10);
+    const [item] = (await P.itemsByDate(ctx.bundle, day, day)).get(day) || [];
+    if (!item) return { skipped: true };
+    const s = await P.ensureSession(item);
+    await P.setStatus({ ...item, session: s }, 'completed');
+    const sport = { run_easy: 'running', run_intervals: 'running', strength: 'strength_training', hybrid: 'strength_training', recovery: 'yoga' }[item.template.kind];
+    const mk = (n) => ({ id: data.newId(), source: 'garmin', external_id: 'e2e-' + n, sport, name: 'watch', start_time: day + 'T06:00:00Z', local_date: day,
+      duration_sec: 3000, laps: [], sync_status: 'synced', match_status: 'unmatched', detail_status: 'none', detail_error: '' });
+    const a1 = await W.linkToPlan(await data.save('activities', mk(1)));
+    const a2 = await W.linkToPlan(await data.save('activities', mk(2)));
+    return { first: a1.activity.matched_session_id === s.id, second: a2.activity.match_status };
+  });
+  if (!linked.skipped) check(linked.first && linked.second === 'unplanned', 'a hand-completed workout takes its watch recording; a second recording stays unplanned');
+
   // --- Garmin card states (the sync itself runs on the server; tests/garmin*.mjs cover it)
   await page.click('.subnav a[href="#progress-running"]');
   await page.locator('#watch-card #garmin-box').waitFor();

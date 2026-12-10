@@ -25,8 +25,15 @@ export async function importActivity(row) {
 export async function linkToPlan(saved) {
   if (saved.matched_session_id || !ctx.bundle) return { activity: saved, match: null };
   const byDate = await itemsByDate(ctx.bundle, addDays(saved.local_date, -1), addDays(saved.local_date, 1));
-  const items = [...byDate.values()].flat()
-    .filter((i) => i.session?.status !== 'completed' || !i.session)
+  // A workout already marked done by hand (sets logged) still takes its watch recording, as long as no other
+  // activity is linked to it.
+  const all = [...byDate.values()].flat();
+  const sessionIds = all.map((i) => i.session?.id).filter(Boolean);
+  const taken = new Set(sessionIds.length
+    ? (await data.list('activities', { athlete_id: data.userId(), matched_session_id: { in: sessionIds } })).map((a) => a.matched_session_id)
+    : []);
+  const items = all
+    .filter((i) => !(i.session && taken.has(i.session.id)))
     .map((i) => ({ ...i, plannedSec: plannedSec(i.template) }));
   const [match] = matchActivities([saved], items);
   if (!match) {
@@ -56,11 +63,16 @@ async function garminApi(action, extra = {}) {
   return body;
 }
 
+const RELINK_KEY = 'coach-talya.relink-v1';
+
 /** Links newly synced Garmin activities (last 14 days) to the plan. */
 export async function linkSyncedActivities() {
   if (!ctx.bundle) return 0;
   const since = addDays(isoDate(), -14);
-  const fresh = await data.list('activities', { athlete_id: data.userId(), source: 'garmin', match_status: 'unmatched', local_date: { gte: since } }, 'start_time');
+  // Once: activities marked unplanned before hand-completed workouts could take a recording get another look.
+  const recheck = !localStorage.getItem(RELINK_KEY);
+  const fresh = await data.list('activities', { athlete_id: data.userId(), source: 'garmin', match_status: { in: recheck ? ['unmatched', 'unplanned'] : ['unmatched'] }, local_date: { gte: since } }, 'start_time');
+  if (recheck) localStorage.setItem(RELINK_KEY, '1');
   let n = 0;
   for (const a of fresh) if ((await linkToPlan(a)).match) n++;
   return n;
