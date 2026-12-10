@@ -126,6 +126,6 @@ lap (19), record (20) and session (18) messages. Stored on the activity: `laps` 
 HR, `hr_drop_60` after work laps), `recovery_hr` (HR drop in the 60 s after the last work lap, samples within ±5 s)
 and `series` (`[offset_sec, hr, pace_sec_km]` about every 10 s). A file that cannot be read is `failed` with the
 reason in `detail_error`; a 401 leaves it pending. Re-syncing never overwrites laps already read.
-First live run (2026-12-10): the two runs failed with `http_406` — Garmin refuses `Accept: application/octet-stream`; now `*/*`, and 406 failures are retried. The other 7 activities were not runs (`none`).
+First live run (2026-12-10): the two runs failed with `http_406` — Garmin refuses `Accept: application/octet-stream`; now `*/*`, and 406 failures are retried. The other 7 are `none`, which should mean they are not runs (sport not yet checked).
 Needs migration 0006. Check after the first real run:
 `select external_id, detail_status, detail_error, jsonb_array_length(laps), recovery_hr from activities where source='garmin' order by start_time desc;`
