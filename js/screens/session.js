@@ -2,7 +2,7 @@
 import * as data from '../data.js';
 import { ctx, nameOf, blockSubtitle } from '../ctx.js';
 import { itemsByDate, ensureSession, setStatus, reschedule, previousSets, workoutTree, runSegments, weekOf, planOf, repTargets } from '../program.js';
-import { addDays, isoDate } from '../state.js';
+import { addDays, isoDate, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, num, numOrNull, fmt, mmss, parseMmss, statusChip, cue, keepAwake, ltr, runChart } from '../ui.js';
 import { parseTcx, intervalStats } from '../wearables.js';
@@ -195,18 +195,44 @@ async function renderSets(body, item) {
   }));
   const restAfter = (p) => (p.method === 'superset' && p.superset_group && !pairEnd.has(p.id) ? 0 : p.rest_sec || 0);
 
+
+  const he = settings.lang === 'he';
+  const L = (en, heb) => he ? heb : en;
+  const setGuide = (p, i) => {
+    const target = targetsOf.get(p.id)?.[i] || p.reps || '';
+    const reps = target.replace('/direction/arm', L(' each direction per arm',' לכל כיוון בכל יד')).replace('/side', L(' per side',' בכל צד'));
+    let kind = L('Working set','סט עבודה');
+    let action = L('Complete the reps with control.','בצע את החזרות בשליטה.');
+    if (warmBlock.has(p.id)) {
+      kind = L('Warm-up','סט חימום'); action = L('Use a light load; increase gradually without fatigue.','התחל קל והעלה משקל בהדרגה, בלי להתעייף.');
+    } else if (p.method === 'top_backoff') {
+      kind = i === 0 ? L('Top set','סט כבד') : L('Back-off set','סט הפחתת משקל');
+      action = i === 0 ? L('Use a heavy controlled load.','בחר משקל כבד בשליטה.') : L('Use 10–15% less than the top set.','הפחת 10–15% ממשקל הסט הכבד.');
+    } else if (p.method === 'pyramid') {
+      kind = L('Ascending pyramid','פירמידה עולה'); action = i === 0 ? L('Start with a controlled load.','התחל במשקל נשלט.') : L('Increase load if the previous set met the effort target.','העלה משקל אם עמדת ביעד המאמץ בסט הקודם.');
+    } else if (p.method === 'superset') {
+      kind = L('Superset','סופרסט'); action = pairEnd.has(p.id) ? L('Rest after this exercise, then repeat the pair.','נוח אחרי התרגיל הזה ואז חזור על הזוג.') : L('Go straight to the paired exercise without resting.','עבור מיד לתרגיל הבא בזוג, ללא מנוחה.');
+    } else if (p.method === 'explosive') {
+      kind = L('Power set','סט כוח מתפרץ'); action = L('Move explosively with control; stop if speed or technique drops.','בצע בתנועה מהירה ונשלטת; עצור אם המהירות או הטכניקה נפגעות.');
+    }
+    return {kind, action, reps};
+  };
+
+  const swappedWeight = (p, ex) => ex.id === p.exercise_id ? p.weight : null;
   const setRow = (p, i, ex) => {
     const l = logMap.get(logKey(p.id, i)) || {};
     const warm = l.is_warmup ?? warmBlock.has(p.id);
     const last = lastOf(p, ex);
     const ref = last[i] || last[last.length - 1];
     const target = targetsOf.get(p.id)?.[i];
-    const wHint = ref?.weight ?? p.weight ?? '';
-    const rHint = ref?.reps ?? (parseInt(target ?? p.reps, 10) || '');
+    const wHint = warm ? '' : (['top_backoff','pyramid'].includes(p.method) ? (last[i]?.weight ?? (i === 0 ? swappedWeight(p, ex) : null) ?? '') : (swappedWeight(p, ex) ?? ref?.weight ?? ''));
+    const guide = setGuide(p, i);
+    const rHint = parseInt(target ?? p.reps, 10) || ref?.reps || '';
     const rirHint = parseInt(p.rir, 10);
-    return `<div class="set-row ${l.done ? 'done' : ''} ${warm ? 'warmup' : ''}" data-p="${p.id}" data-i="${i}">
+    return `<div class="set-row ${l.done ? 'done' : ''} ${warm ? 'warmup' : ''}" data-p="${p.id}" data-i="${i}" style="flex-wrap:wrap">
+        <div style="flex-basis:100%;font-size:.8rem;padding:5px 0"><b>${esc(guide.kind)} ${i+1}${guide.reps ? ` · ${esc(guide.reps)}` : ''}${guide.reps ? ` ${esc(L('reps','חזרות'))}` : ''}</b><div class="muted">${esc(guide.action)}${!warm && p.rir ? ` · ${esc(L('Reps in reserve: ','חזרות שנותרו במאגר: ') + p.rir)}` : ''}</div></div>
         <button class="set-num" title="${esc(t('warmupToggle'))}" aria-label="${esc(t('warmupToggle'))}">${warm ? 'W' : i + 1}</button>
-        <label class="set-field"><input class="w" type="number" inputmode="decimal" step="0.5" min="0" value="${l.weight ?? ''}" placeholder="${esc(wHint)}"><span>${esc(t('kg'))}</span></label>
+        <label class="set-field"><input class="w" type="number" inputmode="decimal" step="0.5" min="0" value="${esc(l.weight ?? (l.done || item.session?.status === 'completed' ? '' : wHint))}" placeholder="${esc(wHint)}"><span>${esc(t('kg'))}</span></label>
         <label class="set-field"><input class="r" type="number" inputmode="numeric" min="0" value="${l.reps ?? ''}" placeholder="${esc(rHint)}"><span>${esc(t('repsShort'))}</span></label>
         <label class="set-field narrow"><input class="rir" type="number" inputmode="numeric" min="0" max="10" value="${l.rir ?? ''}" placeholder="${Number.isFinite(rirHint) ? rirHint : ''}"><span>RIR</span></label>
         <button class="set-check" aria-pressed="${!!l.done}" aria-label="✓">${icon('check')}</button>
@@ -238,6 +264,7 @@ async function renderSets(body, item) {
           ${[p.exercise_id, ...b.exercises.filter((e) => ex.alternatives.includes(e.name)).map((e) => e.id)].concat(b.exercises.map((e) => e.id))
             .filter((id, i, a) => a.indexOf(id) === i).map((id) => `<option value="${id}">${esc(nameOf(b.exerciseById.get(id)))}${id === p.exercise_id ? ` (${esc(t('planned'))})` : ''}</option>`).join('')}
         </select></div>
+        ${!warmBlock.has(p.id) ? `<p class="small muted">${esc(L('Weight fields are editable. Suggested weight comes from your plan or previous completed sets.','אפשר לשנות את המשקל בתיבה. ההצעה מבוססת על התוכנית או על סטים קודמים שבוצעו.'))}</p>` : ''}
         <div class="sets">${Array.from({ length: rows }, (_, i) => setRow(p, i, ex)).join('')}</div>
         <button class="btn small secondary add-set">${icon('plus')} ${esc(t('addSet'))}</button>
       </div>`;
