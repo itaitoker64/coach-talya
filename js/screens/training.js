@@ -50,7 +50,7 @@ export async function renderTraining(params) {
       ${days.join('')}
     </section>
 
-    ${b ? `<section class="card">
+    ${b && ctx.coach ? `<section class="card">
       <h2>${esc(t('phases'))}</h2>
       ${b.phases.map((p) => `<details class="phase ${phase?.id === p.id && inRange ? 'current' : ''}" data-id="${p.id}">
           <summary><b>${esc(nameOf(p))}</b> <span class="muted small">${esc(t('weeksRange', p.week_start, p.week_end))}</span> ${statusChip(p.status)}</summary>
