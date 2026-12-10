@@ -684,3 +684,4 @@ input, select, textarea { background: var(--card); }
 .chart .dot { fill: var(--card); }
 .card:empty { display: none; }
 .status-chip { align-self: flex-start; width: fit-content; }
+.photo-pick img[hidden] { display: none; }

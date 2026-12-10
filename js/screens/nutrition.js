@@ -171,7 +171,7 @@ function openEntry(date, slot) {
   box.innerHTML = `
     <div class="section-head"><h2>${esc(t('logMeal'))}</h2><button class="icon-btn" id="close-entry" aria-label="${esc(t('cancel'))}">${icon('x')}</button></div>
     <label class="field"><span>${esc(t('slot'))}</span><select id="m-slot">${SLOTS.map((s) => `<option value="${s}" ${s === slot ? 'selected' : ''}>${esc(t('slots')[s])}</option>`).join('')}</select></label>
-    ${photoPicker('meal-file', t('takePhoto'), 'capture="environment"')}
+    ${photoPicker('meal-file', t('takePhoto'))}
     <label class="field"><span>${esc(t('hintLabel'))}</span><input id="m-hint" placeholder="${esc(t('hintPlaceholder'))}"></label>
     <div class="row-actions">
       <button class="btn primary" id="m-analyze" disabled>${esc(t('analyze'))}</button>
