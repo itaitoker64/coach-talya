@@ -151,6 +151,8 @@ const ICONS = {
   camera: '<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
   check: '<path d="m5 12 5 5L20 7"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  sync: '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/>',
+  cloudOff: '<path d="m2 2 20 20M5.8 8.6A6 6 0 0 0 7 20h10m3.4-2.2A4.5 4.5 0 0 0 17.5 10h-1.3A7 7 0 0 0 9.3 5.2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   play: '<path d="M7 4v16l13-8z"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',

@@ -117,6 +117,9 @@ const en = {
 
   // errors
   errUnusableMeal: "Couldn't see food in this photo. Try again from above, in good light.",
+  offline: 'Offline', offlinePending: (n) => `Offline · ${n} waiting`, syncPending: (n) => `Sending ${n}…`,
+  syncFailed: (n) => `${n} not saved`, syncFailedAsk: 'The server refused these changes (they are kept on this phone). Remove them?',
+  signOutPending: 'Some changes have not reached the server yet and will be lost if you sign out now. Sign out anyway?',
   errUnusableBody: "Couldn't see the body clearly. Front and side, good light, fitted clothes.",
   bodyProblem: {
     not_real_person: 'These don’t look like photos of a real person (a statue, drawing or screen?). Use real photos of yourself.',
@@ -398,6 +401,9 @@ const he = {
   forgotPassword: 'שכחת סיסמה?', checkEmail: 'בדקו את האימייל — שלחנו קישור.', enterEmailFirst: 'הזינו קודם אימייל.',
 
   errUnusableMeal: 'לא זיהיתי אוכל בתמונה. נסו שוב מלמעלה ובתאורה טובה.',
+  offline: 'אין חיבור', offlinePending: (n) => `אין חיבור · ${n} ממתינים`, syncPending: (n) => `שולח ${n}…`,
+  syncFailed: (n) => `${n} לא נשמרו`, syncFailedAsk: 'השרת דחה את השינויים האלה (הם שמורים בטלפון). למחוק אותם?',
+  signOutPending: 'יש שינויים שעוד לא הגיעו לשרת, והם יימחקו אם תתנתקו עכשיו. להתנתק בכל זאת?',
   errUnusableBody: 'לא הצלחתי לראות את הגוף בבירור. מקדימה ומהצד, תאורה טובה, בגדים צמודים.',
   bodyProblem: {
     not_real_person: 'נראה שאלה לא תמונות של אדם אמיתי (פסל, ציור או מסך?). השתמשו בתמונות אמיתיות שלכם.',

@@ -97,12 +97,39 @@ async function afterLogin() {
   renderShell(true);
   ready = true;
   await route();
+  showSyncState();
   // New watch data arrives quietly; redraw only when something changed.
   backgroundGarminSync().then((r) => {
     if (r && !r.error && (r.linked || r.sync?.counts?.activities_new || r.sync?.counts?.metrics)) ctx.rerender?.();
   });
 }
 ctx.afterLogin = afterLogin;
+
+// Connection and outbox state in the top bar (Supabase mode only): offline, changes waiting, changes refused.
+async function showSyncState(st) {
+  const el = document.getElementById('sync-state');
+  if (!el || data.mode !== 'supabase') return;
+  st ||= await data.queueState();
+  const off = navigator.onLine === false;
+  el.hidden = !off && !st.pending && !st.failed;
+  el.className = 'sync-state' + (st.failed ? ' failed' : off ? ' off' : '');
+  el.innerHTML = st.failed ? `${icon('x')}<span>${esc(t('syncFailed', st.failed))}</span>`
+    : `${icon(off ? 'cloudOff' : 'sync')}<span>${esc(off ? (st.pending ? t('offlinePending', st.pending) : t('offline')) : t('syncPending', st.pending))}</span>`;
+  el.onclick = async () => {
+    if (st.failed) {
+      if (confirm(t('syncFailedAsk'))) await data.discardFailed();
+    } else data.flushOutbox();
+  };
+}
+let lastPending = 0;
+data.onQueueChange((st) => {
+  // Everything that waited has been sent: show the server's version.
+  if (lastPending && !st.pending && ready) ctx.rerender?.();
+  lastPending = st.pending;
+  showSyncState(st);
+});
+window.addEventListener('online', () => showSyncState());
+window.addEventListener('offline', () => showSyncState());
 
 async function boot() {
   renderShell(false);

@@ -46,8 +46,23 @@ export async function init() {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   });
   const { data } = await sb.auth.getSession();
-  uid = data.session?.user?.id || null;
-  return data.session?.user || null;
+  let user = data.session?.user || null;
+  // Opened without a connection after the access token expired: the token cannot be refreshed now, but the
+  // stored session still says who is signed in, which is all the offline copy needs. It refreshes once online.
+  if (!user && offline()) user = storedUser();
+  uid = user?.id || null;
+  if (uid) flushOutbox();
+  return user;
+}
+
+function storedUser() {
+  try {
+    const key = Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k));
+    const v = key && JSON.parse(localStorage.getItem(key));
+    return v?.user?.id ? v.user : null;
+  } catch {
+    return null;
+  }
 }
 
 function loadScript(src) {
@@ -100,21 +115,33 @@ export async function updatePassword(password) {
 }
 
 export async function signOut() {
-  if (sb) await sb.auth.signOut();
+  if (sb) {
+    await flushOutbox();
+    await sb.auth.signOut();
+    // The offline copy belongs to this account: nothing of it stays on the device.
+    invalidate();
+    const db = await idb?.catch(() => null);
+    db?.close();
+    idb = null;
+    await new Promise((r) => { const req = indexedDB.deleteDatabase('coach-talya-mirror'); req.onsuccess = req.onerror = req.onblocked = r; });
+  }
   uid = null;
 }
 
 // ---------- local backend (IndexedDB) ----------
 
+// Local mode keeps everything here. In Supabase mode a separate database ('coach-talya-mirror') holds a copy of
+// what was last read plus the outbox of writes made without a connection (see "offline" below).
 let idb;
 function openLocal() {
   if (!idb) {
     idb = new Promise((resolve, reject) => {
-      const req = indexedDB.open('coach-talya-local', 4); // bump when TABLES grows
+      const req = indexedDB.open(mode === 'local' ? 'coach-talya-local' : 'coach-talya-mirror', 5); // bump when TABLES grows
       req.onupgradeneeded = () => {
         const db = req.result;
         for (const t of TABLES) if (!db.objectStoreNames.contains(t)) db.createObjectStore(t, { keyPath: 'id' });
         if (!db.objectStoreNames.contains('files')) db.createObjectStore('files');
+        if (!db.objectStoreNames.contains('outbox')) db.createObjectStore('outbox', { keyPath: 'seq', autoIncrement: true });
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
@@ -145,6 +172,101 @@ function matches(row, filters) {
   }
   return true;
 }
+
+// ---------- offline (Supabase mode) ----------
+// Reads that reach the server are copied into the mirror; without a connection, reads come from the mirror.
+// Writes without a connection go to the mirror and to the outbox, and are sent in order when the connection is
+// back. Ids are made here, and every write is an upsert or a delete by id, so sending one twice is harmless.
+
+const NET_ERR = /failed to fetch|networkerror|load failed|network request failed|fetch failed/i;
+const isNetErr = (e) => !!e && NET_ERR.test(String(e.message || e));
+const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+
+const queueListeners = new Set();
+/** fn({ pending, failed }) whenever the outbox changes. */
+export function onQueueChange(fn) {
+  queueListeners.add(fn);
+  return () => queueListeners.delete(fn);
+}
+export async function queueState() {
+  if (mode === 'local') return { pending: 0, failed: 0 };
+  const all = (await idbRun('outbox', 'readonly', (st) => st.getAll())) || [];
+  return { pending: all.filter((x) => !x.failed).length, failed: all.filter((x) => x.failed).length };
+}
+async function notifyQueue() {
+  const st = await queueState();
+  queueListeners.forEach((fn) => fn(st));
+}
+
+async function mirrorPut(table, rows) {
+  if (rows.length) await idbRun(table, 'readwrite', (st) => rows.forEach((r) => st.put(r))).catch(() => {});
+}
+
+async function enqueue(entry) {
+  if (entry.op === 'save') await mirrorPut(entry.table, entry.rows);
+  if (entry.op === 'remove') await idbRun(entry.table, 'readwrite', (st) => st.delete(entry.id));
+  await idbRun('outbox', 'readwrite', (st) => st.add({ ...entry, at: new Date().toISOString() }));
+  notifyQueue();
+}
+
+async function sendRemote(entry) {
+  if (entry.op === 'save') {
+    for (let i = 0; i < entry.rows.length; i += 500) {
+      const { error } = await sb.from(entry.table).upsert(entry.rows.slice(i, i + 500));
+      if (error) throw error;
+    }
+  } else if (entry.op === 'remove') {
+    const { error } = await sb.from(entry.table).delete().eq('id', entry.id);
+    if (error) throw error;
+  } else if (entry.op === 'upload') {
+    const blob = await idbRun('files', 'readonly', (st) => st.get(entry.path));
+    if (!blob) return; // deleted again before it could be sent
+    const { error } = await sb.storage.from('photos').upload(entry.path, blob, { contentType: 'image/jpeg', upsert: true });
+    if (error) throw error;
+    await idbRun('files', 'readwrite', (st) => st.delete(entry.path));
+  } else if (entry.op === 'deletePhotos') {
+    const { error } = await sb.storage.from('photos').remove(entry.paths);
+    if (error) throw error;
+  }
+}
+
+let flushing = null;
+/** Sends queued writes in order. Stops at the first network failure; a write the server refuses is kept, marked failed. */
+export function flushOutbox() {
+  if (mode === 'local' || !sb || offline()) return Promise.resolve(0);
+  flushing ||= (async () => {
+    let sent = 0;
+    try {
+      const all = (await idbRun('outbox', 'readonly', (st) => st.getAll())) || [];
+      for (const entry of all.filter((x) => !x.failed)) {
+        try {
+          await sendRemote(entry);
+        } catch (e) {
+          if (isNetErr(e)) break;
+          await idbRun('outbox', 'readwrite', (st) => st.put({ ...entry, failed: true, error: String(e.message || e).slice(0, 300) }));
+          continue;
+        }
+        await idbRun('outbox', 'readwrite', (st) => st.delete(entry.seq));
+        sent++;
+      }
+    } finally {
+      flushing = null;
+      if (sent) invalidate();
+      notifyQueue();
+    }
+    return sent;
+  })();
+  return flushing;
+}
+
+/** Drops writes the server refused (after the athlete has seen them). */
+export async function discardFailed() {
+  const all = (await idbRun('outbox', 'readonly', (st) => st.getAll())) || [];
+  await idbRun('outbox', 'readwrite', (st) => all.filter((x) => x.failed).forEach((x) => st.delete(x.seq)));
+  notifyQueue();
+}
+
+if (typeof window !== 'undefined') window.addEventListener('online', () => flushOutbox());
 
 // ---------- table API ----------
 
@@ -183,10 +305,21 @@ export async function list(table, filters = {}, order = null) {
   }
 }
 
+async function mirrorList(table, filters) {
+  return ((await idbRun(table, 'readonly', (st) => st.getAll())) || []).filter((r) => matches(r, filters));
+}
+
+// While writes are waiting, reads come from the mirror (which already has them), so the screen shows what was logged.
+async function hasPending() {
+  return (await queueState()).pending > 0;
+}
+
 async function fetchList(table, filters, order) {
   let rows;
   if (mode === 'local') {
     rows = ((await idbRun(table, 'readonly', (s) => s.getAll())) || []).filter((r) => matches(r, filters));
+  } else if (offline() || await hasPending()) {
+    rows = await mirrorList(table, filters);
   } else {
     let q = sb.from(table).select(LIST_COLUMNS[table] || '*');
     for (const [k, cond] of Object.entries(filters)) {
@@ -198,8 +331,12 @@ async function fetchList(table, filters, order) {
       else q = q.eq(k, cond);
     }
     const { data, error } = await q.limit(10000);
-    if (error) throw error;
-    rows = data;
+    if (error && isNetErr(error)) rows = await mirrorList(table, filters);
+    else if (error) throw error;
+    else {
+      rows = data;
+      mirrorPut(table, rows);
+    }
   }
   if (order) {
     const desc = order.startsWith('-');
@@ -211,8 +348,11 @@ async function fetchList(table, filters, order) {
 
 export async function get(table, id) {
   if (mode === 'local') return (await idbRun(table, 'readonly', (s) => s.get(id))) || null;
+  if (offline() || await hasPending()) return (await idbRun(table, 'readonly', (st) => st.get(id))) || null;
   const { data, error } = await sb.from(table).select('*').eq('id', id).maybeSingle();
+  if (error && isNetErr(error)) return (await idbRun(table, 'readonly', (st) => st.get(id))) || null;
   if (error) throw error;
+  if (data) mirrorPut(table, [data]);
   return data;
 }
 
@@ -233,10 +373,16 @@ export async function save(table, rowOrRows) {
     await idbRun(table, 'readwrite', (s) => {
       for (const r of rows) s.put(r);
     });
+  } else if (offline() || await hasPending()) {
+    await enqueue({ op: 'save', table, rows }); // keeps the order behind earlier queued writes
+    flushOutbox();
   } else {
-    for (let i = 0; i < rows.length; i += 500) {
-      const { error } = await sb.from(table).upsert(rows.slice(i, i + 500));
-      if (error) throw error;
+    try {
+      await sendRemote({ op: 'save', table, rows });
+      mirrorPut(table, rows);
+    } catch (e) {
+      if (!isNetErr(e)) throw e;
+      await enqueue({ op: 'save', table, rows });
     }
   }
   return Array.isArray(rowOrRows) ? rows : rows[0];
@@ -245,8 +391,17 @@ export async function save(table, rowOrRows) {
 export async function remove(table, id) {
   invalidate(table);
   if (mode === 'local') return idbRun(table, 'readwrite', (s) => s.delete(id));
-  const { error } = await sb.from(table).delete().eq('id', id);
-  if (error) throw error;
+  if (offline() || await hasPending()) {
+    await enqueue({ op: 'remove', table, id });
+    return void flushOutbox();
+  }
+  try {
+    await sendRemote({ op: 'remove', table, id });
+    idbRun(table, 'readwrite', (st) => st.delete(id)).catch(() => {});
+  } catch (e) {
+    if (!isNetErr(e)) throw e;
+    await enqueue({ op: 'remove', table, id });
+  }
 }
 
 // ---------- photos ----------
@@ -256,12 +411,24 @@ export const photoPath = (folder, name) => `${uid}/${folder}/${name}.jpg`;
 
 export async function uploadPhoto(path, blob) {
   if (mode === 'local') return idbRun('files', 'readwrite', (s) => s.put(blob, path));
+  if (offline() || await hasPending()) {
+    await idbRun('files', 'readwrite', (st) => st.put(blob, path));
+    await enqueue({ op: 'upload', path });
+    return void flushOutbox();
+  }
   const { error } = await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+  if (error && isNetErr(error)) {
+    await idbRun('files', 'readwrite', (st) => st.put(blob, path));
+    return enqueue({ op: 'upload', path });
+  }
   if (error) throw error;
 }
 
 export async function downloadPhoto(path) {
   if (mode === 'local') return (await idbRun('files', 'readonly', (s) => s.get(path))) || null;
+  const kept = await idbRun('files', 'readonly', (st) => st.get(path)).catch(() => null); // not yet uploaded
+  if (kept) return kept;
+  if (offline()) return null;
   const { data, error } = await sb.storage.from('photos').download(path);
   if (error) return null;
   return data;
@@ -273,5 +440,11 @@ export async function deletePhotos(paths) {
     await idbRun('files', 'readwrite', (s) => paths.forEach((p) => s.delete(p)));
     return;
   }
-  await sb.storage.from('photos').remove(paths);
+  await idbRun('files', 'readwrite', (st) => paths.forEach((p) => st.delete(p))).catch(() => {});
+  if (offline() || await hasPending()) {
+    await enqueue({ op: 'deletePhotos', paths });
+    return void flushOutbox();
+  }
+  const { error } = await sb.storage.from('photos').remove(paths);
+  if (error && isNetErr(error)) await enqueue({ op: 'deletePhotos', paths });
 }

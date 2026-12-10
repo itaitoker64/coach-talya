@@ -137,6 +137,7 @@ export async function renderProfile(params) {
   });
   document.getElementById('export').addEventListener('click', exportData);
   document.getElementById('sign-out')?.addEventListener('click', async () => {
+    if ((await data.queueState()).pending && !confirm(t('signOutPending'))) return;
     await data.signOut();
     location.hash = '';
     location.reload();

@@ -717,3 +717,10 @@ input, select, textarea { background: var(--card); }
 .spark.body_battery rect.now { fill: var(--good); }
 .chart .col.soft { fill: color-mix(in srgb, var(--accent) 45%, transparent); }
 [hidden] { display: none !important; }
+
+/* ----- connection / outbox state (top bar) ----- */
+.sync-state { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; padding: 5px 10px;
+  font: inherit; font-size: 13px; font-weight: 600; background: var(--accent-soft); color: var(--accent); cursor: pointer; }
+.sync-state .icon { width: 16px; height: 16px; }
+.sync-state.off { background: var(--card-2); color: var(--muted); }
+.sync-state.failed { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
