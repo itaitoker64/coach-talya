@@ -25,7 +25,8 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
 - **Speed:** `data.list` caches reads for 60 s and drops a table's cache on `save`/`remove`; anything written outside `data.js` (the server, e.g. Garmin sync) must be followed by `data.invalidate()`. Lists of `activities`/`daily_metrics` skip the `raw` column (`LIST_COLUMNS`).
 - Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs`, `node tests/e2e-analytics.cjs` (sample data, test-only), `node tests/garmin.mjs` + `node tests/garmin-handler.mjs` (fake Garmin) + `node tests/fit.mjs` (FIT laps) and `node --check` on changed JS. Look at the screenshots in both languages
   before claiming a UI change works. Real Gemini was tested live on 2026-12-10 with public test images only
-  (a food photo and a marble statue): meal analysis worked in English and Hebrew; body analysis returned an estimate
-  for the statue without noticing it is not a person, and did not notice front = side. Real Supabase is live (the user signed up; anon access verified blocked). The Garmin sync ran live on 2026-12-10: 9 activities and daily metrics (steps, resting HR, stress, Body Battery,
+  (a food photo and a marble statue): meal analysis worked in English and Hebrew; body analysis first returned an estimate
+  for the statue; since the photo check (`photo_problem` in `ai.js`, plus a fingerprint check for front = side before any call)
+  the live model refuses it as `not_real_person`. Not yet tested on real photos of a person (false refusals unknown). Real Supabase is live (the user signed up; anon access verified blocked). The Garmin sync ran live on 2026-12-10: 9 activities and daily metrics (steps, resting HR, stress, Body Battery,
   intensity minutes) arrived; sleep/HRV are empty because the watch is not worn at night, so their mapping is unverified.
   The FIT download (laps, recovery HR, HR/pace series; migration 0006) has NOT run against real Garmin yet — say so.

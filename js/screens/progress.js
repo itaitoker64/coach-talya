@@ -3,7 +3,9 @@ import * as ai from '../ai.js';
 import { ctx, nameOf } from '../ctx.js';
 import { isoDate, addDays, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
-import { main, esc, icon, toast, num, fmt, lineChart, barChart, photoPicker, bindPicker, blobToB64, blobUrl, busy, ltr } from '../ui.js';
+import { main, esc, icon, toast, num, fmt, lineChart, barChart, photoPicker, bindPicker, blobToB64, blobUrl, busy, ltr, fingerprint, fingerprintDiff } from '../ui.js';
+
+const SAME_PHOTO_DIFF = 3; // mean grey difference below which front and side are the same picture
 import { saveWeight } from './today.js';
 import { aiErrorText } from './nutrition.js';
 import { loadSupplementContent, loadAnalytics, tx } from '../content.js';
@@ -199,6 +201,10 @@ export async function renderProgress(params) {
   btn.addEventListener('click', () => {
     if (!front || !side) return toast(t('needBothPhotos'), true);
     busy(btn, t('analyzing'), async () => {
+      // The same picture twice is caught here, before anything is sent.
+      try {
+        if (fingerprintDiff(await fingerprint(front), await fingerprint(side)) < SAME_PHOTO_DIFF) return toast(t('bodyProblem').same_view, true);
+      } catch { /* cannot read the image here: the AI check below still runs */ }
       const weight = weights.length && weights[weights.length - 1].date >= addDays(today, -3) ? num(weights[weights.length - 1].value) : null;
       const prev = [...photos].reverse().find((p) => p.analysis);
       try {
@@ -232,7 +238,7 @@ export async function renderProgress(params) {
           }),
         );
       } catch (e) {
-        toast(aiErrorText(e, 'errUnusableBody'), true);
+        toast(e?.code === 'unusable' && t('bodyProblem')[e.detail] ? t('bodyProblem')[e.detail] : aiErrorText(e, 'errUnusableBody'), true);
       }
     });
   });

@@ -28,7 +28,7 @@ const REPLIES = {
     { name: 'Chicken breast', grams: 200, calories: 330, protein: 62, carbs: 0, fat: 7 },
     { name: 'Rice', grams: 250, calories: 325, protein: 6, carbs: 70, fat: 1 },
   ] },
-  body: (prev) => ({ usable: true, body_fat_pct: prev ? 19 : 20, body_fat_low: 17, body_fat_high: 23, muscularity: 4, confidence: 'medium',
+  body: (prev) => ({ usable: true, photo_problem: 'none', body_fat_pct: prev ? 19 : 20, body_fat_low: 17, body_fat_high: 23, muscularity: 4, confidence: 'medium',
     summary: 'Good shoulder development.', regions: [{ area: 'Waist', note: 'Some fat at the lower abdomen.' }],
     comparison: prev ? 'Waist looks slightly tighter.' : '' }),
 };
@@ -50,13 +50,14 @@ const REPLIES = {
   // Local mode: no Supabase key.
   await page.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export const SUPABASE_URL = ''; export const SUPABASE_ANON_KEY = ''; export const REAL_PHOTOS_OK = false;" }));
   const aiCalls = [];
+  let bodyOverride = null; // a canned 'photos not usable' reply for one call
   await page.route('**/api/ai', async (route) => {
     const body = route.request().postDataJSON();
     const sys = body.systemInstruction.parts[0].text;
     const hasPrev = body.contents[0].parts.some((p) => p.text && p.text.startsWith('Previous photos'));
     const kind = sys.includes('meal photo') ? 'meal' : 'body';
     aiCalls.push(kind);
-    const reply = kind === 'body' ? REPLIES.body(hasPrev) : REPLIES[kind];
+    const reply = kind === 'body' ? (bodyOverride || REPLIES.body(hasPrev)) : REPLIES[kind];
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(reply) }] } }] }) });
   });
 
@@ -102,6 +103,15 @@ const REPLIES = {
   });
   const photo = path.join(SHOTS, '_photo.png');
   fs.writeFileSync(photo, Buffer.from(png, 'base64'));
+  const png2 = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 600; c.height = 800;
+    const g = c.getContext('2d');
+    g.fillStyle = '#6a9'; g.fillRect(0, 0, 600, 800); g.fillStyle = '#222'; g.fillRect(250, 100, 120, 650);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  const photo2 = path.join(SHOTS, '_photo2.png');
+  fs.writeFileSync(photo2, Buffer.from(png2, 'base64'));
   await page.evaluate(() => localStorage.setItem('coach-talya.settings', JSON.stringify({ lang: 'en' })));
   await page.reload();
 
@@ -455,9 +465,23 @@ const REPLIES = {
   await page.click('.subnav a[href="#progress"]');
   await page.locator('#phase-compare').waitFor();
   check((await page.locator('#w-form ~ svg.chart').count()) === 0, 'no weight chart from a single weigh-in');
+  // The same picture as front and side is refused before anything is sent.
+  const callsBefore = aiCalls.length;
+  await page.locator('#front-file').setInputFiles(photo);
+  await page.locator('#side-file').setInputFiles(photo);
+  await page.click('#photo-analyze');
+  await waitText('.toast', 'same photo');
+  check(aiCalls.length === callsBefore && !(await page.locator('#scan-save').count()), 'front = side refused without calling the AI');
+  // A statue (the AI says not a real person) gets a clear reason and no estimate.
+  bodyOverride = { ...REPLIES.body(false), usable: false, photo_problem: 'not_real_person' };
+  await page.locator('#side-file').setInputFiles(photo2);
+  await page.click('#photo-analyze');
+  await waitText('.toast', 'real person');
+  check(!(await page.locator('#scan-save').count()), 'not a real person: refused with the reason, nothing to save');
+  bodyOverride = null;
   for (let i = 0; i < 2; i++) {
     await page.locator('#front-file').setInputFiles(photo);
-    await page.locator('#side-file').setInputFiles(photo);
+    await page.locator('#side-file').setInputFiles(photo2);
     await page.click('#photo-analyze');
     await page.locator('#scan-save').waitFor();
     if (i === 1) check((await text('#photo-result .comparison')).includes('tighter'), 'second photo check-in compares with the first');
@@ -513,12 +537,12 @@ const REPLIES = {
   await shot('13-logger-he');
 
   check((await page.evaluate(async () => (await import('/js/i18n.js')).missingKeys())).length === 0, 'every text exists in English and Hebrew');
-  check(JSON.stringify(aiCalls) === JSON.stringify(['meal', 'body', 'body']), 'AI called once per action: ' + aiCalls.join(','));
+  check(JSON.stringify(aiCalls) === JSON.stringify(['meal', 'body', 'body', 'body']), 'AI called once per action (the refused statue included, the duplicate photo not): ' + aiCalls.join(','));
   check(errors.length === 0, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 
   await browser.close();
   server.close();
-  fs.rmSync(photo);
+  fs.rmSync(photo); fs.rmSync(photo2);
   fs.rmSync(tcxFile);
   console.log('\nall passed');
 })().catch(async (e) => {

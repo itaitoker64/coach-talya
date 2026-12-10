@@ -91,6 +91,22 @@ export async function downscale(file, edge = 1024, quality = 0.82) {
   return new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', quality));
 }
 
+/** 16×16 grey thumbnail of a photo, for telling whether two photos are the same picture. */
+export async function fingerprint(blob) {
+  const src = await createImageBitmap(blob);
+  const c = document.createElement('canvas');
+  c.width = c.height = 16;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(src, 0, 0, 16, 16);
+  const px = g.getImageData(0, 0, 16, 16).data;
+  const out = new Array(256);
+  for (let i = 0; i < 256; i++) out[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+  return out;
+}
+
+/** Mean difference (0–255) between two fingerprints. Re-saved copies of one photo stay under ~3. */
+export const fingerprintDiff = (a, b) => a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length;
+
 export const blobToDataUrl = (blob) =>
   new Promise((resolve, reject) => {
     const r = new FileReader();

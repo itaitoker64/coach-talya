@@ -118,6 +118,14 @@ const en = {
   // errors
   errUnusableMeal: "Couldn't see food in this photo. Try again from above, in good light.",
   errUnusableBody: "Couldn't see the body clearly. Front and side, good light, fitted clothes.",
+  bodyProblem: {
+    not_real_person: 'These don’t look like photos of a real person (a statue, drawing or screen?). Use real photos of yourself.',
+    different_people: 'The two photos seem to show different people. Use a front and a side photo of the same person.',
+    same_view: 'Front and side are the same photo. Take one from the front and one from the side.',
+    wrong_views: 'Use one photo from the front and one from the side (profile), in that order.',
+    unclear: 'The photos are too dark, blurred or far away. Good light, closer, the whole torso in frame.',
+    no_torso: 'The torso isn’t visible. Fitted clothes, the whole torso in frame.',
+  },
   errPasscode: 'The AI passcode is missing or wrong. Set it in Profile.',
   errNetwork: 'No connection. Check the internet and try again.',
   errServer: 'The AI service failed',
@@ -391,6 +399,14 @@ const he = {
 
   errUnusableMeal: 'לא זיהיתי אוכל בתמונה. נסו שוב מלמעלה ובתאורה טובה.',
   errUnusableBody: 'לא הצלחתי לראות את הגוף בבירור. מקדימה ומהצד, תאורה טובה, בגדים צמודים.',
+  bodyProblem: {
+    not_real_person: 'נראה שאלה לא תמונות של אדם אמיתי (פסל, ציור או מסך?). השתמשו בתמונות אמיתיות שלכם.',
+    different_people: 'נראה ששתי התמונות של אנשים שונים. צריך תמונה מקדימה ותמונה מהצד של אותו אדם.',
+    same_view: 'התמונה מקדימה והתמונה מהצד זהות. צלמו אחת מקדימה ואחת מהצד.',
+    wrong_views: 'צריך תמונה אחת מקדימה ואחת מהצד (פרופיל), בסדר הזה.',
+    unclear: 'התמונות חשוכות, מטושטשות או רחוקות מדי. תאורה טובה, קרוב יותר, כל פלג הגוף העליון בתמונה.',
+    no_torso: 'פלג הגוף העליון לא נראה. בגדים צמודים, וכל פלג הגוף העליון בתמונה.',
+  },
   errPasscode: 'קוד הגישה ל-AI חסר או שגוי. אפשר להגדיר אותו בפרופיל.',
   errNetwork: 'אין חיבור. בדקו את האינטרנט ונסו שוב.',
   errServer: 'שירות ה-AI נכשל',
