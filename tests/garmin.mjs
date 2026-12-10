@@ -29,8 +29,12 @@ function fakeGarmin({ tokenStatus = 200, fail = {}, activities = [ACTIVITY] } = 
     if (u.pathname.endsWith('/personal-api-key/token')) return tokenStatus === 200 ? reply(200, jwt(NOW.getTime() / 1000 + 86400) + '\n') : reply(tokenStatus, 'no');
     for (const [k, s] of Object.entries(fail)) if (u.pathname.includes(k)) return reply(s, { error: 'x' });
     if (u.pathname.includes('/activitylist-service/')) return reply(200, Number(u.searchParams.get('start')) ? [] : activities);
-    if (u.pathname.includes('/v2/dailysummaries')) return reply(200, [{ calendarDate: '2026-12-09', restingHeartRate: 48, totalSteps: 11234, averageStressLevel: 27, moderateIntensityMinutes: 20, vigorousIntensityMinutes: 15 }]);
-    if (u.pathname.includes('/stats/steps/daily/')) return reply(200, [{ calendarDate: '2026-12-08', totalSteps: 9000 }, { calendarDate: '2026-12-09', totalSteps: 11234 }]);
+    // Shape as the Personal API returned it live on 2026-12-10 (values invented).
+    if (u.pathname.includes('/v2/dailysummaries')) return reply(200, { data: [
+      { calendarDate: '2026-12-08', movement: { steps: 9000 }, heartRate: { restingValue: null } },
+      { calendarDate: '2026-12-09', heartRate: { restingValue: 48, minValue: 45, maxValue: 160 }, movement: { steps: 11234, floorsAscended: 4 },
+        stress: { avgLevel: 27 }, bodyBattery: { latestValue: 61, maxValue: 88 }, intensityMinutes: { moderate: 20, vigorous: 15, goal: 150 } },
+    ] });
     if (u.pathname.includes('/dailySleepSummariesByDate')) return reply(200, [{ dailySleepDTO: { calendarDate: '2026-12-10', sleepTimeSeconds: 26400, sleepScores: { overall: { value: 81 } } } }]);
     if (u.pathname.includes('/hrv-service/hrv/daily/')) return reply(200, { hrvSummaries: [{ calendarDate: '2026-12-10', lastNightAvg: 62, status: 'BALANCED' }] });
     if (u.pathname.includes('/weight-service/')) return reply(200, { dailyWeightSummaries: [{ summaryDate: '2026-12-10', allWeightMetrics: [{ samplePk: 555, calendarDate: '2026-12-10', weight: 80400, timestampGMT: 1796882400000 }] }] });
@@ -126,7 +130,11 @@ test('daily metrics: one row per day and metric, source + timestamps + raw on ea
     const m = Object.fromEntries(pulled.metrics.map((r) => [`${r.date}|${r.metric}`, r]));
     assert.equal(m['2026-12-09|resting_hr'].value, 48);
     assert.equal(m['2026-12-09|steps'].value, 11234);
-    assert.equal(m['2026-12-08|steps'].value, 9000, 'steps endpoint fills days the daily summary lacks');
+    assert.equal(m['2026-12-08|steps'].value, 9000);
+    assert.equal(m['2026-12-08|resting_hr'], undefined, 'a null reading makes no row');
+    assert.equal(m['2026-12-09|stress_avg'].value, 27);
+    assert.equal(m['2026-12-09|body_battery'].value, 61);
+    assert.ok(!g.calls.some((c) => c.path.includes('/stats/steps/')), 'no call to the steps endpoint (400 live)');
     assert.equal(m['2026-12-09|intensity_minutes'].value, 50, 'moderate + 2 × vigorous');
     assert.equal(m['2026-12-10|sleep_sec'].value, 26400);
     assert.equal(m['2026-12-10|sleep_score'].value, 81);
@@ -219,6 +227,14 @@ test('not connected: nothing called', async () => {
   const r = await G.syncAthlete(fakeDb(), A, { fetchImpl: g.fetchImpl, now: NOW });
   assert.equal(r.error, 'not_connected');
   assert.equal(g.calls.length, 0);
+});
+
+test('synced before but no daily metric ever stored: backfill the full window again', async () => {
+  const d = seeded();
+  d.t.integrations[0].last_sync_at = '2026-12-10T08:00:00.000Z';
+  const r = await G.syncAthlete(d, A, { fetchImpl: fakeGarmin().fetchImpl, now: NOW });
+  assert.deepEqual(r.window, { from: '2026-11-10', to: '2026-12-10' });
+  assert.ok(d.t.daily_metrics.length > 0);
 });
 
 for (const [name, fn] of tests) {

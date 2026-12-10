@@ -95,3 +95,22 @@ Every row says where it came from, when it was measured, when it was synced, and
 - First real sync: check `sync_runs.details.shapes` against the mapping in `api/_lib/garmin.js`.
 - Confirm the Personal API's rate limits and whether it covers recovery HR and HRV on the Forerunner 970.
 - Decide whether to apply to the Developer Program (needs a public site and privacy policy).
+
+
+## First live sync — 2026-12-10
+
+Ran against Itay's real account (Forerunner 970). Result: `partial`.
+
+- **Activities:** 9 stored, none unmapped. The list fields match the mapping (`activityId`, `startTimeGMT`, `startTimeLocal`,
+  `distance`, `duration`, `movingDuration`, `averageSpeed`, `averageHR`, `maxHR`, `activityTrainingLoad`,
+  `aerobicTrainingEffect`, `anaerobicTrainingEffect`, `activityType.typeKey`). Not in the list: cadence, VO2max, laps —
+  those need the FIT file. `hrTimeInZone_1..5` is present and kept in `raw`.
+- **Daily summaries:** returned as `{ data: [{ calendarDate, heartRate: { restingValue }, movement: { steps }, stress: { avgLevel },
+  bodyBattery: {...}, intensityMinutes: { moderate, vigorous } }] }` — nested, not the flat Garmin Connect names. The
+  first mapping read none of it (0 metrics). Fixed; the next sync backfills 30 days because no metric was stored.
+- **Steps endpoint** (`/usersummary-service/stats/steps/daily/…`): HTTP 400. Dropped — steps come in the daily summaries.
+- **Sleep:** an array of daily sleep objects (`sleepTimeSeconds`, `deepSleepSeconds`, …); the sampled element was empty,
+  so the shape log now describes the fullest element and prints `null` instead of `object`.
+- **HRV** (`/hrv-service/hrv/daily/{from}/{to}`): empty body. Fallback added, **unverified**: the per-night
+  `/hrv-service/hrv/{date}` for the last 3 nights; its result is logged in `shapes` as `hrv@<date>`.
+- **Weight:** no weigh-ins in Garmin (`dailyWeightSummaries: []`).

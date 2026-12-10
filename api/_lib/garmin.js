@@ -28,7 +28,7 @@ export function pick(obj, ...keys) {
   }
   return null;
 }
-const num = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+const num = (v) => (v && typeof v === 'object' && 'value' in v ? num(v.value) : v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 const isoDay = (d) => d.toISOString().slice(0, 10);
 export const addDaysIso = (iso, n) => isoDay(new Date(Date.parse(iso + 'T12:00:00Z') + n * 86400000));
 
@@ -73,10 +73,16 @@ export function client(token, fetchImpl = fetch) {
 
 /** Field names present (no values), for the sync log. */
 export function shapeOf(v, depth = 0) {
-  if (Array.isArray(v)) return v.length ? [shapeOf(v[0], depth)] : [];
-  if (v && typeof v === 'object') {
+  if (v === null || v === undefined) return 'null';
+  if (Array.isArray(v)) {
+    if (!v.length) return [];
+    // Describe the fullest element: the first day in a range is often empty (watch not worn yet).
+    const filled = (o) => (o && typeof o === 'object' ? Object.values(o).filter((x) => x !== null && x !== undefined).length : 0);
+    return [shapeOf(v.reduce((best, x) => (filled(x) > filled(best) ? x : best), v[0]), depth)];
+  }
+  if (typeof v === 'object') {
     if (depth >= 2) return Object.keys(v).sort();
-    return Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k] && typeof v[k] === 'object' ? shapeOf(v[k], depth + 1) : typeof v[k]]));
+    return Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k] && typeof v[k] === 'object' ? shapeOf(v[k], depth + 1) : v[k] === null ? 'null' : typeof v[k]]));
   }
   return typeof v;
 }
@@ -148,13 +154,16 @@ export function mapDailies({ dailies, steps, sleep, hrv }, syncedAt) {
     if (!date || (value == null && !valueText)) return;
     rows.push({ date: String(date).slice(0, 10), metric, value, value_text: valueText, source: 'garmin', measured_at: measuredAt, synced_at: syncedAt, sync_status: 'synced', external_id: '', raw });
   };
-  for (const d of asList(dailies, 'dailySummaries', 'summaries')) {
+  // Personal API (seen live 2026-12-10): { data: [{ calendarDate, heartRate: { restingValue }, movement: { steps },
+  // stress: { avgLevel }, bodyBattery: { latestValue, maxValue }, intensityMinutes: { moderate, vigorous } }] }.
+  // The flat Garmin Connect names stay as fallbacks.
+  for (const d of asList(dailies, 'data', 'dailySummaries', 'summaries')) {
     const date = pick(d, 'calendarDate', 'summaryDate');
-    add(date, 'resting_hr', num(pick(d, 'restingHeartRate', 'restingHeartRateInBeatsPerMinute')), d);
-    add(date, 'steps', num(pick(d, 'totalSteps', 'steps')), d);
-    add(date, 'stress_avg', num(pick(d, 'averageStressLevel')), d);
-    add(date, 'body_battery', num(pick(d, 'bodyBatteryMostRecentValue', 'bodyBatteryHighestValue')), d);
-    const im = num(pick(d, 'moderateIntensityMinutes')), iv = num(pick(d, 'vigorousIntensityMinutes'));
+    add(date, 'resting_hr', num(pick(d, 'heartRate.restingValue', 'restingHeartRate', 'restingHeartRateInBeatsPerMinute')), d);
+    add(date, 'steps', num(pick(d, 'movement.steps', 'totalSteps', 'steps')), d);
+    add(date, 'stress_avg', num(pick(d, 'stress.avgLevel', 'averageStressLevel')), d);
+    add(date, 'body_battery', num(pick(d, 'bodyBattery.latestValue', 'bodyBattery.maxValue', 'bodyBatteryMostRecentValue', 'bodyBatteryHighestValue')), d);
+    const im = num(pick(d, 'intensityMinutes.moderate', 'moderateIntensityMinutes')), iv = num(pick(d, 'intensityMinutes.vigorous', 'vigorousIntensityMinutes'));
     if (im != null || iv != null) add(date, 'intensity_minutes', (im || 0) + 2 * (iv || 0), d);
   }
   const haveSteps = new Set(rows.filter((r) => r.metric === 'steps').map((r) => r.date));
@@ -164,11 +173,12 @@ export function mapDailies({ dailies, steps, sleep, hrv }, syncedAt) {
   }
   for (const s of asList(sleep, 'dailySleepDTOs', 'sleepSummaries')) {
     const d = s.dailySleepDTO || s;
-    const date = pick(d, 'calendarDate');
+    const date = pick(d, 'calendarDate', 'sleepNeed.calendarDate');
     add(date, 'sleep_sec', num(pick(d, 'sleepTimeSeconds', 'durationInSeconds')), s, toIso(null, pick(d, 'sleepEndTimestampGMT')));
     add(date, 'sleep_score', num(pick(d, 'sleepScores.overall.value', 'overallSleepScore.value', 'sleepScore')), s);
   }
-  for (const h of asList(hrv, 'hrvSummaries')) {
+  for (const h0 of asList(hrv, 'hrvSummaries')) {
+    const h = h0?.hrvSummary || h0;
     const date = pick(h, 'calendarDate');
     add(date, 'hrv_ms', num(pick(h, 'lastNightAvg', 'lastNight')), h);
     const status = pick(h, 'status');
@@ -203,13 +213,14 @@ export function mapWeights(w, syncedAt) {
  */
 export async function pull(get, { from, to }, syncedAt) {
   const shapes = {}, errors = [];
-  const call = async (name, path, params) => {
+  const call = async (name, path, params, { quiet = false } = {}) => {
     try {
       const v = await get(path, params);
       shapes[name] = shapeOf(v);
       return v;
     } catch (e) {
-      errors.push({ endpoint: name, status: e.status || 0, error: e.message });
+      if (quiet) shapes[name] = `failed ${e.status || 0}`;
+      else errors.push({ endpoint: name, status: e.status || 0, error: e.message });
       return null;
     }
   };
@@ -220,13 +231,26 @@ export async function pull(get, { from, to }, syncedAt) {
     acts.push(...list);
     if (list.length < 100) break;
   }
-  const [dailies, steps, sleep, hrv, weight] = [
+  // Steps come inside the daily summaries; the separate steps endpoint answered 400 on the Personal API.
+  const steps = null;
+  const [dailies, sleep, weight] = [
     await call('dailies', '/usersummary-service/v2/dailysummaries', { startDate: from, endDate: to }),
-    await call('steps', `/usersummary-service/stats/steps/daily/${from}/${to}`),
     await call('sleep', '/sleep-service/sleep/dailySleepSummariesByDate', { startDate: from, endDate: to }),
-    await call('hrv', `/hrv-service/hrv/daily/${from}/${to}`),
     await call('weight', `/weight-service/weight/range/${from}/${to}`, { includeAll: true }),
   ];
+  let hrv = await call('hrv', `/hrv-service/hrv/daily/${from}/${to}`);
+  const hrvFailed = errors.some((e) => e.endpoint === 'hrv');
+  if (!hrvFailed && !asList(hrv, 'hrvSummaries').some((h) => h && Object.keys(h).length)) {
+    // The range call came back empty live. Unverified fallback: the per-night endpoint, last 3 nights.
+    const nights = [];
+    for (let i = 0; i < 3; i++) {
+      const day = addDaysIso(to, -i);
+      if (day < from) break;
+      const v = await call(`hrv@${day}`, `/hrv-service/hrv/${day}`, undefined, { quiet: true });
+      if (v) nights.push(v);
+    }
+    if (nights.length) hrv = nights;
+  }
   return {
     activities: acts.map((a) => mapActivity(a, syncedAt)),
     metrics: mapDailies({ dailies, steps, sleep, hrv }, syncedAt),
@@ -324,7 +348,10 @@ export async function syncAthlete(d, athleteId, { fetchImpl = fetch, now = new D
   }
 
   const to = isoDay(now);
-  const from = integ.last_sync_at ? addDaysIso(integ.last_sync_at.slice(0, 10), -2) : addDaysIso(to, -backfillDays);
+  // Incremental after the first sync — unless no daily metric has ever been stored (e.g. the first live sync
+  // ran before the daily-summary mapping matched Garmin's format), then backfill again.
+  const anyMetric = integ.last_sync_at ? (await d.select('daily_metrics', `select=id&athlete_id=eq.${athleteId}&source=eq.garmin&limit=1`)).length > 0 : false;
+  const from = integ.last_sync_at && anyMetric ? addDaysIso(integ.last_sync_at.slice(0, 10), -2) : addDaysIso(to, -backfillDays);
   const pulled = await pull(client(token, fetchImpl), { from, to }, startedAt);
   if (pulled.errors.some((e) => e.status === 401)) {
     // Token revoked mid-way (key deleted): drop the cached token so the next run re-exchanges the key.
@@ -337,7 +364,7 @@ export async function syncAthlete(d, athleteId, { fetchImpl = fetch, now = new D
     await finish('error', { status: 'error', last_error: 'store_failed' }, { window: { from, to }, shapes: pulled.shapes, errors: [...pulled.errors, { endpoint: 'store', error: String(e.message).slice(0, 300) }] });
     return { ok: false, error: 'store_failed' };
   }
-  const allFailed = pulled.errors.length >= 6;
+  const allFailed = pulled.errors.length >= 5; // activities, dailies, sleep, weight, hrv
   const status = allFailed ? 'error' : pulled.errors.length ? 'partial' : 'ok';
   await finish(status, {
     status: allFailed ? 'error' : 'connected',
