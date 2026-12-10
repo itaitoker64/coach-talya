@@ -6,17 +6,17 @@ import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, macroBars, toast, num, ltr, fmt } from '../ui.js';
 import { renderHabitsCard } from './challenges.js';
 
-export const KIND_ICON = { strength: 'training', hybrid: 'training', run_intervals: 'run', run_easy: 'run', recovery: 'progress' };
+export const KIND_ICON = { strength: 'training', hybrid: 'training', run_intervals: 'run', run_easy: 'run', recovery: 'leaf' };
 
-export function workoutCard(item, { compact = false } = {}) {
+export function workoutCard(item, { compact = false, hero = false } = {}) {
   const tpl = item.template;
   const status = itemStatus(item);
   const name = tpl ? nameOf(tpl) : item.session?.workout_name || '';
   const href = item.session ? `#workout?s=${item.session.id}` : `#workout?w=${tpl.id}&d=${item.date}`;
   const statusLabel = t('sessionStatus')[status];
-  return `<div class="workout-card status-${status}" data-date="${item.date}" data-w="${tpl?.id || ''}" data-s="${item.session?.id || ''}">
+  return `<div class="workout-card status-${status}${hero ? ' hero' : ''}" data-date="${item.date}" data-w="${tpl?.id || ''}" data-s="${item.session?.id || ''}">
       <a class="workout-main" href="${href}">
-        <span class="kind-icon">${icon(KIND_ICON[tpl?.kind] || 'training')}</span>
+        <span class="kind-icon kind-${esc(tpl?.kind || 'strength')}">${icon(KIND_ICON[tpl?.kind] || 'training')}</span>
         <span class="grow"><b>${esc(name)}</b>
           <span class="small muted">${esc(t('kind')[tpl?.kind] || '')}${item.movedFrom ? ` · ${esc(t('movedFrom', fmtDate(item.movedFrom, { weekday: 'short', day: 'numeric', month: 'numeric' })))}` : ''}</span></span>
         <span class="status-pill ${status}">${esc(statusLabel)}</span>
@@ -65,8 +65,9 @@ export async function renderToday() {
   const date = isoDate();
   const b = ctx.bundle;
   const uid = data.userId();
+  const weekStart = addDays(date, -new Date(`${date}T12:00:00`).getDay());
   const [items, meals, water, targets, weights] = await Promise.all([
-    itemsByDate(b, date, date),
+    itemsByDate(b, weekStart, addDays(weekStart, 6)),
     data.list('meal_logs', { athlete_id: uid, date }),
     data.list('hydration_logs', { athlete_id: uid, date }),
     targetsOn(date),
@@ -95,15 +96,17 @@ export async function renderToday() {
       <p class="muted">${esc(fmtDate(date))}</p>
     </header>
 
-    <section class="card">
-      <h2>${esc(t('todayWorkout'))}</h2>
-      ${todays.length ? todays.map((i) => workoutCard(i)).join('') : `<p class="muted">${esc(t('noWorkoutToday'))}</p>`}
+    ${b ? weekStrip(items, weekStart, date) : ''}
+
+    <section class="card today-workout">
+      <h2 class="card-title"><span class="title-icon">${icon('training')}</span>${esc(t('todayWorkout'))}</h2>
+      ${todays.length ? todays.map((i, n) => workoutCard(i, { hero: n === 0 })).join('') : `<div class="empty-state">${icon('leaf')}<p class="muted">${esc(t('noWorkoutToday'))}</p></div>`}
     </section>
 
     <section class="card" id="habits"></section>
 
     <section class="card">
-      <div class="section-head"><h2>${esc(t('nutrition'))}</h2><a class="small" href="#nutrition">${esc(t('details'))}</a></div>
+      <div class="section-head"><h2 class="card-title"><span class="title-icon nutrition">${icon('nutrition')}</span>${esc(t('nutrition'))}</h2><a class="small" href="#nutrition">${esc(t('details'))}</a></div>
       ${macroBars(eaten, targets)}
       <div class="water-row">
         <span class="water-label">${icon('water')} <b>${ltr(`${(ml / 1000).toFixed(2)}${waterTarget ? ` / ${(waterTarget / 1000).toFixed(1)}` : ''}`)}</b> ${esc(t('liters'))}</span>
@@ -112,16 +115,16 @@ export async function renderToday() {
           <button class="btn small secondary add-water" data-ml="500">+500</button>
         </div>
       </div>
-      ${waterTarget ? `<div class="bar water"><i style="width:${Math.min(100, (ml / waterTarget) * 100)}%"></i></div>` : ''}
+      ${waterCups(ml, waterTarget)}
     </section>
 
     <section class="card">
-      <h2>${esc(t('quickActions'))}</h2>
+      <h2 class="card-title"><span class="title-icon bolt">${icon('bolt')}</span>${esc(t('quickActions'))}</h2>
       <div class="quick-grid">
-        <a class="quick" href="#nutrition?add=1">${icon('camera')}<span>${esc(t('logMeal'))}</span></a>
-        <a class="quick" href="#training">${icon('training')}<span>${esc(t('viewWeek'))}</span></a>
-        <button class="quick" id="q-weight">${icon('scale')}<span>${esc(weighedToday ? t('weighedToday', fmt(lastWeight.value)) : t('recordWeight'))}</span></button>
-        <button class="quick add-water" data-ml="250">${icon('water')}<span>${esc(t('addWater'))}</span></button>
+        <a class="quick q-meal" href="#nutrition?add=1">${icon('camera')}<span>${esc(t('logMeal'))}</span></a>
+        <a class="quick q-week" href="#training">${icon('training')}<span>${esc(t('viewWeek'))}</span></a>
+        <button class="quick q-weight" id="q-weight">${icon('scale')}<span>${esc(weighedToday ? t('weighedToday', fmt(lastWeight.value)) : t('recordWeight'))}</span></button>
+        <button class="quick q-water add-water" data-ml="250">${icon('water')}<span>${esc(t('addWater'))}</span></button>
       </div>
       <form id="weight-form" class="inline-form" hidden>
         <input name="w" type="number" inputmode="decimal" step="0.1" min="30" max="300" required placeholder="${esc(t('weightKg'))}" value="${lastWeight ? esc(lastWeight.value) : ''}">
@@ -151,6 +154,31 @@ export async function renderToday() {
     toast(t('saved'));
     ctx.rerender();
   });
+}
+
+/** Sun–Sat strip: one dot per day, coloured by the planned workout's kind; a tick once done. */
+function weekStrip(items, weekStart, today) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  return `<div class="week-strip" aria-hidden="true">${days
+    .map((d) => {
+      const list = items.get(d) || [];
+      const first = list[0];
+      const done = list.length && list.every((i) => ['completed', 'skipped'].includes(itemStatus(i))) && list.some((i) => itemStatus(i) === 'completed');
+      const kind = first?.template?.kind || '';
+      return `<div class="wd${d === today ? ' today' : ''}${d < today ? ' past' : ''}">
+          <span class="wd-name">${esc(fmtDate(d, { weekday: 'narrow' }))}</span>
+          <span class="wd-num">${esc(String(+d.slice(8)))}</span>
+          <span class="wd-dot ${kind ? `kind-${esc(kind)}` : 'rest'}${done ? ' done' : ''}">${done ? icon('check') : kind ? icon(KIND_ICON[kind] || 'training') : ''}</span>
+        </div>`;
+    })
+    .join('')}</div>`;
+}
+
+/** Water as glasses of 250 ml (decorative — the litres are printed above). */
+function waterCups(ml, target) {
+  const total = Math.min(16, Math.max(4, Math.round((target || 2000) / 250)));
+  const full = Math.min(total, Math.floor(ml / 250));
+  return `<div class="cups" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<span class="cup${i < full ? ' full' : ''}"></span>`).join('')}</div>`;
 }
 
 /** One weight per day: today's entry replaces an earlier one from the same day. */

@@ -158,6 +158,7 @@ const ICONS = {
   upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
   box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  leaf: '<path d="M5 21c0-9 5-15 15-16-1 10-7 15-15 16zM5 21l7-7"/>',
 };
 export const icon = (name) =>
   `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
@@ -169,27 +170,50 @@ export function confirmDialog(msg) {
   return Promise.resolve(window.confirm(msg));
 }
 
-/** Macro progress — never red: food is information, not failure. */
+/** Progress ring (decorative: the numbers are always printed next to it). pct 0–100. */
+export function ring(pct, cls = '', size = 120, stroke = 12) {
+  const r = (size - stroke) / 2;
+  const len = 2 * Math.PI * r;
+  const p = Math.max(0, Math.min(100, pct || 0));
+  return `<svg class="ring ${cls}" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true">
+      <circle class="ring-track" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}"/>
+      ${p > 0 ? `<circle class="ring-fill" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" stroke-dasharray="${((len * p) / 100).toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>` : ''}
+    </svg>`;
+}
+
+/** Macro progress — never red: food is information, not failure. Calories as a ring, macros as bars. */
 export function macroBars(eaten, targets) {
   const rows = [
-    ['calories', t('calories'), t('kcal')],
     ['protein', t('protein'), t('g')],
     ['carbs', t('carbs'), t('g')],
     ['fat', t('fat'), t('g')],
   ];
-  return `<div class="macros">${rows
+  const val = (k) => {
+    const e = Math.round(num(eaten[k]));
+    const tg = Math.round(num(targets?.[k]));
+    const pct = tg ? Math.min(100, (e / tg) * 100) : 0;
+    const diff = tg - e;
+    const note = tg ? (diff >= 0 ? t('left', diff) : t('aboveTarget', -diff)) : '';
+    return { e, tg, pct, note };
+  };
+  const c = val('calories');
+  return `<div class="macros">
+      <div class="macro calories">
+        <div class="ring-box">${ring(c.pct, 'calories', 132, 13)}
+          <div class="ring-center"><span class="small muted">${esc(t('calories'))}</span><b>${ltr(`${c.e}${c.tg ? ` / ${c.tg}` : ''}`)} <small>${esc(t('kcal'))}</small></b></div>
+        </div>
+        ${c.note ? `<div class="small muted center">${esc(c.note)}</div>` : ''}
+      </div>
+      <div class="macro-list">${rows
     .map(([k, label, unit]) => {
-      const e = Math.round(num(eaten[k]));
-      const tg = Math.round(num(targets?.[k]));
-      const pct = tg ? Math.min(100, (e / tg) * 100) : 0;
-      const diff = tg - e;
-      const note = tg ? (diff >= 0 ? t('left', diff) : t('aboveTarget', -diff)) : '';
+      const m = val(k);
       return `<div class="macro ${k}">
-          <div class="macro-top"><span>${esc(label)}</span><b>${ltr(`${e}${tg ? ` / ${tg}` : ''}`)} <small>${esc(unit)}</small></b></div>
-          ${tg ? `<div class="bar"><i style="width:${pct}%"></i></div><div class="small muted">${esc(note)}</div>` : ''}
+          <div class="macro-top"><span><i class="dot-key"></i>${esc(label)}</span><b>${ltr(`${m.e}${m.tg ? ` / ${m.tg}` : ''}`)} <small>${esc(unit)}</small></b></div>
+          ${m.tg ? `<div class="bar"><i style="width:${m.pct}%"></i></div><div class="small muted">${esc(m.note)}</div>` : ''}
         </div>`;
     })
-    .join('')}</div>`;
+    .join('')}</div>
+    </div>`;
 }
 
 /**
@@ -212,12 +236,18 @@ export function lineChart(series, { band = null, unit = '', height = 160, fmtX, 
   const bandSvg = band && band.length > 1
     ? `<polygon class="band" points="${band.map((b) => `${X(b.x)},${Y(b.hi)}`).join(' ')} ${[...band].reverse().map((b) => `${X(b.x)},${Y(b.lo)}`).join(' ')}"/>`
     : '';
+  const base = H - PB;
   const lines = series.map((s) => {
     const p = [...s.points].sort((a, b) => a.x - b.x);
-    return `<polyline class="line ${s.cls || ''}" points="${p.map((q) => `${X(q.x)},${Y(q.y)}`).join(' ')}"/>` +
+    const area = series.length === 1 && !band
+      ? `<polygon class="area ${s.cls || ''}" points="${X(p[0].x)},${base} ${p.map((q) => `${X(q.x)},${Y(q.y)}`).join(' ')} ${X(p[p.length - 1].x)},${base}"/>`
+      : '';
+    return `${area}<polyline class="line ${s.cls || ''}" points="${p.map((q) => `${X(q.x)},${Y(q.y)}`).join(' ')}"/>` +
       (s.dots === false ? '' : p.map((q) => `<circle class="dot ${s.cls || ''}" cx="${X(q.x)}" cy="${Y(q.y)}" r="3.5"/>`).join(''));
   }).join('');
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">
+      <line class="grid" x1="${PL}" y1="${Y(y1)}" x2="${W - PR}" y2="${Y(y1)}"/>
+      <line class="grid" x1="${PL}" y1="${Y((y0 + y1) / 2)}" x2="${W - PR}" y2="${Y((y0 + y1) / 2)}"/>
       <line class="axis" x1="${PL}" y1="${H - PB}" x2="${W - PR}" y2="${H - PB}"/>
       <text class="tick" x="2" y="${Y(y1) + 4}">${esc(fmtY ? fmtY(y1) : fmt(y1))}${unit}</text>
       <text class="tick" x="2" y="${Y(y0) + 4}">${esc(fmtY ? fmtY(y0) : fmt(y0))}${unit}</text>
@@ -244,8 +274,8 @@ export function barChart(bars, { height = 140, fmtV = (v) => fmt(v) } = {}) {
     <line class="axis" x1="${PX}" y1="${H - PB}" x2="${W - PX}" y2="${H - PB}"/>
     ${bars.map((b, i) => {
       const cx = PX + slot * i + slot / 2;
-      const out = b.max != null ? `<rect class="col-max" x="${cx - bw / 2}" y="${Y(b.max)}" width="${bw}" height="${H - PB - Y(b.max)}" rx="3"/>` : '';
-      const bar = b.value != null ? `<rect class="col ${b.cls || ''}" x="${cx - bw / 2}" y="${Y(b.value)}" width="${bw}" height="${Math.max(0, H - PB - Y(b.value))}" rx="3"/>
+      const out = b.max != null ? `<rect class="col-max" x="${cx - bw / 2}" y="${Y(b.max)}" width="${bw}" height="${H - PB - Y(b.max)}" rx="6"/>` : '';
+      const bar = b.value != null ? `<rect class="col ${b.cls || ''}" x="${cx - bw / 2}" y="${Y(b.value)}" width="${bw}" height="${Math.max(0, H - PB - Y(b.value))}" rx="6"/>
         <text class="val" x="${cx}" y="${Y(Math.max(b.value, b.max ?? 0)) - 4}" text-anchor="middle">${esc(fmtV(b.value))}</text>` : '';
       return `${out}${bar}<text class="tick" x="${cx}" y="${H - 6}" text-anchor="middle">${esc(b.label)}</text>`;
     }).join('')}

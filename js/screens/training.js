@@ -4,7 +4,7 @@ import { itemsByDate, weekOf, phaseOf, startOfWeek } from '../program.js';
 import { isoDate, addDays } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, numOrNull, statusChip } from '../ui.js';
-import { workoutCard } from './today.js';
+import { workoutCard, KIND_ICON } from './today.js';
 
 const STATUSES = ['approved', 'provisional', 'missing'];
 const METHODS = ['straight', 'superset', 'pyramid', 'top_backoff', 'explosive', 'time_interval', 'distance_interval', 'mobility'];
@@ -63,7 +63,7 @@ export async function renderTraining(params) {
     <section class="card">
       <h2>${esc(t('weeklyWorkouts'))}</h2>
       ${b.templates.map((w) => `<a class="list-row" href="#plan-workout?id=${w.id}">
-          <span class="kind-icon">${icon(w.kind.startsWith('run') ? 'run' : 'training')}</span>
+          <span class="kind-icon kind-${esc(w.kind)}">${icon(KIND_ICON[w.kind] || 'training')}</span>
           <span class="grow"><b>${esc(nameOf(w))}</b> ${statusChip(w.status)}
             <span class="small muted">${esc(w.weekdays.map((d) => t('weekdays')[d]).join(' · ') || t('unscheduled'))}</span></span>
           ${icon(document.dir === 'rtl' ? 'chevronL' : 'chevronR')}

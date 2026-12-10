@@ -20,6 +20,7 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   Regenerate `supabase/setup_all.sql` (all migrations concatenated, checked by `tests/content.mjs`) — that is the one file the user pastes into the SQL Editor. Test it on a local Postgres with the auth stub before handing it over.
 - Every user-facing string goes in `js/i18n.js` in **both** `en` and `he`. Hebrew is RTL: logical CSS properties,
   and wrap numbers that mix with text in `<bdi dir="ltr">` (`ltr()` in `ui.js`).
+- **Design (direction A, chosen 2026-12-10):** light, calm, visual — tokens at the top of `styles.css` (green accent `#1f6f5c`, one colour per workout kind: `--run`, `--strength`, `--recovery`), Heebo font, calories as a ring (`ring()` in `ui.js`), week strip and water glasses on Today. Use the tokens, never new hex values; no red for food.
 - When adding a file the app loads, add it to `SHELL` in `sw.js` and bump `CACHE`.
 - Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs`, `node tests/e2e-analytics.cjs` (sample data, test-only), `node tests/garmin.mjs` + `node tests/garmin-handler.mjs` (fake Garmin) and `node --check` on changed JS. Look at the screenshots in both languages
   before claiming a UI change works. Real Gemini was tested live on 2026-12-10 with public test images only
