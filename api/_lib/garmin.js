@@ -61,7 +61,8 @@ export function tokenStillGood(secret, now = Date.now()) {
 /** Binary download (activity FIT files). */
 export function downloader(token, fetchImpl = fetch) {
   return async function download(path) {
-    const r = await fetchImpl(GARMIN_BASE + path, { headers: { Accept: 'application/octet-stream', Authorization: `Bearer ${token}` } });
+    const r = await fetchImpl(GARMIN_BASE + path, { headers: { Accept: '*/*', Authorization: `Bearer ${token}` } });
+    // Garmin answered 406 to Accept: application/octet-stream (live, 2026-12-10), so accept anything.
     if (!r.ok) throw new GarminError(`http_${r.status}`, r.status, path.split('/').slice(0, 3).join('/'));
     return Buffer.from(await r.arrayBuffer());
   };
@@ -345,7 +346,10 @@ export async function store(d, athleteId, pulled) {
  * read is marked 'failed' with the reason and not retried.
  */
 export async function fetchDetails(d, athleteId, download, { limit = 6 } = {}) {
-  const todo = await d.select('activities', `select=id,external_id&athlete_id=eq.${athleteId}&source=eq.garmin&detail_status=eq.pending&order=start_time.desc&limit=${limit}`);
+  const q = (status, extra = '') =>
+    d.select('activities', `select=id,external_id&athlete_id=eq.${athleteId}&source=eq.garmin&detail_status=eq.${status}${extra}&order=start_time.desc&limit=${limit}`);
+  // Files that failed for a reason on our side (the 406 from a wrong Accept header) are tried again.
+  const todo = [...(await q('pending')), ...(await q('failed', '&detail_error=eq.http_406'))].slice(0, limit);
   const out = { done: 0, failed: 0, errors: [] };
   for (const a of todo) {
     try {

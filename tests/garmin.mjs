@@ -33,6 +33,8 @@ function fakeGarmin({ tokenStatus = 200, fail = {}, activities = [ACTIVITY] } = 
     });
     if (u.pathname.endsWith('/personal-api-key/token')) return tokenStatus === 200 ? reply(200, jwt(NOW.getTime() / 1000 + 86400) + '\n') : reply(tokenStatus, 'no');
     for (const [k, s] of Object.entries(fail)) if (u.pathname.includes(k)) return reply(s, { error: 'x' });
+    // Live Garmin answered 406 to Accept: application/octet-stream.
+    if (u.pathname.startsWith('/download-service/') && !/\*\/\*/.test(opts?.headers?.Accept || '')) return reply(406, '');
     if (u.pathname.startsWith('/download-service/files/activity/')) return reply(200, zip(`${u.pathname.split('/').pop()}_ACTIVITY.fit`, sampleFit()));
     if (u.pathname.includes('/activitylist-service/')) return reply(200, Number(u.searchParams.get('start')) ? [] : activities);
     // Shape as the Personal API returned it live on 2026-12-10 (values invented).
@@ -273,6 +275,18 @@ test('runs: unreadable file → failed with the reason, sync still ok; non-runs 
   assert.equal(d.t.activities.find((x) => x.external_id === '111').detail_status, 'none');
   assert.equal(g.calls.filter((c) => c.path.startsWith('/download-service/')).length, 1);
   assert.equal(d.t.sync_runs[0].details.fit.length, 1);
+});
+
+test('runs: a file that failed with 406 (old Accept header) is fetched again', async () => {
+  const d = seeded();
+  const g0 = fakeGarmin({ activities: [ACTIVITY], fail: { '/download-service/': 406 } });
+  await G.syncAthlete(d, A, { fetchImpl: g0.fetchImpl, now: NOW });
+  assert.equal(d.t.activities[0].detail_status, 'failed');
+  assert.equal(d.t.activities[0].detail_error, 'http_406');
+  const g = fakeGarmin({ activities: [ACTIVITY] });
+  await G.syncAthlete(d, A, { fetchImpl: g.fetchImpl, now: new Date('2026-12-10T20:00:00Z') });
+  assert.equal(d.t.activities[0].detail_status, 'done');
+  assert.equal(d.t.activities[0].laps.length, 8);
 });
 
 for (const [name, fn] of tests) {
