@@ -62,6 +62,8 @@ export async function renderWelcome() {
 export async function renderProfile(params) {
   const p = ctx.profile || {};
   const prog = ctx.bundle?.program;
+  const garmin = (await data.list('integrations', { athlete_id: data.userId(), provider: 'garmin' }))[0];
+  const gStatus = garmin?.status || 'not_connected';
   main().innerHTML = `
     <header class="page-head"><h1>${esc(t('navProfile'))}</h1>${data.mode === 'local' ? `<p class="notice small">${esc(t('localMode'))}</p>` : ''}</header>
     <form class="card" id="profile-form">
@@ -87,8 +89,8 @@ export async function renderProfile(params) {
 
     <section class="card">
       <h2>${esc(t('connections'))}</h2>
-      <div class="report-row"><span>${icon('watch')} Garmin Forerunner 970</span><span class="status-pill planned">${esc(t('garminStatus').not_connected)}</span></div>
-      <p class="muted small">${esc(t('garminPlanned'))}</p>
+      <div class="report-row"><span>${icon('watch')} Garmin Forerunner 970</span><span class="status-pill ${gStatus === 'connected' ? 'completed' : 'planned'}">${esc(t('garminStatus')[gStatus])}</span></div>
+      <p class="small"><a class="link" href="#progress-running">${esc(t('garminManage'))}</a></p>
     </section>
 
     <section class="card">

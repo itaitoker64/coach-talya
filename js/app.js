@@ -16,6 +16,7 @@ import { renderTrainingAnalytics, renderRunningAnalytics } from './screens/analy
 import { renderMobility } from './screens/mobility.js';
 import { renderChallenges, renderChallengeEdit } from './screens/challenges.js';
 import { renderCheckin } from './screens/checkin.js';
+import { backgroundGarminSync } from './screens/watch.js';
 import { renderProfile, renderWelcome, renderAuth } from './screens/profile.js';
 
 const ROUTES = {
@@ -96,6 +97,10 @@ async function afterLogin() {
   renderShell(true);
   ready = true;
   await route();
+  // New watch data arrives quietly; redraw only when something changed.
+  backgroundGarminSync().then((r) => {
+    if (r && !r.error && (r.linked || r.sync?.counts?.activities_new || r.sync?.counts?.metrics)) ctx.rerender?.();
+  });
 }
 ctx.afterLogin = afterLogin;
 

@@ -17,16 +17,20 @@ const plannedSec = (tpl) => (tpl?.run_plan ? runSegments(tpl.run_plan).reduce((a
 export async function importActivity(row) {
   const uid = data.userId();
   const dup = row.external_id ? (await data.list('activities', { athlete_id: uid, source: row.source, external_id: row.external_id }))[0] : null;
-  let saved = await data.save('activities', { ...(dup || {}), ...row, raw: null, file_path: null, matched_session_id: dup?.matched_session_id || null, match_status: dup?.match_status || 'unmatched', match_score: null });
+  const saved = await data.save('activities', { ...(dup || {}), ...row, raw: null, file_path: null, matched_session_id: dup?.matched_session_id || null, match_status: dup?.match_status || 'unmatched', match_score: null });
+  return linkToPlan(saved);
+}
+
+/** Links a stored activity to the planned workout it matches; a matched workout not yet done is marked completed. */
+export async function linkToPlan(saved) {
   if (saved.matched_session_id || !ctx.bundle) return { activity: saved, match: null };
-  const byDate = await itemsByDate(ctx.bundle, addDays(row.local_date, -1), addDays(row.local_date, 1));
+  const byDate = await itemsByDate(ctx.bundle, addDays(saved.local_date, -1), addDays(saved.local_date, 1));
   const items = [...byDate.values()].flat()
     .filter((i) => i.session?.status !== 'completed' || !i.session)
     .map((i) => ({ ...i, plannedSec: plannedSec(i.template) }));
   const [match] = matchActivities([saved], items);
   if (!match) {
-    saved = await data.save('activities', { ...saved, match_status: 'unplanned' });
-    return { activity: saved, match: null };
+    return { activity: await data.save('activities', { ...saved, match_status: 'unplanned' }), match: null };
   }
   const s = await ensureSession(match.item);
   saved = await data.save('activities', { ...saved, matched_session_id: s.id, match_status: 'auto', match_score: match.score });
@@ -34,12 +38,92 @@ export async function importActivity(row) {
   return { activity: saved, match };
 }
 
+// ---------- Garmin (server sync: api/garmin.js) ----------
+
+/** Calls our server with the user's session. Returns the JSON body; throws with .code on failure. */
+async function garminApi(action, extra = {}) {
+  const token = await data.accessToken();
+  if (!token) throw Object.assign(new Error('sign_in_required'), { code: 'sign_in_required' });
+  const r = await fetch('/api/garmin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ action, ...extra }),
+  });
+  let body = {};
+  try { body = await r.json(); } catch { /* not JSON */ }
+  if (!r.ok) throw Object.assign(new Error(body.error || `http_${r.status}`), { code: body.error || `http_${r.status}` });
+  return body;
+}
+
+/** Links newly synced Garmin activities (last 14 days) to the plan. */
+export async function linkSyncedActivities() {
+  if (!ctx.bundle) return 0;
+  const since = addDays(isoDate(), -14);
+  const fresh = await data.list('activities', { athlete_id: data.userId(), source: 'garmin', match_status: 'unmatched', local_date: { gte: since } }, 'start_time');
+  let n = 0;
+  for (const a of fresh) if ((await linkToPlan(a)).match) n++;
+  return n;
+}
+
+let syncing = null;
+/** Runs after login: if Garmin is connected and the last sync is over an hour old, sync quietly, then link to the plan. */
+export async function backgroundGarminSync({ force = false } = {}) {
+  if (data.mode !== 'supabase' || syncing) return syncing;
+  syncing = (async () => {
+    try {
+      const [g] = await data.list('integrations', { athlete_id: data.userId(), provider: 'garmin' });
+      if (!g || !['connected', 'error'].includes(g.status)) return null;
+      if (!force && g.last_sync_at && Date.now() - Date.parse(g.last_sync_at) < 3600e3) {
+        await linkSyncedActivities();
+        return null;
+      }
+      const r = await garminApi('sync');
+      const linked = await linkSyncedActivities();
+      return { ...r, linked };
+    } catch (e) {
+      console.warn('garmin sync', e.code || e.message);
+      return { error: e.code || e.message };
+    } finally {
+      syncing = null;
+    }
+  })();
+  return syncing;
+}
+
+export function garminHtml(g, lastRun, mode = data.mode) {
+  if (mode !== 'supabase') return `<p class="small muted">${esc(t('garminNeedsAccount'))}</p>`;
+  const connected = g && ['connected', 'error'].includes(g.status);
+  const keyForm = `<form id="garmin-connect" class="stack">
+      <ol class="small steps">
+        <li>${t('garminStep1')}</li>
+        <li>${esc(t('garminStep2'))}</li>
+        <li>${esc(t('garminStep3'))}</li>
+      </ol>
+      <input name="key" type="password" autocomplete="off" required minlength="10" placeholder="${esc(t('garminKeyPlaceholder'))}" dir="ltr">
+      <button class="btn primary" type="submit">${esc(t('garminConnect'))}</button>
+      <p class="small muted">${esc(t('garminKeyPrivacy'))}</p>
+    </form>`;
+  if (!connected) return keyForm;
+  const c = lastRun?.counts || {};
+  const err = g.last_error ? (t('garminErrors')[g.last_error] || t('garminPartial')) : '';
+  return `
+    <p class="small">${g.settings?.key_hint ? `${esc(t('garminKey'))} ${ltr(esc(g.settings.key_hint))}` : ''}</p>
+    ${lastRun ? `<p class="small muted" id="garmin-last-run">${esc(t('garminLastRun', c.activities_new ?? 0, c.metrics ?? 0, c.weights_new ?? 0))}</p>` : ''}
+    ${err ? `<p class="small notice">${esc(err)}</p>` : ''}
+    ${g.last_error === 'key_rejected' ? keyForm : ''}
+    <div class="row-actions">
+      <button class="btn secondary" id="garmin-sync">${icon('watch')} ${esc(t('garminSyncNow'))}</button>
+      <button class="btn secondary" id="garmin-disconnect">${esc(t('garminDisconnect'))}</button>
+    </div>`;
+}
+
 export async function renderWatchCard(box) {
   const uid = data.userId();
   const today = isoDate();
-  const [integrations, activities] = await Promise.all([
+  const [integrations, activities, runs] = await Promise.all([
     data.list('integrations', { athlete_id: uid }),
     data.list('activities', { athlete_id: uid, local_date: { gte: addDays(today, -28) } }, '-start_time'),
+    data.mode === 'supabase' ? data.list('sync_runs', { athlete_id: uid }, '-started_at') : [],
   ]);
   const garmin = integrations.find((i) => i.provider === 'garmin');
   const sessions = new Map((await data.list('workout_sessions', { athlete_id: uid, scheduled_date: { gte: addDays(today, -30) } })).map((s) => [s.id, s]));
@@ -48,7 +132,8 @@ export async function renderWatchCard(box) {
     <h2>${icon('watch')} ${esc(t('watchData'))}</h2>
     <p class="small"><span class="status-pill ${garmin?.status === 'connected' ? 'completed' : 'planned'}">${esc(t('garminStatus')[garmin?.status || 'not_connected'])}</span>
       ${garmin?.last_sync_at ? ` · ${esc(t('lastSync', new Date(garmin.last_sync_at).toLocaleString()))}` : ''}</p>
-    <p class="small muted">${esc(t('garminPlanned'))}</p>
+    <div id="garmin-box">${garminHtml(garmin, runs[0])}</div>
+    <p class="small muted">${esc(t('tcxStillWorks'))}</p>
     <label class="btn secondary file-btn">${icon('upload')} ${esc(t('importTcx'))}<input type="file" id="tcx-any" accept=".tcx,application/vnd.garmin.tcx+xml,application/xml,text/xml" hidden></label>
     ${activities.length ? `<ul class="activity-list">${activities.slice(0, 10).map((a) => {
       const s = a.matched_session_id && sessions.get(a.matched_session_id);
@@ -57,6 +142,39 @@ export async function renderWatchCard(box) {
         <span class="small">${s ? `${icon('check')} ${esc(s.workout_name || '')}` : `<span class="muted">${esc(t('matchStatus')[a.match_status] || '')}</span>`}</span>
         <span class="source-chip">${esc(t('sources')[a.source] || a.source)}</span></li>`;
     }).join('')}</ul>` : `<p class="muted small">${esc(t('noActivities'))}</p>`}`;
+
+  const busy = (btn, on) => { if (btn) { btn.disabled = on; btn.classList.toggle('loading', on); } };
+  box.querySelector('#garmin-connect')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    busy(btn, true);
+    try {
+      const r = await garminApi('connect', { key: e.target.key.value.trim() });
+      e.target.key.value = '';
+      await linkSyncedActivities();
+      toast(r.sync?.ok ? t('garminConnected') : t('garminConnectedSyncIssue'));
+    } catch (err) {
+      toast(t('garminErrors')[err.code] || t('garminFailed'), true);
+    }
+    busy(btn, false);
+    ctx.rerender();
+  });
+  box.querySelector('#garmin-sync')?.addEventListener('click', async (e) => {
+    busy(e.currentTarget, true);
+    const r = await backgroundGarminSync({ force: true });
+    toast(r?.error ? (t('garminErrors')[r.error] || t('garminFailed')) : r?.skipped ? t('garminRecent') : t('garminSynced', r?.linked || 0), !!r?.error);
+    ctx.rerender();
+  });
+  box.querySelector('#garmin-disconnect')?.addEventListener('click', async () => {
+    if (!confirm(t('garminConfirmDisconnect'))) return;
+    try {
+      await garminApi('disconnect');
+      toast(t('garminDisconnected'));
+    } catch (err) {
+      toast(t('garminFailed'), true);
+    }
+    ctx.rerender();
+  });
 
   box.querySelector('#tcx-any').addEventListener('change', async (e) => {
     const file = e.target.files?.[0];

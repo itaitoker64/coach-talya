@@ -16,13 +16,13 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   with no policies on purpose. `REAL_PHOTOS_OK` stays `false` until auth and the private bucket are verified live.
 - **Data** goes through `js/data.js` only (`list/get/save/remove`, photos). Two backends: Supabase when
   `js/config.js` has a key, IndexedDB ("local mode") otherwise — the tests use local mode, so both must keep working.
-- **Schema** changes: new migration file in `supabase/migrations/` (the app needs all of them — currently 0001–0004), idempotent, with RLS via `public.can_access()`.
+- **Schema** changes: new migration file in `supabase/migrations/` (the app needs all of them — currently 0001–0005), idempotent, with RLS via `public.can_access()`.
   Regenerate `supabase/setup_all.sql` (all migrations concatenated, checked by `tests/content.mjs`) — that is the one file the user pastes into the SQL Editor. Test it on a local Postgres with the auth stub before handing it over.
 - Every user-facing string goes in `js/i18n.js` in **both** `en` and `he`. Hebrew is RTL: logical CSS properties,
   and wrap numbers that mix with text in `<bdi dir="ltr">` (`ltr()` in `ui.js`).
 - When adding a file the app loads, add it to `SHELL` in `sw.js` and bump `CACHE`.
-- Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs`, `node tests/e2e-analytics.cjs` (sample data, test-only) and `node --check` on changed JS. Look at the screenshots in both languages
+- Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs`, `node tests/e2e-analytics.cjs` (sample data, test-only), `node tests/garmin.mjs` + `node tests/garmin-handler.mjs` (fake Garmin) and `node --check` on changed JS. Look at the screenshots in both languages
   before claiming a UI change works. Real Gemini was tested live on 2026-12-10 with public test images only
   (a food photo and a marble statue): meal analysis worked in English and Hebrew; body analysis returned an estimate
-  for the statue without noticing it is not a person, and did not notice front = side. Real Supabase has not been
-  exercised from this environment — say so rather than claiming it verified.
+  for the statue without noticing it is not a person, and did not notice front = side. Real Supabase is live (the user signed up; anon access verified blocked). The Garmin sync has NOT run against a real
+  Garmin account yet — say so rather than claiming it verified.

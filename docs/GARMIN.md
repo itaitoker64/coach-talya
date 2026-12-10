@@ -4,7 +4,38 @@ Principle (from the coach, Dec 2026): **maximum useful information for the coach
 The athlete should not type anything the Forerunner 970 already measures. The athlete enters only what a watch cannot:
 perceived effort, pain, fatigue, subjective feedback.
 
-Status: **not connected.** Phase 2 prepared the database and the analytics; the sync itself is Phase 4.
+Status (10 Dec 2026): **sync built, not yet run against a real Garmin account.** `api/garmin.js` +
+`api/_lib/garmin.js` implement the Personal API path below, tested against a fake Garmin (`tests/garmin.mjs`,
+`tests/garmin-handler.mjs`). Garmin does not document its response fields, so the first real sync is the real test:
+each run logs the field names Garmin returned (no values) in `sync_runs.details`.
+
+## How it works now
+
+1. Itay creates a Personal API key in Garmin Connect (web: Settings → Personal API token, expiry up to one year) and
+   pastes it in the app (Progress → Running → Watch data). The app sends it once to `POST /api/garmin {action:'connect'}`
+   with his Supabase session; the server checks it with Garmin, stores it in `integration_secrets` (no RLS policy, no
+   grants — only the service role can read it) and runs the first sync (last 30 days).
+2. The key is exchanged for a 24 h bearer token (`POST personal.connectapi.garmin.com/personalapitoken-service/
+   personal-api/personal-api-key/token`, header `Authorization: ApiKey <key>`, body = the raw JWT). The token is cached
+   server-side and renewed when less than an hour is left.
+3. Each sync pulls, from `https://personal.connectapi.garmin.com` with `Authorization: Bearer <token>`:
+   activities (`/activitylist-service/activities/search/activities`, paged by 100), daily summaries
+   (`/usersummary-service/v2/dailysummaries`), steps, sleep summaries, HRV, weight. Window: from the last sync − 2 days.
+   Each endpoint fails independently; the run is `ok`, `partial` or `error` in `sync_runs`.
+4. Every row: `source = 'garmin'`, `synced_at`, `sync_status`, `measured_at` where Garmin gives it, the whole Garmin
+   object in `raw`. Activities are de-duplicated by Garmin's activity id; a re-sync refreshes values but keeps the
+   athlete's match decision. Manual rows are never touched.
+5. Triggers: when the app opens (if the last sync is over an hour old), the **Sync now** button (at most every 5 min),
+   and a daily Vercel Cron at 03:17 UTC (`vercel.json`; the Hobby plan allows one cron a day).
+6. The app links new activities to the planned workouts with the existing matcher (`js/wearables.js`).
+7. **Disconnect** deletes the key from the server; synced history stays. A key that expired or was deleted shows
+   "Garmin rejected the key" with the form to paste a new one.
+
+Not yet: interval laps and recovery HR (they are in the original FIT file, not the activity summary — next step is
+downloading `/download-service/files/activity/{id}` and parsing laps); body battery, stress detail, training readiness.
+
+Vercel environment variables the sync needs: `SUPABASE_SERVICE_ROLE_KEY` (Supabase → API Keys → secret) and
+`CRON_SECRET` (any long random string). Neither ever reaches the browser.
 
 ## Official options (researched 9 Dec 2026)
 
@@ -61,6 +92,6 @@ Every row says where it came from, when it was measured, when it was synced, and
 
 ## Open
 
-- Itay to create a Personal API token once we build the sync (not before — it would sit unused).
+- First real sync: check `sync_runs.details.shapes` against the mapping in `api/_lib/garmin.js`.
 - Confirm the Personal API's rate limits and whether it covers recovery HR and HRV on the Forerunner 970.
 - Decide whether to apply to the Developer Program (needs a public site and privacy policy).

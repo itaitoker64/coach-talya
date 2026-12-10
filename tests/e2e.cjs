@@ -400,6 +400,34 @@ const REPLIES = {
   check(await page.evaluate(async () => (await import('/js/ui.js')).lineChart([{ points: [{ x: 0, y: 80 }, { x: 10, y: 79 }] }], { markers: [{ x: 5, label: 'Creatine' }] }).includes('class="marker"')),
     'charts can carry a supplement start marker');
 
+  // --- Garmin card states (the sync itself runs on the server; tests/garmin*.mjs cover it)
+  await page.click('.subnav a[href="#progress-running"]');
+  await page.locator('#watch-card #garmin-box').waitFor();
+  check((await text('#watch-card')).includes('needs an account'), 'local mode: Garmin sync explained, .tcx import still offered');
+  const garminStates = await page.evaluate(async () => {
+    const w = await import('/js/screens/watch.js');
+    const box = document.createElement('section');
+    box.className = 'card';
+    box.id = 'garmin-preview';
+    document.getElementById('main').prepend(box);
+    const out = {};
+    box.innerHTML = w.garminHtml(null, null, 'supabase');
+    out.notConnected = { form: !!box.querySelector('#garmin-connect input[type=password]'), link: box.querySelector('a[href*="personalApiToken"]')?.target };
+    box.innerHTML = w.garminHtml({ status: 'connected', last_error: '', settings: { key_hint: '…AB12' } }, { counts: { activities_new: 3, metrics: 21, weights_new: 1 } }, 'supabase');
+    out.connected = { text: box.textContent, sync: !!box.querySelector('#garmin-sync'), form: !!box.querySelector('#garmin-connect') };
+    box.innerHTML = w.garminHtml({ status: 'error', last_error: 'key_rejected', settings: {} }, null, 'supabase');
+    out.rejected = { text: box.textContent, form: !!box.querySelector('#garmin-connect') };
+    return out;
+  });
+  check(garminStates.notConnected.form && garminStates.notConnected.link === '_blank', 'not connected: key form (password field) with the Garmin Connect link');
+  check(garminStates.connected.sync && !garminStates.connected.form && garminStates.connected.text.includes('3 new activities') && garminStates.connected.text.includes('…AB12'), 'connected: last sync counts, key hint only, sync button');
+  check(garminStates.rejected.form && garminStates.rejected.text.includes('rejected the key'), 'rejected key: explained, form to paste a new one');
+  await page.evaluate(async () => {
+    const w = await import('/js/screens/watch.js');
+    document.getElementById('garmin-preview').innerHTML = w.garminHtml(null, null, 'supabase');
+  });
+  await page.locator('#garmin-preview').screenshot({ path: path.join(SHOTS, '26-garmin-connect.png') });
+
   // --- Progress
   await page.click('a[data-route=progress]');
   await page.locator('#phase-compare').waitFor();

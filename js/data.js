@@ -14,6 +14,8 @@ export const TABLES = [
   'integrations', 'activities', 'daily_metrics', 'wellness_logs', 'weekly_reports',
   // Phase 3 (supabase/migrations/0003_performance_analytics.sql)
   'assessments', 'challenges', 'habit_logs', 'weekly_checkins',
+  // Phase 4 (0005_garmin_sync.sql) — written by the server only
+  'sync_runs',
 ];
 
 // Columns that only some tables have (an unknown column makes the database reject the row).
@@ -62,6 +64,13 @@ export function onAuthChange(fn) {
   if (sb) sb.auth.onAuthStateChange((event, session) => fn(event, session?.user || null));
 }
 
+/** The signed-in user's access token, for our own server functions (api/garmin). Null in local mode. */
+export async function accessToken() {
+  if (mode === 'local' || !sb) return null;
+  const { data } = await sb.auth.getSession();
+  return data.session?.access_token || null;
+}
+
 export async function signIn(email, password) {
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   if (error) throw error;
@@ -101,7 +110,7 @@ let idb;
 function openLocal() {
   if (!idb) {
     idb = new Promise((resolve, reject) => {
-      const req = indexedDB.open('coach-talya-local', 3); // bump when TABLES grows
+      const req = indexedDB.open('coach-talya-local', 4); // bump when TABLES grows
       req.onupgradeneeded = () => {
         const db = req.result;
         for (const t of TABLES) if (!db.objectStoreNames.contains(t)) db.createObjectStore(t, { keyPath: 'id' });

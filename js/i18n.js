@@ -259,6 +259,24 @@ const en = {
   phaseComparison: 'Phase comparison', phaseRows: { adherence: 'Adherence', sets: 'Sets / week', km: 'Km / week', weight: 'Avg weight', energy: 'Energy (1–5)' },
   phaseCompareNote: 'Weekly averages within each phase. A dash means no data — not zero.',
   suppAdherenceNote: 'Days taken out of days since start, last 4 weeks.',
+  // ---- Phase 4: Garmin sync ----
+  garminNeedsAccount: 'Automatic Garmin sync needs an account (it runs on the server). In this local mode, import .tcx files instead.',
+  garminStep1: 'On a computer, open <a href="https://connect.garmin.com/app/settings/personalApiToken" target="_blank" rel="noopener">Garmin Connect → Settings → Personal API token</a>.',
+  garminStep2: 'Choose Create Key, accept the terms and pick an expiry (one year means fewer renewals). Garmin shows the key only once.',
+  garminStep3: 'Paste it here. It goes straight to the server and is never stored in this app or shown again.',
+  garminKeyPlaceholder: 'Garmin Personal API key', garminConnect: 'Connect Garmin',
+  garminKeyPrivacy: 'Only the server can read the key. You can delete it in Garmin Connect at any time; that stops the sync.',
+  garminKey: 'Key', garminLastRun: (a, m, w) => `Last sync: ${a} new activities, ${m} daily values, ${w} weigh-ins.`,
+  garminSyncNow: 'Sync now', garminDisconnect: 'Disconnect',
+  garminConfirmDisconnect: 'Disconnect Garmin? The key is deleted from the server. Data already synced stays.',
+  garminConnected: 'Garmin connected and synced', garminConnectedSyncIssue: 'Garmin connected; part of the first sync did not come through — see the note',
+  garminSynced: (n) => (n ? `Synced · ${n} activities linked to the plan` : 'Synced'), garminRecent: 'Synced a few minutes ago',
+  garminDisconnected: 'Garmin disconnected', garminFailed: 'Garmin sync did not work. Try again later.',
+  garminPartial: 'Part of the last sync did not come through. It is retried on the next sync.',
+  garminErrors: { key_rejected: 'Garmin rejected the key — it expired or was deleted. Create a new one and paste it here.', key_missing: 'Paste the key first.',
+    garmin_unreachable: 'Garmin could not be reached. Try again in a few minutes.', server_not_configured: 'The server is not set up for Garmin yet (missing settings on Vercel).',
+    sign_in_required: 'Sign in again, then retry.', not_connected: 'Garmin is not connected.', store_failed: 'The data came in but could not be saved. It is retried on the next sync.' },
+  tcxStillWorks: 'You can still import a single run as a .tcx file.', garminManage: 'Connect or manage Garmin',
 };
 
 const he = {
@@ -511,6 +529,24 @@ const he = {
   phaseComparison: 'השוואה בין שלבים', phaseRows: { adherence: 'עמידה בתוכנית', sets: 'סטים / שבוע', km: 'ק״מ / שבוע', weight: 'משקל ממוצע', energy: 'אנרגיה (1–5)' },
   phaseCompareNote: 'ממוצעים שבועיים בכל שלב. קו מפריד = אין נתונים, לא אפס.',
   suppAdherenceNote: 'ימים שנלקח מתוך הימים מאז ההתחלה, 4 שבועות אחרונים.',
+  // ---- Phase 4: Garmin sync ----
+  garminNeedsAccount: 'סנכרון אוטומטי עם גארמין דורש חשבון (הוא רץ בשרת). במצב המקומי הזה אפשר לייבא קבצי tcx.',
+  garminStep1: 'במחשב, פתחו את <a href="https://connect.garmin.com/app/settings/personalApiToken" target="_blank" rel="noopener">Garmin Connect ← הגדרות ← Personal API token</a>.',
+  garminStep2: 'בחרו Create Key, אשרו את התנאים ובחרו תוקף (שנה = פחות חידושים). גארמין מציגה את המפתח פעם אחת בלבד.',
+  garminStep3: 'הדביקו אותו כאן. הוא עובר ישר לשרת, לא נשמר באפליקציה ולא מוצג שוב.',
+  garminKeyPlaceholder: 'מפתח Personal API של גארמין', garminConnect: 'חיבור גארמין',
+  garminKeyPrivacy: 'רק השרת יכול לקרוא את המפתח. אפשר למחוק אותו ב-Garmin Connect בכל רגע, וזה עוצר את הסנכרון.',
+  garminKey: 'מפתח', garminLastRun: (a, m, w) => `סנכרון אחרון: ${a} פעילויות חדשות, ${m} ערכים יומיים, ${w} שקילות.`,
+  garminSyncNow: 'סנכרון עכשיו', garminDisconnect: 'ניתוק',
+  garminConfirmDisconnect: 'לנתק את גארמין? המפתח יימחק מהשרת. נתונים שכבר סונכרנו נשארים.',
+  garminConnected: 'גארמין חובר וסונכרן', garminConnectedSyncIssue: 'גארמין חובר; חלק מהסנכרון הראשון לא הגיע — ראו הערה',
+  garminSynced: (n) => (n ? `סונכרן · ${n} פעילויות שויכו לתוכנית` : 'סונכרן'), garminRecent: 'סונכרן לפני כמה דקות',
+  garminDisconnected: 'גארמין נותק', garminFailed: 'הסנכרון עם גארמין לא הצליח. נסו שוב מאוחר יותר.',
+  garminPartial: 'חלק מהסנכרון האחרון לא הגיע. ננסה שוב בסנכרון הבא.',
+  garminErrors: { key_rejected: 'גארמין דחתה את המפתח — פג תוקפו או שנמחק. צרו מפתח חדש והדביקו כאן.', key_missing: 'הדביקו קודם את המפתח.',
+    garmin_unreachable: 'אין חיבור לגארמין. נסו שוב בעוד כמה דקות.', server_not_configured: 'השרת עוד לא הוגדר לגארמין (חסרות הגדרות ב-Vercel).',
+    sign_in_required: 'התחברו מחדש ונסו שוב.', not_connected: 'גארמין לא מחובר.', store_failed: 'הנתונים הגיעו אבל לא נשמרו. ננסה שוב בסנכרון הבא.' },
+  tcxStillWorks: 'עדיין אפשר לייבא ריצה בודדת כקובץ tcx.', garminManage: 'חיבור וניהול גארמין',
 };
 
 const dicts = { en, he };
