@@ -52,6 +52,8 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   = the file the live athlete started from) and `tests/coach.cjs`. Week-by-week runs: `run_plan.weekly` merged over the
   base plan by `runPlanForWeek()`/`planOf()` for the week a session was planned in (`original_date`). Rep schemes per set:
   `repTargets()` ("3–5; 3×6–8", "10/8/6"). Sets in prep/warm-up blocks are warm-up sets; supersets rest after the pair.
+  Recipe content needs no apply step: `syncRecipes()` (`content.js`) brings unedited recipes to the file's version on the
+  next open of Recipes and leaves edited ones alone; only the program file waits for the coach's "Apply the update".
 - **Progress tab:** `#progress` is **My journey** (phase roadmap; goals from `phases[].goals` in the program file, with
   status); weight, waist, photos, supplements and recovery moved to `#progress-details` ("Measurements" tab).
 - **Data** goes through `js/data.js` only (`list/get/save/remove`, photos). Two backends: Supabase when
@@ -64,7 +66,8 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
 - When adding a file the app loads, add it to `SHELL` in `sw.js`. Bump `CACHE` on **every** deploy that changes app files: the worker serves the shell from the cache, so a new `CACHE` is what makes phones fetch the new version (on the next open).
 - **Speed:** `data.list` caches reads for 60 s and drops a table's cache on `save`/`remove`; anything written outside `data.js` (the server, e.g. Garmin sync) must be followed by `data.invalidate()`. Lists of `activities`/`daily_metrics` skip the `raw` column (`LIST_COLUMNS`).
 - **Offline (Supabase mode):** reads are copied to the IndexedDB `coach-talya-mirror`; writes without a connection (or while others wait) go to its `outbox` and are sent in order on `online`. Writes are upserts/deletes by client-made id, so a resend is harmless. A write the server refuses stays in the outbox marked `failed` and shows in the top-bar badge. Sign-out deletes the mirror.
-- Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs`, `node tests/e2e-analytics.cjs` (sample data, test-only), `node tests/garmin.mjs` + `node tests/garmin-handler.mjs` (fake Garmin) + `node tests/fit.mjs` (FIT laps) + `node tests/offline.cjs` (Supabase mode against a fake REST server, connection cut) + `node tests/coach.cjs` (coach and athlete against the fake REST server), the SQL permission checks
+- Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs`, `node tests/e2e-analytics.cjs` (sample data, test-only), `node tests/garmin.mjs` + `node tests/garmin-handler.mjs` (fake Garmin) + `node tests/fit.mjs` (FIT laps) + `node tests/offline.cjs` (Supabase mode against a fake REST server, connection cut) + `node tests/coach.cjs` (coach and athlete against the fake REST server) + `node tests/recipes-sync.cjs` (a library synced from the
+  pre-PR #1 `recipes.json` upgraded to the current one: stars and the athlete's edits kept, ids unchanged), the SQL permission checks
   (`psql -f tests/sql/auth_stub.sql`, then `supabase/setup_all.sql`, then `tests/sql/coach_permissions.sql`, on a scratch
   database) and `node --check` on changed JS. Look at the screenshots in both languages
   before claiming a UI change works. Real Gemini was tested live on 2026-12-10 with public test images only
