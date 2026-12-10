@@ -412,4 +412,45 @@ test('measure challenge: progress from baseline toward target', () => {
   assert.deepEqual([p.latest, p.baseline, p.target, p.fraction, p.met], [7, 4, 10, 0.5, false]);
 });
 
+test('check-in reminder: this week from Friday, last week on Sunday, never once sent', () => {
+  const none = new Set();
+  // 2026-12-06 is a Sunday.
+  assert.equal(A.checkinDue('2026-12-10', none), null, 'Thursday: not due');
+  assert.equal(A.checkinDue('2026-12-11', none), '2026-12-06', 'Friday: this week');
+  assert.equal(A.checkinDue('2026-12-12', none), '2026-12-06', 'Saturday: this week');
+  assert.equal(A.checkinDue('2026-12-13', none), '2026-12-06', 'Sunday: the week that just ended');
+  assert.equal(A.checkinDue('2026-12-14', none), null, 'Monday: not due');
+  assert.equal(A.checkinDue('2026-12-11', new Set(['2026-12-06'])), null, 'already sent');
+  assert.equal(A.checkinDue('2026-12-13', none, '2026-12-13'), null, 'the week before the program is not asked about');
+  assert.equal(A.checkinDue('2026-12-11', none, '2026-12-08'), '2026-12-06', 'a program starting mid-week still gets its first check-in');
+});
+
+test('weekly reports for several weeks: rows land in their own week, future weeks are left out', () => {
+  const tpl = { kind: 'strength', status: 'approved' };
+  const reps = W.weeklyReports(['2026-11-29', '2026-12-06', '2026-12-13'], {
+    today: '2026-12-09',
+    items: [
+      { date: '2026-11-29', template: tpl, session: { id: 's1', status: 'completed', rpe: 7 } },
+      { date: '2026-12-01', template: tpl, session: null },
+      { date: '2026-12-06', template: tpl, session: { id: 's2', status: 'completed', rpe: 8 } },
+    ],
+    activities: [{ sport: 'running', local_date: '2026-12-07', distance_m: 5000, duration_sec: 1500, source: 'garmin' }],
+    metrics: [{ metric: 'resting_hr', value: 50, date: '2026-11-30', source: 'garmin' }, { metric: 'resting_hr', value: 54, date: '2026-12-07', source: 'garmin' }],
+    setLogs: [
+      { session_id: 's1', done: true, is_warmup: false, weight: 50, reps: 10, exercise_id: 'x' },
+      { session_id: 's2', done: true, is_warmup: false, weight: 60, reps: 10, exercise_id: 'x' },
+    ],
+    exercisesById: new Map([['x', { counts_for_volume: true }]]),
+    meals: [], targets: null, water: [], supplementLogs: [], wellness: [],
+    weights: [{ date: '2026-11-30', value: 80 }, { date: '2026-12-02', value: 81 }, { date: '2026-12-08', value: 82 }],
+  });
+  assert.equal(reps.length, 2, 'the week after today is not reported');
+  assert.deepEqual([reps[0].training.completed, reps[0].training.planned_due], [1, 2]);
+  assert.deepEqual([reps[1].training.completed, reps[1].training.planned_due], [1, 1]);
+  assert.deepEqual([reps[0].strength.volume_kg, reps[1].strength.volume_kg], [500, 600], 'sets counted in the week of their session');
+  assert.deepEqual([reps[0].running.km, reps[1].running.km], [null, 5]);
+  assert.deepEqual([reps[0].recovery.resting_hr, reps[1].recovery.resting_hr], [50, 54]);
+  assert.deepEqual([reps[0].body.weight_avg, reps[1].body.weight_avg], [80.5, 82]);
+});
+
 console.log(`\n${passed} unit tests passed`);

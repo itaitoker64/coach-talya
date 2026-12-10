@@ -139,7 +139,7 @@ export async function renderChallengeEdit(params) {
       ${tpl && tpl.status !== 'approved' ? `<p class="small notice">${esc(t('challengeDetailsPending'))}</p>` : ''}</header>
     <form id="challenge-form" class="card stack">
       <label class="field"><span>${esc(t('challengeName'))}</span><input name="name" required value="${esc(lx(c, 'name'))}"></label>
-      <label class="field"><span>${esc(t('goal'))}</span><textarea name="goal" rows="2">${esc(c.goal)}</textarea></label>
+      <label class="field"><span>${esc(t('goal'))}</span><textarea dir="auto" name="goal" rows="2">${esc(c.goal)}</textarea></label>
       <div class="grid2">
         <label class="field"><span>${esc(t('startDate'))}</span><input type="date" name="start" required value="${c.start_date}"></label>
         <label class="field"><span>${esc(t('endDate'))}</span><input type="date" name="end" value="${c.end_date || ''}"></label>
@@ -157,7 +157,7 @@ export async function renderChallengeEdit(params) {
         <label class="field"><span>${esc(t('target'))}</span><input name="target" type="number" inputmode="decimal" step="any" value="${c.target_value ?? ''}"></label>
         <label class="field"><span>${esc(t('unit'))}</span><input name="unit" value="${esc(c.unit)}"></label>
       </div>
-      <label class="field"><span>${esc(t('completionCriteria'))}</span><textarea name="criteria" rows="2">${esc(c.completion_criteria)}</textarea></label>
+      <label class="field"><span>${esc(t('completionCriteria'))}</span><textarea dir="auto" name="criteria" rows="2">${esc(c.completion_criteria)}</textarea></label>
       <button class="btn primary" type="submit">${esc(t('save'))}</button>
       ${id ? `<button class="btn danger" type="button" id="c-delete">${esc(t('delete'))}</button>` : ''}
     </form>`;

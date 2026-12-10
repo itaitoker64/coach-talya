@@ -348,3 +348,14 @@ export function challengeProgress(c, { habitLogs = [], sessions = [], batches = 
   const closed = weeks.filter((w) => !w.current || w.met);
   return { kind: 'habit', weeks, weeksMet: closed.filter((w) => w.met).length, weeksCounted: closed.length, doneToday: dates.has(today) };
 }
+
+/** Which week's check-in to remind the athlete about on Today: the current week from Friday, the week that just
+ *  ended on Sunday. null when it was sent, before the program started, or on other days. */
+export function checkinDue(today, sentWeeks, programStart = null) {
+  const dow = new Date(t12(today)).getUTCDay();
+  const ws = weekStart(today);
+  const week = dow >= 5 ? ws : dow === 0 ? addDays(ws, -7) : null;
+  if (!week || sentWeeks.has(week)) return null;
+  if (programStart && addDays(week, 6) < programStart) return null;
+  return week;
+}

@@ -128,6 +128,56 @@ function fakeSupabase() {
   check((sb.db.weekly_checkins || []).some((c) => c.athlete_id === ATH && c.submitted_at), 'athlete: check-in on the server');
   check(!(await page.locator('a[data-route=coach]').count()), 'athlete has no coach tab');
 
+  // Two workouts finished (today and yesterday) without an effort rating: Today asks, one at a time.
+  const ids = await page.evaluate(async () => {
+    const data = await import('/js/data.js');
+    const { ctx } = await import('/js/ctx.js');
+    const { isoDate, addDays } = await import('/js/state.js');
+    const today = isoDate();
+    const strength = ctx.bundle.templates.find((x) => x.kind === 'strength');
+    const run = ctx.bundle.templates.find((x) => x.kind === 'run_easy');
+    const mk = (tpl, d) => ({ workout_id: tpl.id, workout_name: tpl.name, program_id: ctx.bundle.program.id, original_date: d, scheduled_date: d,
+      status: 'completed', started_at: new Date().toISOString(), completed_at: new Date().toISOString(), rpe: null, notes: '', overrides: {} });
+    const a = await data.save('workout_sessions', mk(strength, today));
+    const b = await data.save('workout_sessions', mk(run, addDays(today, -1)));
+    return { a: a.id, b: b.id };
+  });
+  await page.goto(base + '/#today');
+  await page.locator('#after-workout:not([hidden]) .rpe-scale').waitFor({ timeout: 10000 });
+  check(true, 'Today asks "How was it?" after a finished workout');
+  if (process.env.SHOTS !== '0') await page.screenshot({ path: path.join(shots, '63-after-workout.png') });
+  // With a pain report: open the extra fields, pick effort and pain, save once.
+  await page.click('#after-workout .aw-more');
+  await page.click('#after-workout [data-rpe="7"]');
+  check(!(sb.db.workout_sessions.find((x) => x.id === ids.a).rpe), 'with the extra fields open, effort waits for Save');
+  await page.click('#after-workout [data-pain="4"]');
+  await page.fill('#after-workout [name=area]', 'knee');
+  await page.fill('#after-workout [name=note]', 'tight on the last set');
+  await page.click('#after-workout .aw-form button[type=submit]');
+  await page.waitForFunction(() => document.querySelector('#after-workout:not([hidden]) .aw-head')?.textContent.includes('Aerobic') || false, null, { timeout: 10000 }).catch(() => {});
+  const sa = sb.db.workout_sessions.find((x) => x.id === ids.a);
+  const wl = (sb.db.wellness_logs || []).find((x) => x.session_id === ids.a);
+  check(sa.rpe === 7 && wl && wl.pain === 4 && wl.pain_area === 'knee' && wl.notes === 'tight on the last set' && wl.athlete_id === ATH, 'effort, pain, area and note saved on the workout');
+  // The next one: a single tap saves it and the card goes away.
+  await page.locator('#after-workout:not([hidden]) [data-rpe="6"]').click();
+  await page.waitForFunction(() => document.getElementById('after-workout')?.hidden !== false, null, { timeout: 10000 });
+  check(sb.db.workout_sessions.find((x) => x.id === ids.b).rpe === 6, 'one tap saves the effort of the next workout; nothing left to ask');
+
+  // ---- 8 weeks of watch, weight and meal rows (test-only), so the dashboard has numbers to show ----
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const day = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return iso(new Date(d.getTime() - d.getTimezoneOffset() * 60000)); };
+  const uuid = () => require('crypto').randomUUID();
+  for (let n = 0; n < 56; n++) {
+    const d = day(n);
+    sb.db.daily_metrics ||= [];
+    sb.db.daily_metrics.push({ id: uuid(), athlete_id: ATH, date: d, metric: 'resting_hr', value: 52 + (n % 7 === 0 ? 2 : 0) - Math.floor((56 - n) / 14), source: 'garmin', sync_status: 'synced' });
+    sb.db.daily_metrics.push({ id: uuid(), athlete_id: ATH, date: d, metric: 'steps', value: 8000 + ((n * 937) % 4000), source: 'garmin', sync_status: 'synced' });
+    if (n % 3 === 0) (sb.db.measurements ||= []).push({ id: uuid(), athlete_id: ATH, date: d, kind: 'weight', value: 84 + n * 0.04, unit: 'kg', source: 'manual' });
+    if (n % 2 === 0) (sb.db.meal_logs ||= []).push({ id: uuid(), athlete_id: ATH, date: d, slot: 'lunch', name: 'Lunch', source: 'manual', items: [], calories: 2600 + (n % 5) * 60, protein: 165 + (n % 4) * 5, carbs: 300, fat: 80, created_at: new Date().toISOString() });
+    if (n % 7 === 1 || n % 7 === 4) (sb.db.activities ||= []).push({ id: uuid(), athlete_id: ATH, source: 'garmin', external_id: 'g' + n, sport: 'running', name: 'Run',
+      start_time: d + 'T06:00:00Z', local_date: d, duration_sec: 1800 + n * 10, distance_m: 5000 + ((n * 371) % 3000), avg_hr: 145, match_status: 'unplanned', sync_status: 'synced' });
+  }
+
   // ---- link the coach (what the SQL in the guide does) ----
   sb.db.profiles.push({ id: COACH, display_name: 'Talya', role: 'coach', lang: 'en', settings: {} });
   (sb.db.coach_athletes ||= []).push({ coach_id: COACH, athlete_id: ATH });
@@ -141,6 +191,17 @@ function fakeSupabase() {
   check(true, "dashboard shows the athlete's name");
   await waitText('#coach-flags', 'waiting for your feedback');
   check(true, 'flag: check-in waiting for feedback');
+  await waitText('#coach-flags', 'Pain reported once');
+  check(true, 'flag: pain reported this week');
+  await waitText('#coach-week', 'pain 4/10 · knee');
+  await waitText('#coach-week', 'tight on the last set');
+  check(true, "the athlete's pain and note show on the workout");
+  await page.locator('#coach-hero .hero-ring').waitFor({ timeout: 10000 });
+  check(await page.locator('#coach-hero .hero-tile').count() === 4, 'week at a glance: workouts ring and four tiles');
+  await page.locator('#coach-trends .trend-row').first().waitFor({ timeout: 10000 });
+  check(await page.locator('#coach-trends .trend-row').count() >= 6, '8-week trends rendered (workouts, running, resting HR, steps, weight, nutrition)');
+  await waitText('#coach-hero .hero-tile.ht-run', 'km');
+  check(true, 'hero shows this week\'s running from the watch');
   check(await page.locator('#coach-week .coach-workouts li').count() >= 3, "the athlete's planned workouts this week are listed");
   await waitText('#coach-report', 'This week for the coach');
   check(true, 'weekly report rendered from the athlete\'s data');

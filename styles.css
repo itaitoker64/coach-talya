@@ -736,3 +736,83 @@ input, select, textarea { background: var(--card); }
 .coach-challenge:first-of-type { border-top: 0; }
 .coach-feedback-card { display: block; color: inherit; text-decoration: none; border-inline-start: 4px solid var(--accent); }
 .coach-feedback-card p { margin: 6px 0 0; }
+
+/* ---- nudges on Today: check-in due, after-workout question ---- */
+.nudge-card { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none;
+  background: linear-gradient(135deg, var(--accent-soft), var(--card) 70%); }
+.nudge-card .grow { display: flex; flex-direction: column; gap: 2px; }
+.nudge-card > .icon { color: var(--accent); }
+.nudge-icon { width: 44px; height: 44px; flex: none; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: var(--accent-ink); }
+.nudge-icon .icon { width: 22px; height: 22px; }
+.after-workout { border-inline-start: 4px solid var(--accent); }
+.aw-head { display: flex; align-items: center; gap: 12px; }
+.aw-head .grow { display: flex; flex-direction: column; }
+.aw-head b { font-size: 18px; }
+.aw-ask { margin-top: 12px; }
+.rpe-scale { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.rpe { height: 42px; border: 0; border-radius: 10px; font: inherit; font-weight: 800; color: var(--text); cursor: pointer;
+  background: color-mix(in srgb, var(--accent) var(--mix, 10%), var(--card-2)); transition: transform 0.12s ease; }
+.rpe.r1 { --mix: 8%; } .rpe.r2 { --mix: 14%; } .rpe.r3 { --mix: 20%; } .rpe.r4 { --mix: 27%; } .rpe.r5 { --mix: 34%; }
+.rpe.r6 { --mix: 42%; } .rpe.r7 { --mix: 52%; color: #ffffff; } .rpe.r8 { --mix: 62%; color: #ffffff; } .rpe.r9 { --mix: 74%; color: #ffffff; } .rpe.r10 { --mix: 88%; color: #ffffff; }
+.rpe.on { outline: 3px solid var(--text); outline-offset: 1px; transform: scale(1.06); }
+.rpe:active { transform: scale(0.94); }
+.scale-ends { display: flex; justify-content: space-between; margin-top: 4px; }
+.aw-more { margin-top: 10px; }
+.aw-form { margin-top: 10px; }
+.pain-scale { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; }
+.pain-scale .chip { min-width: 0; justify-content: center; padding-inline: 0; }
+
+/* ---- coach dashboard ---- */
+.skeleton { height: 96px; border-radius: 14px; background: linear-gradient(90deg, var(--card-2), var(--bg), var(--card-2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+.hero-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.hero-ring { width: 116px; height: 116px; margin-inline: auto; }
+.ring.adherence .ring-fill { stroke: var(--good); }
+.hero-tiles { flex: 1 1 190px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.hero-tile { --c: var(--accent); background: color-mix(in srgb, var(--c) 8%, var(--card)); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hero-tile b { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hero-tile b small { font-size: 12px; font-weight: 600; color: var(--muted); }
+.hero-tile .delta { color: var(--muted); font-size: 11px; font-weight: 700; }
+.hero-note { margin: 10px 0 0; text-align: center; }
+.hero-ic { width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
+.hero-ic .icon { width: 16px; height: 16px; }
+.hero-tile.ht-run { --c: var(--run); } .hero-tile.ht-hr { --c: var(--fat); } .hero-tile.ht-protein { --c: var(--protein); } .hero-tile.ht-weight { --c: var(--carbs); }
+.trend-rows { display: flex; flex-direction: column; }
+.trend-row { --c: var(--accent); display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(64px, auto); align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.trend-row:first-child { border-top: 0; }
+.trend-row b { text-align: end; font-variant-numeric: tabular-nums; }
+.trend-row .spark { width: 96px; }
+.trend-row .spark rect { fill: color-mix(in srgb, var(--c) 28%, transparent); }
+.trend-row .spark rect.now { fill: var(--c); }
+.trend-row.tr-adherence { --c: var(--good); } .trend-row.tr-run, .trend-row.tr-steps { --c: var(--run); } .trend-row.tr-volume { --c: var(--strength); }
+.trend-row.tr-hr { --c: var(--fat); } .trend-row.tr-weight, .trend-row.tr-calories { --c: var(--carbs); } .trend-row.tr-protein { --c: var(--protein); }
+.spark rect.zero { fill: var(--line); }
+.well-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pain-chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
+.coach-hero .empty-state, .card.empty-state { text-align: center; }
+
+/* ---- session header in the workout's colour, sets progress ---- */
+.session-head { margin-bottom: 8px; }
+.session-hero { --c: var(--strength); background: var(--c); color: #ffffff; border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+.session-hero.kind-run_easy, .session-hero.kind-run_intervals { --c: var(--run); }
+.session-hero.kind-recovery { --c: var(--recovery); }
+.session-hero.kind-hybrid { --c: var(--carbs); }
+.session-hero.status-completed { background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 70%, var(--good))); }
+.sh-top { display: flex; align-items: flex-start; gap: 14px; }
+.session-hero .kind-icon { width: 52px; height: 52px; border-radius: 16px; background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+.session-hero .kind-icon .icon { width: 26px; height: 26px; }
+.session-hero h1 { color: #ffffff; font-size: 26px; margin: 2px 0 6px; }
+.sh-when { margin: 0; font-size: 13px; font-weight: 700; color: rgba(255, 255, 255, 0.85); }
+.sh-kind { margin: 0; display: flex; align-items: center; gap: 8px; color: rgba(255, 255, 255, 0.9); font-size: 14px; }
+.session-hero .status-pill { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
+.session-hero .status-chip { background: rgba(255, 255, 255, 0.92); }
+.session-hero .coach-note { background: rgba(255, 255, 255, 0.14); color: #ffffff; border-inline-start-color: rgba(255, 255, 255, 0.7); margin: 12px 0 0; }
+.sh-progress { margin-top: 14px; }
+.sh-progress .bar { background: rgba(255, 255, 255, 0.25); margin: 0 0 4px; }
+.sh-progress .bar i { background: #ffffff; transition: width 0.3s ease; }
+.tap-scale.chips { gap: 6px; }
+.tap-scale.chips .chip { min-width: 44px; justify-content: center; }
+.week-progress { margin: 2px 0 10px; }
+.week-progress .bar i { background: var(--good); }
+.aw-watch { display: flex; align-items: center; gap: 6px; margin-top: 2px; }

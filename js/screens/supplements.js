@@ -54,7 +54,7 @@ export async function renderSupplements(box) {
         <p class="small">${esc(t('startedOn', fmtDate(s.start_date, { day: 'numeric', month: 'short' })))}${s.start_date <= today ? ` · ${esc(t('thisWeekN', week.taken, week.days))}` : ''}</p>
         ${s.start_date <= today ? `<button class="btn ${takenToday ? 'secondary' : 'primary'} block s-taken" aria-pressed="${takenToday}">${takenToday ? icon('check') + ' ' + esc(t('takenToday')) : esc(t('markTaken'))}</button>` : `<p class="small muted">${esc(t('startsOn', fmtDate(s.start_date)))}</p>`}
         <p class="small muted">${esc(t('noDoubleDose'))}</p>
-        <label class="field"><span>${esc(t('sideEffects'))}</span><textarea class="s-notes" rows="2">${esc(s.side_effect_notes)}</textarea></label>
+        <label class="field"><span>${esc(t('sideEffects'))}</span><textarea dir="auto" class="s-notes" rows="2">${esc(s.side_effect_notes)}</textarea></label>
         <button class="btn small secondary s-stop">${esc(t('stopSupplement'))}</button>` : ''}
       ${st === 'stopped' ? `<p class="small muted">${esc(t('stoppedOn', fmtDate(s.stopped_on)))}</p>` : ''}
       ${c.education ? `<details><summary class="small">${esc(t('aboutSupplement'))}</summary><p class="small">${esc(tx(c.education))}</p></details>` : ''}

@@ -6,6 +6,7 @@ import { addDays, isoDate } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, num, numOrNull, fmt, mmss, parseMmss, statusChip, cue, keepAwake, ltr, runChart } from '../ui.js';
 import { parseTcx, intervalStats } from '../wearables.js';
+import { KIND_ICON } from './today.js';
 
 export async function renderSession(params) {
   const b = ctx.bundle;
@@ -29,21 +30,36 @@ export async function renderSession(params) {
   const kind = tpl?.kind || 'strength';
 
   main().innerHTML = `
-    <header class="page-head">
+    <header class="page-head session-head">
       <a class="back" href="#today">${icon(document.dir === 'rtl' ? 'chevronR' : 'chevronL')} ${esc(t('navToday'))}</a>
-      <p class="eyebrow">${esc(fmtDate(item.date))}${week >= 1 ? ` · ${esc(t('weekShort', week))}` : ''}</p>
-      <h1>${esc(tpl ? nameOf(tpl) : item.session.workout_name)} ${statusChip(tpl?.status)}</h1>
-      <p class="muted">${esc(t('kind')[kind] || '')} · <span class="status-pill ${status}">${esc(t('sessionStatus')[status])}</span></p>
-      ${tpl?.coach_notes ? `<p class="coach-note">${esc(tpl.coach_notes)}</p>` : ''}
     </header>
+    <section class="session-hero kind-${esc(kind)} status-${status}">
+      <div class="sh-top">
+        <span class="kind-icon">${icon(KIND_ICON[kind] || 'training')}</span>
+        <div class="grow">
+          <p class="sh-when">${esc(fmtDate(item.date))}${week >= 1 ? ` · ${esc(t('weekShort', week))}` : ''}</p>
+          <h1>${esc(tpl ? nameOf(tpl) : item.session.workout_name)} ${statusChip(tpl?.status)}</h1>
+          <p class="sh-kind">${esc(t('kind')[kind] || '')} <span class="status-pill ${status}">${esc(t('sessionStatus')[status])}</span></p>
+        </div>
+      </div>
+      <div class="sh-progress" hidden><div class="bar"><i></i></div><span class="small"></span></div>
+      ${tpl?.coach_notes ? `<p class="coach-note">${esc(tpl.coach_notes)}</p>` : ''}
+    </section>
     <div id="session-body"></div>
     <section class="card">
-      <label class="field"><span>${esc(t('workoutNotes'))}</span><textarea id="s-notes" rows="3">${esc(item.session?.notes || '')}</textarea></label>
+      <label class="field"><span>${esc(t('workoutNotes'))}</span><textarea dir="auto" id="s-notes" rows="3">${esc(item.session?.notes || '')}</textarea></label>
       <p class="small muted">${esc(t('onlyWhatWatchCant'))}</p>
-      <label class="field"><span>${esc(t('sessionRpe'))}</span><input id="s-rpe" type="number" inputmode="decimal" min="1" max="10" step="0.5" value="${esc(item.session?.rpe ?? '')}"></label>
-      <div class="grid3" id="wellness">
-        <label class="field"><span>${esc(t('fatigue15'))}</span><input data-w="fatigue" type="number" inputmode="numeric" min="1" max="5" value="${esc(wellness?.fatigue ?? '')}"></label>
-        <label class="field"><span>${esc(t('pain010'))}</span><input data-w="pain" type="number" inputmode="numeric" min="0" max="10" value="${esc(wellness?.pain ?? '')}"></label>
+      <div class="field"><span>${esc(t('sessionRpe'))}</span>
+        <div class="rpe-scale" id="s-rpe" dir="ltr" role="group" aria-label="RPE">${Array.from({ length: 10 }, (_, i) => i + 1).map((n) =>
+          `<button type="button" class="rpe r${n} ${item.session?.rpe === n ? 'on' : ''}" data-v="${n}" aria-pressed="${item.session?.rpe === n}">${n}</button>`).join('')}</div>
+        <div class="scale-ends small muted" dir="ltr"><span>${esc(t('rpeEasy'))}</span><span>${esc(t('rpeMax'))}</span></div></div>
+      <div id="wellness" class="stack">
+        <div class="field"><span>${esc(t('fatigue15'))}</span>
+          <div class="chips tap-scale" data-w="fatigue" dir="ltr">${[1, 2, 3, 4, 5].map((n) =>
+            `<button type="button" class="chip ${wellness?.fatigue === n ? 'on' : ''}" data-v="${n}" aria-pressed="${wellness?.fatigue === n}">${n}</button>`).join('')}</div></div>
+        <div class="field"><span>${esc(t('pain010'))}</span>
+          <div class="pain-scale tap-scale" data-w="pain" dir="ltr">${Array.from({ length: 11 }, (_, i) => i).map((n) =>
+            `<button type="button" class="chip ${wellness?.pain === n ? 'on' : ''}" data-v="${n}" aria-pressed="${wellness?.pain === n}">${n}</button>`).join('')}</div></div>
         <label class="field"><span>${esc(t('painWhere'))}</span><input data-w="pain_area" value="${esc(wellness?.pain_area || '')}"></label>
       </div>
       ${status === 'completed'
@@ -69,18 +85,37 @@ export async function renderSession(params) {
     item.session = await data.save('workout_sessions', { ...s, ...patch });
   };
   document.getElementById('s-notes').addEventListener('change', (e) => saveSession({ notes: e.target.value }));
-  document.getElementById('s-rpe').addEventListener('change', (e) => saveSession({ rpe: numOrNull(e.target.value) }));
-  document.querySelectorAll('#wellness [data-w]').forEach((el) =>
-    el.addEventListener('change', async () => {
-      const s = await ensureSession(item);
-      const clamp = (v, lo, hi) => (v == null ? null : Math.min(hi, Math.max(lo, Math.round(v))));
-      const g = (k) => document.querySelector(`#wellness [data-w="${k}"]`).value;
-      wellness = await data.save('wellness_logs', {
-        ...(wellness || { date: item.date, session_id: s.id, soreness: null, mood: null, notes: '' }),
-        fatigue: clamp(numOrNull(g('fatigue')), 1, 5), pain: clamp(numOrNull(g('pain')), 0, 10), pain_area: g('pain_area').trim(),
-      });
-    }),
-  );
+  // Tap scales: tapping the chosen value again clears it.
+  const tapScale = (box, cur, onPick) => box.querySelectorAll('[data-v]').forEach((btn) => btn.addEventListener('click', () => {
+    const v = +btn.dataset.v;
+    cur = cur === v ? null : v;
+    box.querySelectorAll('[data-v]').forEach((x) => { const on = +x.dataset.v === cur; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    onPick(cur);
+  }));
+  tapScale(document.getElementById('s-rpe'), item.session?.rpe ?? null, (v) => saveSession({ rpe: v }));
+  const well = { fatigue: wellness?.fatigue ?? null, pain: wellness?.pain ?? null };
+  const saveWellness = async () => {
+    const s = await ensureSession(item);
+    wellness = await data.save('wellness_logs', {
+      ...(wellness || { date: item.date, session_id: s.id, soreness: null, mood: null, notes: '' }),
+      fatigue: well.fatigue, pain: well.pain, pain_area: document.querySelector('#wellness [data-w="pain_area"]').value.trim(),
+    });
+  };
+  document.querySelectorAll('#wellness .tap-scale').forEach((box) => tapScale(box, well[box.dataset.w], (v) => { well[box.dataset.w] = v; saveWellness(); }));
+  document.querySelector('#wellness [data-w="pain_area"]').addEventListener('change', saveWellness);
+
+  // Sets done, live in the header (strength / hybrid).
+  const prog = main().querySelector('.sh-progress');
+  const updateProgress = () => {
+    const rows = [...body.querySelectorAll('.set-row:not(.warmup), .mobility-row')];
+    if (!rows.length) return void (prog.hidden = true);
+    const done = rows.filter((r) => r.classList.contains('done')).length;
+    prog.hidden = false;
+    prog.querySelector('i').style.width = `${Math.round((done / rows.length) * 100)}%`;
+    prog.querySelector('span').innerHTML = esc(t('setsDoneOf', done, rows.length));
+  };
+  updateProgress();
+  body.addEventListener('click', () => requestAnimationFrame(updateProgress));
   document.getElementById('complete')?.addEventListener('click', async () => {
     await setStatus(item, 'completed');
     keepAwake(false);

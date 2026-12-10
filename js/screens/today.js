@@ -5,6 +5,7 @@ import { isoDate, addDays } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, macroBars, toast, num, ltr, fmt, sparkBars } from '../ui.js';
 import { renderHabitsCard } from './challenges.js';
+import { checkinDue } from '../analytics.js';
 
 export const KIND_ICON = { strength: 'training', hybrid: 'training', run_intervals: 'run', run_easy: 'run', recovery: 'leaf' };
 
@@ -66,17 +67,19 @@ export async function renderToday() {
   const b = ctx.bundle;
   const uid = data.userId();
   const weekStart = addDays(date, -new Date(`${date}T12:00:00`).getDay());
-  const [items, meals, water, targets, weights, metrics, reviewed] = await Promise.all([
+  const [items, meals, water, targets, weights, metrics, checkins] = await Promise.all([
     itemsByDate(b, weekStart, addDays(weekStart, 6)),
     data.list('meal_logs', { athlete_id: uid, date }),
     data.list('hydration_logs', { athlete_id: uid, date }),
     targetsOn(date),
     data.list('measurements', { athlete_id: uid, kind: 'weight' }, '-date'),
     data.list('daily_metrics', { athlete_id: uid, date: { gte: addDays(date, -6), lte: date } }),
-    data.list('weekly_checkins', { athlete_id: uid, coach_reviewed_at: { gte: addDays(date, -7) } }, '-coach_reviewed_at'),
+    data.list('weekly_checkins', { athlete_id: uid }, '-coach_reviewed_at'),
   ]);
   // The coach answered a check-in in the last week: show it to the athlete (not on the coach's own view).
-  const feedback = !ctx.coach && reviewed.find((c) => c.coach_feedback);
+  const feedback = !ctx.coach && checkins.find((c) => c.coach_feedback && c.coach_reviewed_at && c.coach_reviewed_at.slice(0, 10) >= addDays(date, -7));
+  // End of the week: the check-in, unless it was sent. Never on the coach's view.
+  const dueWeek = !ctx.coach && b ? checkinDue(date, new Set(checkins.filter((c) => c.submitted_at).map((c) => c.week_start)), b.program.start_date) : null;
   const todays = items.get(date) || [];
   const eaten = sumMacros(meals);
   const ml = water.reduce((a, w) => a + num(w.ml), 0);
@@ -104,7 +107,14 @@ export async function renderToday() {
 
     ${feedback ? `<a class="card coach-feedback-card" href="#checkin?w=${feedback.week_start}">
       <h2 class="card-title"><span class="title-icon">${icon('coach')}</span>${esc(t('newCoachFeedback'))}</h2>
-      <p>${esc(feedback.coach_feedback.length > 220 ? feedback.coach_feedback.slice(0, 220) + '…' : feedback.coach_feedback)}</p></a>` : ''}
+      <p dir="auto">${esc(feedback.coach_feedback.length > 220 ? feedback.coach_feedback.slice(0, 220) + '…' : feedback.coach_feedback)}</p></a>` : ''}
+
+    ${dueWeek ? `<a class="card nudge-card checkin-due" href="#checkin?w=${dueWeek}">
+      <span class="nudge-icon">${icon('coach')}</span>
+      <span class="grow"><b>${esc(t('checkinDueTitle'))}</b><span class="small muted">${esc(t('checkinDueText'))}</span></span>
+      ${icon(document.dir === 'rtl' ? 'chevronL' : 'chevronR')}</a>` : ''}
+
+    <section class="card after-workout" id="after-workout" hidden></section>
 
     <section class="card today-workout">
       <h2 class="card-title"><span class="title-icon">${icon('training')}</span>${esc(t('todayWorkout'))}</h2>
@@ -144,10 +154,11 @@ export async function renderToday() {
 
   bindWorkoutCards(main(), (d) => items.get(d) || []);
   renderHabitsCard(document.getElementById('habits'));
+  if (!ctx.coach) renderAfterWorkout(document.getElementById('after-workout'), date);
   main().querySelectorAll('.add-water').forEach((btn) =>
     btn.addEventListener('click', async () => {
       await data.save('hydration_logs', { date, ml: +btn.dataset.ml });
-      toast(`+${btn.dataset.ml} ml`);
+      toast(`\u2066+${btn.dataset.ml} ml\u2069`); // isolated: reads "+250 ml" in Hebrew too
       ctx.rerender();
     }),
   );
@@ -220,4 +231,81 @@ export async function saveWeight(date, kg) {
   const same = await data.list('measurements', { athlete_id: data.userId(), kind: 'weight', date });
   const row = same.find((m) => m.source === 'manual');
   await data.save('measurements', { ...(row || {}), date, kind: 'weight', value: kg, unit: 'kg', source: 'manual', notes: row?.notes || '' });
+}
+
+// ---------- after a workout: the one thing the watch cannot measure ----------
+
+const DISMISSED_KEY = 'coach-talya.rated-dismissed';
+const dismissed = () => { try { return new Set(JSON.parse(localStorage.getItem(DISMISSED_KEY) || '[]')); } catch { return new Set(); } };
+const dismiss = (id) => localStorage.setItem(DISMISSED_KEY, JSON.stringify([...dismissed(), id].slice(-60)));
+
+/** A workout finished in the last three days without an effort rating: one tap for RPE, pain or a note if any.
+ *  Recovery sessions are not asked. One workout at a time; "not now" hides it for good. */
+async function renderAfterWorkout(box, today) {
+  const uid = data.userId();
+  const skip = dismissed();
+  const tplById = new Map((ctx.bundle?.templates || []).map((x) => [x.id, x]));
+  const sessions = (await data.list('workout_sessions', { athlete_id: uid, status: 'completed', scheduled_date: { gte: addDays(today, -2), lte: today } }, '-scheduled_date'))
+    .filter((s) => s.rpe == null && !skip.has(s.id) && tplById.get(s.workout_id)?.kind !== 'recovery');
+  const s = sessions[0];
+  if (!s || !box.isConnected) return;
+  const tpl = tplById.get(s.workout_id);
+  const [act] = await data.list('activities', { athlete_id: uid, matched_session_id: s.id });
+  const kind = tpl?.kind || 'strength';
+  const when = s.scheduled_date === today ? t('todayWord') : fmtDate(s.scheduled_date, { weekday: 'long' });
+  const watch = act ? ltr([act.duration_sec ? `${Math.round(act.duration_sec / 60)} min` : '', act.distance_m ? `${fmt(act.distance_m / 1000, 1)} km` : '',
+    act.avg_hr ? `${Math.round(act.avg_hr)} bpm` : ''].filter(Boolean).join(' · ')) : '';
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="aw-head">
+      <span class="kind-icon kind-${esc(kind)}">${icon(KIND_ICON[kind] || 'training')}</span>
+      <span class="grow"><b>${esc(t('howWasIt'))}</b>
+        <span class="small muted">${esc(tpl ? nameOf(tpl) : s.workout_name || '')} · ${esc(when)}</span>
+        ${watch ? `<span class="small aw-watch"><span class="source-chip">${esc(t('sources')[act.source] || act.source)}</span> ${watch}</span>` : ''}</span>
+      <button class="icon-btn aw-close" type="button" aria-label="${esc(t('notNow'))}">${icon('x')}</button>
+    </div>
+    <p class="small aw-ask">${esc(t('rpeAsk'))}</p>
+    <div class="rpe-scale" dir="ltr" role="group" aria-label="RPE">${Array.from({ length: 10 }, (_, i) => i + 1).map((n) =>
+      `<button type="button" class="rpe r${n}" data-rpe="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
+    <div class="scale-ends small muted" dir="ltr"><span>${esc(t('rpeEasy'))}</span><span>${esc(t('rpeMax'))}</span></div>
+    <button type="button" class="link small aw-more">${esc(t('painOrNote'))}</button>
+    <form class="aw-form stack" hidden>
+      <div class="field"><span>${esc(t('pain010'))}</span>
+        <div class="pain-scale" dir="ltr">${Array.from({ length: 11 }, (_, i) => i).map((n) =>
+          `<button type="button" class="chip" data-pain="${n}" aria-pressed="false">${n}</button>`).join('')}</div></div>
+      <label class="field"><span>${esc(t('painWhere'))}</span><input name="area" autocomplete="off"></label>
+      <label class="field"><span>${esc(t('noteForCoach'))}</span><textarea dir="auto" name="note" rows="2"></textarea></label>
+      <button class="btn primary" type="submit">${esc(t('save'))}</button>
+    </form>`;
+
+  let rpe = null;
+  let pain = null;
+  const form = box.querySelector('.aw-form');
+  const pick = (sel, attr, v) => box.querySelectorAll(sel).forEach((b) => { const on = +b.dataset[attr] === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const done = () => { toast(t('thanksSaved')); ctx.rerender(); };
+  box.querySelectorAll('[data-rpe]').forEach((b) => b.addEventListener('click', async () => {
+    rpe = +b.dataset.rpe;
+    pick('[data-rpe]', 'rpe', rpe);
+    if (!form.hidden) return; // the athlete is also writing something: wait for Save
+    await data.save('workout_sessions', { ...s, rpe });
+    done();
+  }));
+  box.querySelectorAll('[data-pain]').forEach((b) => b.addEventListener('click', () => { pain = +b.dataset.pain; pick('[data-pain]', 'pain', pain); }));
+  box.querySelector('.aw-more').addEventListener('click', (e) => { form.hidden = false; e.currentTarget.hidden = true; });
+  box.querySelector('.aw-close').addEventListener('click', () => { dismiss(s.id); box.hidden = true; });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (rpe != null) await data.save('workout_sessions', { ...s, rpe });
+    const area = form.area.value.trim();
+    const note = form.note.value.trim();
+    if (pain != null || area || note) {
+      const [w] = await data.list('wellness_logs', { athlete_id: uid, session_id: s.id });
+      await data.save('wellness_logs', {
+        ...(w || { date: s.scheduled_date, session_id: s.id, fatigue: null, soreness: null, mood: null }),
+        pain: pain ?? w?.pain ?? null, pain_area: area || w?.pain_area || '', notes: note || w?.notes || '',
+      });
+    }
+    if (rpe == null) dismiss(s.id); // answered without a rating: do not ask again
+    done();
+  });
 }

@@ -66,11 +66,13 @@ export async function renderProgress(params) {
 
   // Recovery & lifestyle: what the athlete said (check-ins) and what the watch measured, kept apart.
   const recentCheckins = checkins.filter((c) => c.submitted_at).slice(-4);
-  const watchAvg = (metric, div = 1) => {
+  const watchAvg = (metric, div = 1, whole = false) => {
     const v = metrics.filter((m) => m.metric === metric).map((m) => Number(m.value) / div);
-    return v.length ? fmt(v.reduce((a, x) => a + x, 0) / v.length) : null;
+    if (!v.length) return null;
+    const a = v.reduce((s_, x) => s_ + x, 0) / v.length;
+    return whole ? Math.round(a).toLocaleString() : fmt(a);
   };
-  const watchRows = [['restingHr', watchAvg('resting_hr')], ['HRV', watchAvg('hrv_ms')], ['sleepH', watchAvg('sleep_sec', 3600)], ['steps', watchAvg('steps')]];
+  const watchRows = [['restingHr', watchAvg('resting_hr')], ['HRV', watchAvg('hrv_ms')], ['sleepH', watchAvg('sleep_sec', 3600)], ['steps', watchAvg('steps', 1, true)]];
   const mealDays = new Set(meals.map((m) => m.date)).size;
 
   main().innerHTML = `

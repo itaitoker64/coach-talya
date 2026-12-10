@@ -21,7 +21,12 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   lands on `#coach` (`screens/coach.js`: flags from the logs — no thresholds of our own —, week's workouts with the watch
   recording, check-in answers + feedback, weekly report saved to `weekly_reports` with her notes, challenge feedback).
   A coach never syncs or connects Garmin (the server ties it to the signed-in user). The athlete sees feedback from the
-  last 7 days on Today. Live: Talya (coach) linked to Itai on 2026-12-10; the coach screens were tested only against the
+  last 7 days on Today. The coach screen opens with "week at a glance" (workouts ring + run km, resting HR, protein,
+  weight, each with ▲/▼ vs last week in a neutral colour — whether down is good is the coach's call) and 8-week trend
+  bars, all from `weeklyReports()` in `wearables.js` (one set of queries for 8 weeks); pain reported in `wellness_logs`
+  becomes a flag. Athlete-side inputs stay one tap: after a completed workout Today asks "how was it?" (RPE 1–10 saves on
+  tap; pain/area/note optional → `wellness_logs` with `session_id`), and a check-in reminder shows Fri–Sun
+  (`checkinDue()` in `analytics.js`). Live: Talya (coach) linked to Itai on 2026-12-10; the coach screens were tested only against the
   fake REST server (`tests/coach.cjs`), not yet signed in as Talya on the live site.
 - **Data** goes through `js/data.js` only (`list/get/save/remove`, photos). Two backends: Supabase when
   `js/config.js` has a key, IndexedDB ("local mode") otherwise — the tests use local mode, so both must keep working.

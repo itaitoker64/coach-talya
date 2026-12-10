@@ -231,7 +231,7 @@ export async function renderRecipeEdit(params) {
       <div id="ing-rows">${r.ingredients.map(ingRow).join('')}</div>
       <button type="button" class="btn small secondary" id="add-ing">${icon('plus')} ${esc(t('addIngredient'))}</button>
       <h2>${esc(t('preparation'))}</h2>
-      <label class="field"><span>${esc(t('stepsEn'))}</span><textarea name="steps" rows="5">${esc(r.steps.join('\n'))}</textarea></label>
+      <label class="field"><span>${esc(t('stepsEn'))}</span><textarea dir="auto" name="steps" rows="5">${esc(r.steps.join('\n'))}</textarea></label>
       <label class="field"><span>${esc(t('stepsHe'))}</span><textarea name="steps_he" rows="5" dir="rtl">${esc((r.steps_he || []).join('\n'))}</textarea></label>
       <h2>${esc(t('storageAndPrep'))}</h2>
       <div class="grid3">
@@ -248,7 +248,7 @@ export async function renderRecipeEdit(params) {
       <label class="field"><span>${esc(t('nutritionStatusLabel'))}</span><select name="nutrition_status">
         <option value="pending" ${r.nutrition_status !== 'verified' ? 'selected' : ''}>${esc(t('nutritionPending'))}</option>
         <option value="verified" ${r.nutrition_status === 'verified' ? 'selected' : ''}>${esc(t('verifiedByCoach'))}</option></select></label>
-      <label class="field"><span>${esc(t('notes'))}</span><textarea name="notes" rows="2">${esc(r.notes)}</textarea></label>
+      <label class="field"><span>${esc(t('notes'))}</span><textarea dir="auto" name="notes" rows="2">${esc(r.notes)}</textarea></label>
       <button class="btn primary block" type="submit">${esc(t('save'))}</button>
       ${id !== 'new' ? `<button type="button" class="btn danger block" id="archive">${esc(t('removeRecipe'))}</button>` : ''}
     </form>`;

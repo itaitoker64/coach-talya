@@ -1,6 +1,6 @@
 import * as data from '../data.js';
 import { ctx, nameOf, refreshBundle, blockSubtitle } from '../ctx.js';
-import { itemsByDate, weekOf, phaseOf, startOfWeek } from '../program.js';
+import { itemsByDate, itemStatus, weekOf, phaseOf, startOfWeek } from '../program.js';
 import { isoDate, addDays } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, numOrNull, statusChip } from '../ui.js';
@@ -29,6 +29,9 @@ export async function renderTraining(params) {
   const phase = b ? phaseOf(b.phases, week) : null;
   const inRange = b && week >= 1 && week <= b.program.weeks;
 
+  // The week's progress: recovery days still waiting for the coach's content are not counted.
+  const counted = [...items.values()].flat().filter((i) => !(i.template?.kind === 'recovery' && i.template?.status === 'missing'));
+  const doneN = counted.filter((i) => itemStatus(i) === 'completed').length;
   const days = [];
   for (let d = from; d <= to; d = addDays(d, 1)) {
     const list = items.get(d) || [];
@@ -47,6 +50,8 @@ export async function renderTraining(params) {
           ${phase && inRange ? `<div class="small muted">${esc(nameOf(phase))}</div>` : ''}</div>
         <a class="icon-btn" href="#training?wk=${offset + 1}" aria-label="${esc(t('nextWeek'))}">${icon(document.dir === 'rtl' ? 'chevronL' : 'chevronR')}</a>
       </div>
+      ${counted.length ? `<div class="week-progress"><div class="bar"><i style="width:${Math.round((doneN / counted.length) * 100)}%"></i></div>
+        <span class="small muted">${esc(t('weekDoneOf', doneN, counted.length))}</span></div>` : ''}
       ${days.join('')}
     </section>
 
@@ -55,8 +60,8 @@ export async function renderTraining(params) {
       ${b.phases.map((p) => `<details class="phase ${phase?.id === p.id && inRange ? 'current' : ''}" data-id="${p.id}">
           <summary><b>${esc(nameOf(p))}</b> <span class="muted small">${esc(t('weeksRange', p.week_start, p.week_end))}</span> ${statusChip(p.status)}</summary>
           <ul class="focus">${p.focus.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-          <label class="field"><span>${esc(t('coachNotes'))}</span><textarea rows="3" class="ph-notes">${esc(p.coach_notes)}</textarea></label>
-          <label class="field"><span>${esc(t('focusLines'))}</span><textarea rows="4" class="ph-focus">${esc(p.focus.join('\n'))}</textarea></label>
+          <label class="field"><span>${esc(t('coachNotes'))}</span><textarea dir="auto" rows="3" class="ph-notes">${esc(p.coach_notes)}</textarea></label>
+          <label class="field"><span>${esc(t('focusLines'))}</span><textarea dir="auto" rows="4" class="ph-focus">${esc(p.focus.join('\n'))}</textarea></label>
         </details>`).join('')}
     </section>
 
@@ -136,7 +141,7 @@ export async function renderPlanWorkout(params) {
       </div>
       <div class="field"><span>${esc(t('days'))}</span>${weekdayChips(w.weekdays, 'w-days')}</div>
       <label class="field"><span>${esc(t('statusLabel'))}</span><select data-w="status">${STATUSES.map((s) => `<option value="${s}" ${w.status === s ? 'selected' : ''}>${esc(t('status')[s])}</option>`).join('')}</select></label>
-      <label class="field"><span>${esc(t('coachNotes'))}</span><textarea data-w="coach_notes" rows="3">${esc(w.coach_notes)}</textarea></label>
+      <label class="field"><span>${esc(t('coachNotes'))}</span><textarea dir="auto" data-w="coach_notes" rows="3">${esc(w.coach_notes)}</textarea></label>
     </section>
     ${isRun ? `<section class="card" id="run-plan"><h2>${esc(t('runPlan'))}</h2>
       <div class="grid2">
@@ -282,7 +287,7 @@ export async function renderExercise(params) {
       ${field('objective', t('objective'))}
       ${field('media_url', t('mediaUrl'), 'type="url" placeholder="https://…"')}
       ${field('alternatives', t('alternatives'))}
-      <label class="field"><span>${esc(t('notes'))}</span><textarea data-k="notes" rows="3">${esc(e.notes)}</textarea></label>
+      <label class="field"><span>${esc(t('notes'))}</span><textarea dir="auto" data-k="notes" rows="3">${esc(e.notes)}</textarea></label>
       <label class="check-row"><input type="checkbox" data-k="counts_for_volume" ${e.counts_for_volume ? 'checked' : ''}> ${esc(t('countsForVolume'))}</label>
       <button class="btn primary block" type="submit">${esc(t('save'))}</button>
     </form>`;
