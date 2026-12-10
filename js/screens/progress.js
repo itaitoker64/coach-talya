@@ -3,60 +3,72 @@ import * as ai from '../ai.js';
 import { ctx, nameOf } from '../ctx.js';
 import { isoDate, addDays, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
-import { main, esc, icon, toast, num, fmt, lineChart, barChart, photoPicker, bindPicker, blobToB64, blobUrl, busy, ltr, fingerprint, fingerprintDiff } from '../ui.js';
+import { main, esc, icon, toast, num, fmt, lineChart, barChart, photoPicker, bindPicker, blobToB64, blobUrl, busy, ltr, fingerprint, fingerprintDiff, statusChip } from '../ui.js';
+import { loadTemplate } from '../program.js';
 
 const SAME_PHOTO_DIFF = 3; // mean grey difference below which front and side are the same picture
 import { saveWeight } from './today.js';
 import { aiErrorText } from './nutrition.js';
-import { loadSupplementContent, loadAnalytics, tx } from '../content.js';
+import { loadSupplementContent, loadAnalytics, tx, lx } from '../content.js';
 import * as A from '../analytics.js';
 import { supplementAdherence } from '../nutrition-logic.js';
 import { progressNav, rangeOf, rangeNav, programItems, trendLine, ms, shortDate } from './analytics.js';
 import { REAL_PHOTOS_OK } from '../config.js';
 
 
-/** Athlete-first roadmap. Time elapsed is separate from completed workouts. No invented performance data. */
+/** Athlete-first roadmap. Time elapsed is kept apart from completed workouts; no invented performance data.
+ *  Phase goals come from the program file (`phases[].goals`), each with the coach's status. */
 export async function renderJourney(params) {
-  const b = ctx.bundle, today = isoDate(), he = settings.lang === 'he';
-  const L = (en, heb) => he ? heb : en;
-  if (!b?.program) return;
+  const b = ctx.bundle;
+  const today = isoDate();
+  const tpl = await loadTemplate().catch(() => null);
   const start = b.program.start_date, total = b.program.weeks;
-  const elapsed = Math.floor((new Date(today+'T12:00:00')-new Date(start+'T12:00:00'))/86400000);
-  const week = Math.max(1, Math.min(total, Math.floor(elapsed/7)+1));
-  const pct = Math.round(100*Math.max(0,Math.min(total*7,elapsed))/(total*7));
+  const elapsed = Math.round((ms(today) - ms(start)) / 86400000);
+  const week = Math.max(1, Math.min(total, Math.floor(elapsed / 7) + 1));
+  const pct = Math.round((100 * Math.max(0, Math.min(total * 7, elapsed))) / (total * 7));
   const phases = b.phases || [];
-  const current = phases.findIndex(p=>week>=p.week_start && week<=p.week_end);
+  const current = elapsed < 0 || elapsed >= total * 7 ? -1 : phases.findIndex((p) => week >= p.week_start && week <= p.week_end);
   const requested = params.get('phase');
-  const selected = requested !== null && /^\d+$/.test(requested) && Number(requested)<phases.length ? Number(requested) : Math.max(0,current);
-  const p = phases[selected];
-  const end = addDays(start,total*7-1);
-  const items = await programItems(start,today<end?today:end);
-  const due = items.filter(i=>!i.missing && i.kind!=='recovery' && (i.date<today || i.status==='completed'));
-  const done = due.filter(i=>i.status==='completed').length;
-  const goals = [
-    [['Deadlift Control','שליטה בדדליפט','Technique and control before adding load.','טכניקה ושליטה לפני העלאת משקל.'],['Easy 30','ריצה קלה 30','30 minutes at conversational effort.','30 דקות בעצימות המאפשרת שיחה.'],['Commitment','התמדה','Two weeks of consistent practice.','שבועיים של התמדה בתוכנית.']],
-    [['Pull-Up Challenge','אתגר מתח','30 cumulative pull-ups.','30 חזרות מתח מצטברות.'],['Aerobic Efficiency','יעילות אירובית','Improve pace at comparable effort.','שיפור קצב בעצימות דומה.'],['Own Your Range','שליטה בטווח','Active mobility and movement control.','מוביליות אקטיבית ושליטה בתנועה.']],
-    [['Bench Press Challenge','אתגר לחיצת חזה','Target 110 kg × 3 if ready.','יעד 110 ק״ג × 3 בהתאם למוכנות.'],['Weighted Pull-Up','מתח עם משקל','Target to be set by coach.','יעד יוגדר על ידי המאמנת.'],['3KM Challenge','אתגר 3 ק״מ','Aim for under 13 minutes if ready.','יעד פחות מ־13 דקות בהתאם למוכנות.']]
-  ];
+  const selected = /^\d+$/.test(requested || '') && +requested < phases.length ? +requested : Math.max(0, current);
+  const phase = phases[selected];
+  const heroPhase = phases[current] || (elapsed < 0 ? phases[0] : phases[phases.length - 1]);
+  // Goals are read from the program file the athlete's program was made from, by phase position.
+  const fileGoals = tpl && tpl.key === b.program.template_key ? tpl.phases?.[selected]?.goals || [] : [];
+  const end = addDays(start, total * 7 - 1);
+  const items = elapsed < 0 ? [] : await programItems(start, today < end ? today : end);
+  const due = items.filter((i) => !i.missing && i.kind !== 'recovery' && (i.date < today || i.status === 'completed'));
+  const done = due.filter((i) => i.status === 'completed').length;
+  const status = elapsed < 0 ? t('journeyUpcoming', fmtDate(start, { day: 'numeric', month: 'long' }))
+    : elapsed >= total * 7 ? t('journeyEnded') : t('weekN', week, total);
+  const who = ctx.coach ? t('journeyOf', ctx.profile?.display_name || '') : t('journeyTitle');
   main().innerHTML = `
     ${progressNav('progress')}
-    <header class="page-head"><p class="eyebrow">THE HYBRID JOURNEY</p><h1>${L('My journey','המסע שלי')}</h1></header>
-    <section class="card" style="background:#206b58;color:white">
-      <p style="opacity:.85">${esc(elapsed<0?L('Upcoming program','התוכנית טרם החלה'):elapsed>=total*7?L('Program period ended','תקופת התוכנית הסתיימה'):t('weekN',week,total))}</p>
-      <h2 style="font-size:1.8rem">${esc(nameOf(phases[current]))}</h2>
-      <div style="display:flex;gap:4px;margin:18px 0" aria-label="${esc(L('Weeks elapsed','שבועות שחלפו'))}">${Array.from({length:total},(_,i)=>`<span style="flex:1;height:9px;border-radius:4px;background:${elapsed>=(i+1)*7?'white':elapsed>=i*7?'#a6d8ca':'#ffffff35'}"></span>`).join('')}</div>
-      <p>${pct}% · ${L('Program time elapsed','מזמן התוכנית חלף')}</p>
-      <p>${due.length?done+'/'+due.length+' '+L('scheduled workouts completed','אימונים שהושלמו מתוך אלו שהגיע זמנם'):L('No workouts due yet','עדיין אין אימונים שהגיע זמנם')}</p>
+    <header class="page-head"><p class="eyebrow">${esc(t('journeyEyebrow'))}</p><h1>${esc(who)}</h1></header>
+    <section class="card journey-hero" id="journey-hero">
+      <p class="small">${esc(status)}</p>
+      <h2>${esc(nameOf(heroPhase))}</h2>
+      <div class="journey-weeks" role="img" aria-label="${esc(t('journeyWeeks'))}: ${Math.max(0, Math.min(total, Math.floor(elapsed / 7)))}/${total}">${Array.from({ length: total }, (_, i) =>
+        `<span class="${elapsed >= (i + 1) * 7 ? 'done' : elapsed >= i * 7 ? 'now' : ''}"></span>`).join('')}</div>
+      <p class="small">${esc(t('journeyElapsed', pct))}</p>
+      <p class="small">${due.length ? `${ltr(`${done}/${due.length}`)} ${esc(t('journeyDone'))}` : esc(t('journeyNoneDue'))}</p>
     </section>
-    <section class="card"><h2>${L('Your roadmap','שלבי המסע')}</h2>
-      ${phases.map((ph,i)=>`<a class="list-row" href="#progress?phase=${i}" style="padding:14px 0;${i===selected?'font-weight:700;color:#206b58':''}"><span class="grow"><b>${String(i+1).padStart(2,'0')} · ${esc(nameOf(ph))}</b><small class="muted" style="display:block">${esc(t('weeksRange',ph.week_start,ph.week_end))}</small></span><span>${i===current&&elapsed>=0&&elapsed<total*7?L('Current','נוכחי'):''}</span></a>`).join('')}
+    <section class="card" id="journey-roadmap"><h2>${esc(t('journeyRoadmap'))}</h2>
+      ${phases.map((ph, i) => `<a class="list-row ${i === selected ? 'on' : ''}" href="#progress?phase=${i}" ${i === selected ? 'aria-current="true"' : ''}>
+        <span class="phase-num">${ltr(String(i + 1).padStart(2, '0'))}</span>
+        <span class="grow"><b>${esc(nameOf(ph))}</b><small class="muted">${esc(t('weeksRange', ph.week_start, ph.week_end))}</small></span>
+        ${i === current ? `<span class="status-pill">${esc(t('journeyCurrent'))}</span>` : ''}</a>`).join('')}
     </section>
-    ${p?`<section class="card"><p class="eyebrow">PHASE ${String(selected+1).padStart(2,'0')}</p><h2>${esc(nameOf(p))}</h2>
-      ${(goals[selected]||[]).map(g=>`<div class="report-row"><span><b>${esc(L(g[0],g[1]))}</b><small class="muted" style="display:block">${esc(L(g[2],g[3]))}</small></span></div>`).join('')}
-      <p class="small muted">${L('Checkpoint','נקודת הערכה')}: ${L('Week','שבוע')} ${p.week_end}</p><a class="btn secondary block" href="#challenges">${L('My challenges','האתגרים שלי')}</a>
-    </section>`:''}
-    <section class="card"><h2>${L('My progress','ההתקדמות שלי')}</h2>
-      ${[['progress-training','Strength','כוח'],['progress-running','Running','ריצה'],['mobility','Mobility','תנועתיות'],['progress-details','Measurements & recovery','מדידות והתאוששות'],['checkin','Weekly check-in','משוב שבועי']].map(([href,en,heb])=>`<a class="list-row" href="#${href}"><b class="grow">${L(en,heb)}</b><span>›</span></a>`).join('')}
+    ${phase ? `<section class="card" id="journey-phase"><p class="eyebrow">${esc(t('journeyPhase', selected + 1))}</p><h2>${esc(nameOf(phase))}</h2>
+      ${fileGoals.length ? fileGoals.map((g) => `<div class="report-row journey-goal"><span class="grow"><b>${esc(lx(g, 'name'))}</b>
+          <small class="muted">${esc(lx(g, 'text'))}</small></span>${statusChip(g.status)}</div>`).join('')
+        : `<p class="small pending">${esc(t('journeyGoalsPending'))}</p>`}
+      ${fileGoals.some((g) => g.status !== 'approved') ? `<p class="small muted">${esc(t('journeyGoalsProvisional'))}</p>` : ''}
+      <p class="small muted">${esc(t('journeyCheckpoint', phase.week_end))}</p>
+      <a class="btn secondary block" href="#challenges">${esc(t('progTabs').challenges)}</a>
+    </section>` : ''}
+    <section class="card" id="journey-links"><h2>${esc(t('journeyMyProgress'))}</h2>
+      ${['progress-details', 'progress-training', 'progress-running', 'mobility', 'checkin'].map((r) =>
+        `<a class="list-row" href="#${r}"><b class="grow">${esc(t('progTabs')[r])}</b>${icon(document.dir === 'rtl' ? 'chevronL' : 'chevronR')}</a>`).join('')}
     </section>`;
 }
 

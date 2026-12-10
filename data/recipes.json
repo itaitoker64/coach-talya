@@ -1,6 +1,6 @@
 {
   "schema": "coach-talya/recipes@1",
-  "version": "2026-12-10.2",
+  "version": "2026-12-10.3",
   "recipes": [
     {
       "key": "israeli-breakfast",
@@ -204,7 +204,13 @@
         "fiber": null
       },
       "tags": [],
-      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet."
+      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet.",
+      "image_credit": {
+        "author": "Luca Nebuloni",
+        "source": "https://commons.wikimedia.org/wiki/File:Thai_basil_chicken_(20976874546).jpg",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "label": "CC BY 2.0"
+      }
     },
     {
       "key": "thai-cashew-chicken",
@@ -238,7 +244,13 @@
         "fiber": null
       },
       "tags": [],
-      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet."
+      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet.",
+      "image_credit": {
+        "author": "Chainwit.",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B9%84%E0%B8%81%E0%B9%88%E0%B8%9C%E0%B8%B1%E0%B8%94%E0%B9%80%E0%B8%A1%E0%B9%87%E0%B8%94%E0%B8%A1%E0%B8%B0%E0%B8%A1%E0%B9%88%E0%B8%A7%E0%B8%87%E0%B8%AB%E0%B8%B4%E0%B8%A1%E0%B8%9E%E0%B8%B2%E0%B8%99%E0%B8%95%E0%B9%8C_%E0%B8%81%E0%B8%B1%E0%B8%9A%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%AA%E0%B8%A7%E0%B8%A2%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%99_%E0%B9%86_01.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "label": "CC BY-SA 4.0"
+      }
     },
     {
       "key": "beef-bolognese-rice",
@@ -306,7 +318,13 @@
         "fiber": null
       },
       "tags": [],
-      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet."
+      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet.",
+      "image_credit": {
+        "author": "Alpha from Melbourne, Australia",
+        "source": "https://commons.wikimedia.org/wiki/File:Thai_Fried_Rice_with_Chicken_-_Kao_Gang_(2440905796).jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "label": "CC BY-SA 2.0"
+      }
     },
     {
       "key": "thai-chicken-curry",
@@ -374,7 +392,13 @@
         "fiber": null
       },
       "tags": [],
-      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet."
+      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet.",
+      "image_credit": {
+        "author": "Ceeseven",
+        "source": "https://commons.wikimedia.org/wiki/File:Sirloin_Steak_with_Rice.JPG",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "label": "CC BY-SA 4.0"
+      }
     },
     {
       "key": "thai-steak-salad",
@@ -408,7 +432,13 @@
         "fiber": null
       },
       "tags": [],
-      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet."
+      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet.",
+      "image_credit": {
+        "author": "Jen Arrr",
+        "source": "https://commons.wikimedia.org/wiki/File:Thai_Beef_Salad_(8476361911).jpg",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "label": "CC BY 2.0"
+      }
     },
     {
       "key": "chicken-noodle-stir-fry",
@@ -442,7 +472,13 @@
         "fiber": null
       },
       "tags": [],
-      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet."
+      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet.",
+      "image_credit": {
+        "author": "Elliot from Castro Valley, California, USA",
+        "source": "https://commons.wikimedia.org/wiki/File:Drunkennoodles.jpg",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "label": "CC BY 2.0"
+      }
     },
     {
       "key": "homemade-burger",
@@ -510,7 +546,13 @@
         "fiber": null
       },
       "tags": [],
-      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet."
+      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet.",
+      "image_credit": {
+        "author": "JIP",
+        "source": "https://commons.wikimedia.org/wiki/File:Home-made_pasta_bolognese.jpg",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "label": "CC BY-SA 4.0"
+      }
     },
     {
       "key": "salmon-potatoes",

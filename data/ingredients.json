@@ -1,6 +1,6 @@
 {
   "schema": "coach-talya/ingredients@1",
-  "version": "2026-12-10.1",
+  "version": "2026-12-10.2",
   "aisles": {
     "produce": [
       "Produce",
@@ -56,7 +56,7 @@
       },
       "cooked_yield": 0.73,
       "status": "verified",
-      "source": "USDA FDC 171077 / 171477; https://fdc.nal.usda.gov/food-details/171077/nutrients"
+      "source": "USDA FoodData Central 171077 (raw) / 171477 (roasted); https://fdc.nal.usda.gov/food-details/171077/nutrients — values checked against FoodData Central on 2026-12-10"
     },
     {
       "key": "beef-sirloin",
@@ -76,7 +76,7 @@
       },
       "cooked_yield": null,
       "status": "verified",
-      "source": "USDA FDC 174055, separable lean only, raw; https://nutri-db.com/en/foods/174055"
+      "source": "USDA FoodData Central 174055 — top sirloin steak, separable lean only, raw; https://fdc.nal.usda.gov/food-details/174055/nutrients — values checked against FoodData Central on 2026-12-10"
     },
     {
       "key": "lean-ground-beef",
@@ -96,7 +96,7 @@
       },
       "cooked_yield": null,
       "status": "verified",
-      "source": "USDA FDC 171790, 95% lean raw; https://whatyoueat.io/foods/171790-ground-beef-95-lean"
+      "source": "USDA FoodData Central 171790 — ground beef 95% lean / 5% fat, raw; https://fdc.nal.usda.gov/food-details/171790/nutrients — values checked against FoodData Central on 2026-12-10"
     },
     {
       "key": "salmon",
@@ -116,7 +116,7 @@
       },
       "cooked_yield": null,
       "status": "verified",
-      "source": "USDA farmed Atlantic salmon raw reference; https://onlymealplanner.com/nutrition/ingredients/"
+      "source": "USDA FoodData Central 175167 — Atlantic salmon, farmed, raw; https://fdc.nal.usda.gov/food-details/175167/nutrients — values checked against FoodData Central on 2026-12-10"
     },
     {
       "key": "tuna-canned",
@@ -150,7 +150,7 @@
       },
       "cooked_yield": null,
       "status": "verified",
-      "source": "USDA FDC 171287; edible raw weight without shell; https://onlymealplanner.com/nutrition/ingredients/"
+      "source": "USDA FoodData Central 171287 — egg, whole, raw, fresh (edible part, no shell); https://fdc.nal.usda.gov/food-details/171287/nutrients — values checked against FoodData Central on 2026-12-10"
     },
     {
       "key": "cottage-cheese",
@@ -224,7 +224,7 @@
       },
       "cooked_yield": 2.8,
       "status": "verified",
-      "source": "USDA FDC 168877 / 168878; generic long-grain white rice, yield approximate; https://www.forkmacros.com/food-calorie-database/"
+      "source": "USDA FoodData Central 168877 (raw) / 168878 (cooked) — white long-grain rice; yield approximate; https://fdc.nal.usda.gov/food-details/168877/nutrients — values checked against FoodData Central on 2026-12-10"
     },
     {
       "key": "pasta",
@@ -272,7 +272,7 @@
       },
       "cooked_yield": null,
       "status": "verified",
-      "source": "USDA FDC 173904; https://www.forkmacros.com/food-calorie-database/"
+      "source": "USDA FoodData Central 173904 — oats, regular and quick, dry; https://fdc.nal.usda.gov/food-details/173904/nutrients — values checked against FoodData Central on 2026-12-10"
     },
     {
       "key": "granola",
@@ -404,7 +404,7 @@
       },
       "cooked_yield": null,
       "status": "verified",
-      "source": "USDA generic raw avocado; https://onlymealplanner.com/nutrition/ingredients/"
+      "source": "USDA FoodData Central 171705 — avocado, raw, all commercial varieties; https://fdc.nal.usda.gov/food-details/171705/nutrients — values checked against FoodData Central on 2026-12-10"
     },
     {
       "key": "banana",
@@ -424,7 +424,7 @@
       },
       "cooked_yield": null,
       "status": "verified",
-      "source": "USDA generic raw banana FDC 173944; edible weight; https://www.myplate.world/calories-in-food/"
+      "source": "USDA FoodData Central 173944 — banana, raw (edible part); https://fdc.nal.usda.gov/food-details/173944/nutrients — values checked against FoodData Central on 2026-12-10"
     },
     {
       "key": "dates",
@@ -458,7 +458,7 @@
       },
       "cooked_yield": null,
       "status": "verified",
-      "source": "USDA reference via https://onlymealplanner.com/nutrition/ingredients/"
+      "source": "USDA FoodData Central 169640 — honey; https://fdc.nal.usda.gov/food-details/169640/nutrients — values checked against FoodData Central on 2026-12-10"
     },
     {
       "key": "nuts",
@@ -492,7 +492,7 @@
       },
       "cooked_yield": null,
       "status": "verified",
-      "source": "USDA generic olive oil via https://onlymealplanner.com/nutrition/ingredients/"
+      "source": "USDA FoodData Central 171413 — olive oil, salad or cooking; https://fdc.nal.usda.gov/food-details/171413/nutrients — values checked against FoodData Central on 2026-12-10"
     }
   ]
 }

@@ -3,7 +3,7 @@
   "name": "Hybrid Performance — 12 weeks",
   "name_he": "ביצועים היברידיים — 12 שבועות",
   "weeks": 12,
-  "notes": "Approved strength sessions and initial interval progression; weeks 5–12 intervals and recovery sessions pending. Loads selected by prescribed RIR and technique. Weekly run overrides require runtime support.",
+  "notes": "Approved strength sessions and initial interval progression; weeks 5–12 intervals and recovery sessions pending. Loads selected by prescribed RIR and technique.",
   "phases": [
     {
       "name": "Foundation",
@@ -18,6 +18,29 @@
         "Aerobic development",
         "Nutrition education",
         "Recovery habits"
+      ],
+      "goals": [
+        {
+          "name": "Deadlift Control",
+          "name_he": "שליטה בדדליפט",
+          "text": "Technique and control before adding load.",
+          "text_he": "טכניקה ושליטה לפני העלאת משקל.",
+          "status": "provisional"
+        },
+        {
+          "name": "Easy 30",
+          "name_he": "ריצה קלה 30",
+          "text": "30 minutes at conversational effort.",
+          "text_he": "30 דקות בעצימות המאפשרת שיחה.",
+          "status": "provisional"
+        },
+        {
+          "name": "Commitment",
+          "name_he": "התמדה",
+          "text": "Two weeks of consistent practice.",
+          "text_he": "שבועיים של התמדה בתוכנית.",
+          "status": "provisional"
+        }
       ]
     },
     {
@@ -33,6 +56,29 @@
         "Movement control",
         "Nutrition adaptation",
         "Optional creatine"
+      ],
+      "goals": [
+        {
+          "name": "Pull-Up Challenge",
+          "name_he": "אתגר מתח",
+          "text": "30 cumulative pull-ups.",
+          "text_he": "30 חזרות מתח מצטברות.",
+          "status": "provisional"
+        },
+        {
+          "name": "Aerobic Efficiency",
+          "name_he": "יעילות אירובית",
+          "text": "Improve pace at comparable effort.",
+          "text_he": "שיפור קצב בעצימות דומה.",
+          "status": "provisional"
+        },
+        {
+          "name": "Own Your Range",
+          "name_he": "שליטה בטווח",
+          "text": "Active mobility and movement control.",
+          "text_he": "מוביליות אקטיבית ושליטה בתנועה.",
+          "status": "provisional"
+        }
       ]
     },
     {
@@ -47,6 +93,29 @@
         "Running assessments",
         "Independence",
         "Evaluation of the process"
+      ],
+      "goals": [
+        {
+          "name": "Bench Press Challenge",
+          "name_he": "אתגר לחיצת חזה",
+          "text": "Target 110 kg × 3 if ready.",
+          "text_he": "יעד 110 ק״ג × 3 בהתאם למוכנות.",
+          "status": "provisional"
+        },
+        {
+          "name": "Weighted Pull-Up",
+          "name_he": "מתח עם משקל",
+          "text": "Target to be set by coach.",
+          "text_he": "יעד יוגדר על ידי המאמנת.",
+          "status": "provisional"
+        },
+        {
+          "name": "3KM Challenge",
+          "name_he": "אתגר 3 ק״מ",
+          "text": "Aim for under 13 minutes if ready.",
+          "text_he": "יעד פחות מ־13 דקות בהתאם למוכנות.",
+          "status": "provisional"
+        }
       ]
     }
   ],
@@ -1118,5 +1187,5 @@
     "water_ml": 3000,
     "status": "provisional"
   },
-  "version": "2026-12-10.1"
+  "version": "2026-12-10.2"
 }

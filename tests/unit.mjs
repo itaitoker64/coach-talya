@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import * as N from '../js/nutrition-logic.js';
 import * as W from '../js/wearables.js';
 import * as A from '../js/analytics.js';
+import * as P from '../js/program.js';
+import * as U from '../js/program-update.js';
+import { readFileSync } from 'node:fs';
 
 let passed = 0;
 const test = (name, fn) => {
@@ -451,6 +454,109 @@ test('weekly reports for several weeks: rows land in their own week, future week
   assert.deepEqual([reps[0].running.km, reps[1].running.km], [null, 5]);
   assert.deepEqual([reps[0].recovery.resting_hr, reps[1].recovery.resting_hr], [50, 54]);
   assert.deepEqual([reps[0].body.weight_avg, reps[1].body.weight_avg], [80.5, 82]);
+});
+
+// ---------- program file updates, run weeks, rep schemes ----------
+
+const json = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'));
+/** The rows seedProgram writes, in memory. */
+function seeded(tpl) {
+  const exercises = tpl.exercises.map((e) => P.exerciseRow(e));
+  const exByKey = new Map(tpl.exercises.map((e, i) => [e.key, exercises[i]]));
+  const program = { id: 'prog', template_key: tpl.key, start_date: '2026-12-06', weeks: tpl.weeks };
+  const templates = [], blocks = [], prescriptions = [];
+  tpl.workouts.forEach((w, wi) => {
+    const wid = `w-${w.key}`;
+    templates.push({ id: wid, program_id: 'prog', key: w.key, name: w.name, name_he: w.name_he || '', kind: w.kind, weekdays: w.weekdays || [],
+      run_plan: w.run_plan || null, coach_notes: w.coach_notes || '', status: w.status || 'provisional', sort: wi });
+    (w.blocks || []).forEach((b, bi) => {
+      const bid = `${wid}-b${bi}`;
+      blocks.push({ id: bid, workout_id: wid, kind: b.kind, name: b.name || '', sort: bi });
+      (b.items || []).forEach((it, ii) => prescriptions.push({ id: `${bid}-p${ii}`, block_id: bid, exercise_id: exByKey.get(it.exercise).id, sort: ii, ...P.prescriptionFields(it) }));
+    });
+  });
+  return { program, phases: [], templates, blocks, prescriptions, exercises, exerciseById: new Map(exercises.map((e) => [e.id, e])) };
+}
+const applyInMemory = (bundle, plan) => {
+  const tables = { exercises: 'exercises', workout_templates: 'templates', workout_blocks: 'blocks', exercise_prescriptions: 'prescriptions' };
+  for (const [table, key] of Object.entries(tables)) for (const row of plan.rows[table]) {
+    const i = bundle[key].findIndex((x) => x.id === row.id);
+    if (i >= 0) bundle[key][i] = row; else bundle[key].push(row);
+  }
+  bundle.exerciseById = new Map(bundle.exercises.map((e) => [e.id, e]));
+};
+
+test('program update: fills the empty prescriptions in place, adds the new ones, keeps what was filled in', () => {
+  const oldTpl = json('./fixtures/program-hybrid-12wk.unversioned.json');
+  const newTpl = json('../data/program-hybrid-12wk.json');
+  const b = seeded(oldTpl);
+  // Before the update the coach filled in the bench press, changed the easy run and moved upper body to Monday.
+  const upper = b.templates.find((w) => w.key === 'upper');
+  upper.weekdays = [1];
+  const bench = b.prescriptions.find((p) => p.id === 'w-upper-b2-p0');
+  Object.assign(bench, { sets: 5, reps: '5', status: 'approved' });
+  const aerobic = b.templates.find((w) => w.key === 'aerobic');
+  aerobic.run_plan = { ...aerobic.run_plan, main_min: 28 };
+  const ids = new Set(b.prescriptions.map((p) => p.id));
+
+  const plan = U.planProgramUpdate(b, newTpl);
+  assert.equal(U.hasUpdate(plan), true);
+  assert.deepEqual(plan.rows.exercises.map((e) => e.name).sort(), ['Quadruped Thoracic Rotation', 'Wall Scapular Protraction and Retraction']);
+  // Every existing prescription keeps its id; the bench press somebody filled in is left alone.
+  const updated = plan.rows.exercise_prescriptions.filter((p) => ids.has(p.id));
+  const added = plan.rows.exercise_prescriptions.filter((p) => !ids.has(p.id));
+  assert.equal(updated.some((p) => p.id === bench.id), false);
+  assert.ok(plan.items.some((i) => i.kind === 'kept' && i.exercise?.name === 'Barbell Bench Press'));
+  assert.equal(added.length, 6); // upper prep 3, upper warm-up 1, lower prep 2
+  assert.ok(updated.every((p) => p.status === 'approved' && (p.sets != null || p.reps || p.duration_sec)));
+  const squat = updated.find((p) => p.id === 'w-lower-b2-p0');
+  assert.deepEqual([squat.sets, squat.reps, squat.method, squat.rest_sec], [3, '10/8/6', 'pyramid', 180]);
+  // The deadlift's old template note is replaced, and the change is listed.
+  assert.ok(plan.items.some((i) => i.kind === 'note_replaced' && i.from === 'Technique focus'));
+  // Workouts: status up, notes added, weekdays untouched; the run table arrives; the coach's 28 minutes stay.
+  const up = plan.rows.workout_templates.find((w) => w.key === 'upper');
+  assert.deepEqual([up.status, up.weekdays, !!up.coach_notes], ['approved', [1], true]);
+  const aer = plan.rows.workout_templates.find((w) => w.key === 'aerobic');
+  assert.deepEqual([aer.run_plan.main_min, Object.keys(aer.run_plan.weekly).length, !!aer.run_plan.warmup_note], [28, 12, true]);
+  assert.ok(plan.items.some((i) => i.kind === 'kept' && i.field === 'main_min' && i.value === 28 && i.file === 25));
+  const speed = plan.rows.workout_templates.find((w) => w.key === 'speed');
+  assert.ok(speed.run_plan.warmup_note.startsWith('2 min joint mobility'));
+  // Applying it and planning again finds nothing more to write.
+  applyInMemory(b, plan);
+  assert.equal(U.hasUpdate(U.planProgramUpdate(b, newTpl)), false);
+});
+
+test('program update: a different program, or one already current, needs nothing', () => {
+  const tpl = json('../data/program-hybrid-12wk.json');
+  assert.equal(U.hasUpdate(U.planProgramUpdate(seeded(tpl), tpl)), false);
+  const other = seeded(tpl);
+  other.program.template_key = 'something-else';
+  assert.equal(U.hasUpdate(U.planProgramUpdate(other, { ...tpl, version: 'x' })), false);
+});
+
+test('run plan per week: the coach table over the base plan, pending weeks marked', () => {
+  const tpl = json('../data/program-hybrid-12wk.json');
+  const speed = tpl.workouts.find((w) => w.key === 'speed').run_plan;
+  assert.deepEqual([P.runPlanForWeek(speed, 3).intervals, P.runPlanForWeek(speed, 3).recovery_sec], [6, 120]);
+  assert.deepEqual([P.runPlanForWeek(speed, 4).intervals, P.runPlanForWeek(speed, 4).recovery_sec], [5, 120]);
+  assert.equal(P.runPlanForWeek(speed, 6).weekPending, true);
+  assert.equal(P.runPlanForWeek(speed, 6).intervals, speed.intervals);
+  assert.equal('weekly' in P.runPlanForWeek(speed, 1), false);
+  const aerobic = tpl.workouts.find((w) => w.key === 'aerobic').run_plan;
+  assert.deepEqual([P.runPlanForWeek(aerobic, 10).main_min, P.runPlanForWeek(aerobic, 12).rpe], [45, '2–3']);
+  const segs = P.runSegments(P.runPlanForWeek(speed, 4));
+  assert.equal(segs.filter((s) => s.kind === 'work').length, 5);
+  // A session moved to another week keeps the week it was planned in.
+  const bundle = { program: { start_date: '2026-12-06' } };
+  assert.equal(P.planOf(bundle, { run_plan: speed }, '2026-12-28').week, 4);
+});
+
+test('rep targets: top set + back-off sets, pyramids, everything else unchanged', () => {
+  assert.deepEqual(P.repTargets({ reps: '3–5; 3×6–8', sets: 4, method: 'top_backoff' }), ['3–5', '6–8', '6–8', '6–8']);
+  assert.deepEqual(P.repTargets({ reps: '10/8/6', sets: 3, method: 'pyramid' }), ['10', '8', '6']);
+  assert.equal(P.repTargets({ reps: '8/side', sets: 2, method: 'straight' }), null);
+  assert.equal(P.repTargets({ reps: '3/direction/arm', sets: 1, method: 'mobility' }), null);
+  assert.equal(P.repTargets({ reps: '5–7', sets: 3, method: 'straight' }), null);
 });
 
 console.log(`\n${passed} unit tests passed`);

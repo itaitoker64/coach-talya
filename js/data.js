@@ -48,6 +48,13 @@ export async function coachAthletes() {
   if (error) throw error;
   return (data || []).map((r) => r.athlete_id);
 }
+/** Coaches linked to the signed-in athlete (Supabase mode; none in local mode). */
+export async function myCoaches() {
+  if (mode !== 'supabase' || !uid) return [];
+  const { data, error } = await sb.from('coach_athletes').select('coach_id').eq('athlete_id', uid);
+  if (error) throw error;
+  return (data || []).map((r) => r.coach_id);
+}
 export const newId = () => crypto.randomUUID();
 
 // ---------- auth ----------

@@ -2,11 +2,12 @@
 // watch synced; the coach writes only her feedback (check-in, challenges) and her notes on the weekly report.
 // The rest of the app works as usual: a coach's session reads and writes the athlete's rows (data.setActing).
 import * as data from '../data.js';
-import { ctx, nameOf, targetsOn } from '../ctx.js';
-import { itemsByDate, itemStatus, startOfWeek, weekOf, phaseOf, inProgram } from '../program.js';
+import { ctx, nameOf, targetsOn, refreshBundle } from '../ctx.js';
+import { itemsByDate, itemStatus, startOfWeek, weekOf, phaseOf, inProgram, seedProgram, loadTemplate } from '../program.js';
+import { planProgramUpdate, hasUpdate } from '../program-update.js';
 import { isoDate, addDays } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
-import { main, esc, icon, toast, fmt, mmss, ltr, ring, sparkBars, statusChip } from '../ui.js';
+import { main, esc, icon, toast, fmt, mmss, ltr, ring, sparkBars, statusChip, busy, errorText } from '../ui.js';
 import { weeklyReports } from '../wearables.js';
 import { loadCheckin, tx } from '../content.js';
 import { renderWeeklyReport } from './watch.js';
@@ -19,7 +20,27 @@ export async function renderNoAthlete() {
   const a = ctx.coach?.current;
   main().innerHTML = `
     <header class="page-head"><h1>${esc(t('coachDashboard'))}</h1>${a ? `<p class="muted">${esc(a.display_name || t('athlete'))}</p>` : ''}</header>
-    <section class="card empty-state">${icon('coach')}<p>${esc(a ? t('athleteNoProgram') : t('noAthleteLinked'))}</p></section>`;
+    <section class="card empty-state">${icon('coach')}<p>${esc(a ? t('athleteNoProgram') : t('noAthleteLinked'))}</p></section>
+    ${a ? `<form class="card" id="coach-setup">
+      <label class="field"><span>${esc(t('programStart'))}</span><input name="start" type="date" required value="${startOfWeek(isoDate())}"></label>
+      <p class="muted small">${esc(t('programStartHint'))}</p>
+      <button class="btn primary block" type="submit">${esc(t('startProgram'))}</button>
+    </form>` : ''}`;
+  // With a coach linked, the coach sets the program up (the athlete's own setup screen waits for her).
+  const form = document.getElementById('coach-setup');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    busy(form.querySelector('button'), t('saving'), async () => {
+      try {
+        await seedProgram(form.start.value);
+        await refreshBundle();
+        location.hash = '#coach';
+        ctx.rerender();
+      } catch (err) {
+        toast(errorText(err), true);
+      }
+    });
+  });
 }
 
 const activityLine = (a) => `${esc(t('sports')[a.sport] || a.sport)} · ${ltr([
@@ -60,8 +81,13 @@ export async function renderCoach(params) {
   const skipped = items.filter((i) => itemStatus(i) === 'skipped');
   const missed = items.filter((i) => i.date < today && itemStatus(i) === 'planned' && !(i.template?.kind === 'recovery' && i.template?.status === 'missing'));
 
+  // A newer program file than the athlete's program: the coach reviews and applies it on the Training screen.
+  const tpl = await loadTemplate().catch(() => null);
+  const update = tpl && hasUpdate(planProgramUpdate(b, tpl));
+
   // What needs the coach: facts from the logs, no thresholds of our own.
   const flags = [
+    update ? ['#training', t('flagProgramUpdate')] : null,
     checkin && !checkin.coach_reviewed_at ? [`#coach-checkin`, t('flagCheckinWaiting')] : null,
     pains.length ? ['#coach-week', t('flagPain', pains.length)] : null,
     !checkin && week < thisWeek ? [null, t('flagNoCheckin')] : null,

@@ -32,6 +32,12 @@ export async function loadIngredients() {
   return { db: new Map(doc.ingredients.map((i) => [i.key, i])), aisles: doc.aisles };
 }
 
+/** Reference-photo attributions from recipes.json, as a Map from image URL to { author, source, license, label }. */
+export async function loadImageCredits() {
+  const doc = await load('recipes.json');
+  return new Map(doc.recipes.filter((r) => r.image && r.image_credit).map((r) => [r.image, r.image_credit]));
+}
+
 /** Bilingual text from content: { en, he } or a plain string. */
 export const tx = (v) => (v == null ? '' : typeof v === 'string' ? v : v[settings.lang] || v.en || '');
 

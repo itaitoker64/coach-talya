@@ -2,7 +2,7 @@
 // Running analysis screens. All numbers come from js/analytics.js over data the app already stores.
 import * as data from '../data.js';
 import { ctx, nameOf } from '../ctx.js';
-import { itemsByDate } from '../program.js';
+import { itemsByDate, planOf } from '../program.js';
 import { isoDate, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, toast, num, fmt, lineChart, barChart, mmss, parseMmss, ltr, statusChip } from '../ui.js';
@@ -11,7 +11,7 @@ import { intervalStats } from '../wearables.js';
 import { loadAnalytics, tx, saveProfileSetting } from '../content.js';
 import { renderWatchCard } from './watch.js';
 
-const SUB = ['progress', 'progress-training', 'progress-running', 'mobility', 'challenges', 'checkin'];
+const SUB = ['progress', 'progress-details', 'progress-training', 'progress-running', 'mobility', 'challenges', 'checkin'];
 /** Sub-navigation shown at the top of every Progress screen. */
 export const progressNav = (active) =>
   `<nav class="subnav scroll-x" aria-label="${esc(t('navProgress'))}">${SUB.map((r) =>
@@ -204,7 +204,7 @@ export async function renderRunningAnalytics(params) {
   const intervalSessions = sessions.filter((s) => tplById.get(s.workout_id)?.kind === 'run_intervals' && A.inRange(s.scheduled_date, range));
   const consistency = A.intervalConsistency(intervalSessions, (s) => {
     const a = actBySession.get(s.id);
-    return a ? intervalStats(a, tplById.get(s.workout_id)?.run_plan) : null;
+    return a ? intervalStats(a, planOf(ctx.bundle, tplById.get(s.workout_id), s.original_date || s.scheduled_date)) : null;
   });
   const runs3k = measurements.filter((m) => A.inRange(m.date, range));
   const tcfg = { minPoints: cfg.trend.min_points, minDays: cfg.trend.min_days };

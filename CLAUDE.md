@@ -35,9 +35,28 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   tap; pain/area/note optional → `wellness_logs` with `session_id`), and a check-in reminder shows Fri–Sun
   (`checkinDue()` in `analytics.js`). Live: Talya (coach) linked to Itai on 2026-12-10 and signed in on the live site the same day; the user
   reports the coach screen works for her (no further detail). Automated coverage: `tests/coach.cjs` (fake REST server).
+- **Who edits the program (PR #1 review, 2026-12-10):** `canEditProgram()` in `ctx.js` — a coach, or an athlete with
+  no linked coach (solo; also local mode). An athlete with a coach (`ctx.hasCoach`, from `data.myCoaches()` after
+  login, kept in `settings.hasCoach` for offline) sees Training without the phases card, workout list or plan editor
+  (`plan-workout`, `exercises`, `exercise`, `challenge-edit` redirect), and challenges without create/edit; ticking and
+  logging stay. Migration 0007 enforces the same in the database: program tables are readable with `can_access()` and
+  writable with `can_edit_program()`; challenges have a trigger that lets an athlete with a coach change only
+  `status`/`completed_on` (an upsert is an INSERT … ON CONFLICT, which always checks the INSERT policy, so this cannot
+  be a policy); weekly check-ins have a trigger so the athlete cannot write the coach's fields and the coach cannot
+  change the athlete's answers. `tests/sql/coach_permissions.sql` (38 checks) runs on a local Postgres with
+  `tests/sql/auth_stub.sql`; it has not been run against the live database.
+- **Program file updates:** `js/program-update.js` plans and applies a newer `program-hybrid-12wk.json` to an athlete
+  who already started — fills empty prescriptions in place (same ids), adds what is new, raises status, fills blanks,
+  deletes nothing, keeps anything filled in, never touches weekdays/names/phases. The coach sees "Program update" on
+  Training and a flag on the dashboard; tested in `tests/unit.mjs` (fixture `tests/fixtures/program-hybrid-12wk.unversioned.json`
+  = the file the live athlete started from) and `tests/coach.cjs`. Week-by-week runs: `run_plan.weekly` merged over the
+  base plan by `runPlanForWeek()`/`planOf()` for the week a session was planned in (`original_date`). Rep schemes per set:
+  `repTargets()` ("3–5; 3×6–8", "10/8/6"). Sets in prep/warm-up blocks are warm-up sets; supersets rest after the pair.
+- **Progress tab:** `#progress` is **My journey** (phase roadmap; goals from `phases[].goals` in the program file, with
+  status); weight, waist, photos, supplements and recovery moved to `#progress-details` ("Measurements" tab).
 - **Data** goes through `js/data.js` only (`list/get/save/remove`, photos). Two backends: Supabase when
   `js/config.js` has a key, IndexedDB ("local mode") otherwise — the tests use local mode, so both must keep working.
-- **Schema** changes: new migration file in `supabase/migrations/` (the app needs all of them — currently 0001–0006), idempotent, with RLS via `public.can_access()`.
+- **Schema** changes: new migration file in `supabase/migrations/` (the app needs all of them — currently 0001–0007), idempotent, with RLS via `public.can_access()`.
   Regenerate `supabase/setup_all.sql` (all migrations concatenated, checked by `tests/content.mjs`) — that is the one file the user pastes into the SQL Editor. Test it on a local Postgres with the auth stub before handing it over.
 - Every user-facing string goes in `js/i18n.js` in **both** `en` and `he`. Hebrew is RTL: logical CSS properties,
   and wrap numbers that mix with text in `<bdi dir="ltr">` (`ltr()` in `ui.js`).
@@ -45,7 +64,9 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
 - When adding a file the app loads, add it to `SHELL` in `sw.js`. Bump `CACHE` on **every** deploy that changes app files: the worker serves the shell from the cache, so a new `CACHE` is what makes phones fetch the new version (on the next open).
 - **Speed:** `data.list` caches reads for 60 s and drops a table's cache on `save`/`remove`; anything written outside `data.js` (the server, e.g. Garmin sync) must be followed by `data.invalidate()`. Lists of `activities`/`daily_metrics` skip the `raw` column (`LIST_COLUMNS`).
 - **Offline (Supabase mode):** reads are copied to the IndexedDB `coach-talya-mirror`; writes without a connection (or while others wait) go to its `outbox` and are sent in order on `online`. Writes are upserts/deletes by client-made id, so a resend is harmless. A write the server refuses stays in the outbox marked `failed` and shows in the top-bar badge. Sign-out deletes the mirror.
-- Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs`, `node tests/e2e-analytics.cjs` (sample data, test-only), `node tests/garmin.mjs` + `node tests/garmin-handler.mjs` (fake Garmin) + `node tests/fit.mjs` (FIT laps) + `node tests/offline.cjs` (Supabase mode against a fake REST server, connection cut) + `node tests/coach.cjs` (coach and athlete against the fake REST server) and `node --check` on changed JS. Look at the screenshots in both languages
+- Verify with `node tests/content.mjs`, `node tests/unit.mjs`, `node tests/e2e.cjs`, `node tests/e2e-analytics.cjs` (sample data, test-only), `node tests/garmin.mjs` + `node tests/garmin-handler.mjs` (fake Garmin) + `node tests/fit.mjs` (FIT laps) + `node tests/offline.cjs` (Supabase mode against a fake REST server, connection cut) + `node tests/coach.cjs` (coach and athlete against the fake REST server), the SQL permission checks
+  (`psql -f tests/sql/auth_stub.sql`, then `supabase/setup_all.sql`, then `tests/sql/coach_permissions.sql`, on a scratch
+  database) and `node --check` on changed JS. Look at the screenshots in both languages
   before claiming a UI change works. Real Gemini was tested live on 2026-12-10 with public test images only
   (a food photo and a marble statue): meal analysis worked in English and Hebrew; body analysis first returned an estimate
   for the statue; since the photo check (`photo_problem` in `ai.js`, plus a fingerprint check for front = side before any call)

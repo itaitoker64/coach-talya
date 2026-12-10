@@ -77,6 +77,10 @@ for (const r of recDoc.recipes) {
     for (const s of ing.substitutes || []) if (!s.name) bad(iw, 'substitute without name');
   });
   if ((r.steps_he || []).length && r.steps_he.length !== r.steps.length) bad(w, 'steps_he must have as many steps as steps');
+  // A photo from elsewhere needs its attribution (author, source page, licence) next to it.
+  const c = r.image_credit;
+  if (/^https?:/.test(r.image || '') && !c) bad(w, 'image from another site needs image_credit { author, source, license, label }');
+  if (c && !(c.author && /^https:\/\//.test(c.source || '') && /^https:\/\//.test(c.license || '') && c.label)) bad(w, 'image_credit needs author, source (https), license (https) and label');
 }
 
 // nutrition-guides.json
@@ -185,6 +189,46 @@ for (const [i, o] of (v.overrides || []).entries()) {
   else if (!(e.secondary_muscles || []).includes(o.muscle)) bad('analytics.json', `volume.overrides[${i}]: "${o.muscle}" is not a secondary muscle of ${o.exercise}`);
   if (!(isNum(o.fraction) && o.fraction <= 1)) bad('analytics.json', `volume.overrides[${i}]: fraction must be 0–1`);
   if (!['approved', 'provisional'].includes(o.status)) bad('analytics.json', `volume.overrides[${i}]: status must be approved or provisional`);
+}
+
+// program-hybrid-12wk.json: the parts the app reads (phases and goals, workouts, prescriptions, week-by-week runs).
+{
+  const P = progDoc, w0 = 'program-hybrid-12wk.json';
+  if (typeof P.version !== 'string' || !P.version) bad(w0, 'version missing — bump it on every change');
+  const exKeys = new Set(P.exercises.map((e) => e.key));
+  const KINDS = ['strength', 'hybrid', 'run_intervals', 'run_easy', 'recovery'];
+  const METHODS = ['straight', 'superset', 'pyramid', 'top_backoff', 'explosive', 'time_interval', 'distance_interval', 'mobility'];
+  const RUN_KEYS = ['warmup_min', 'cooldown_min', 'intervals', 'work_sec', 'recovery_sec', 'pace', 'main_min', 'target_main_min', 'rpe', 'note', 'warmup_note', 'cooldown_note'];
+  for (const [i, ph] of P.phases.entries()) {
+    const w = `${w0} phases[${i}]`;
+    if (!ph.name || !ph.name_he) bad(w, 'name and name_he required');
+    if (!(Number.isInteger(ph.week_start) && Number.isInteger(ph.week_end) && ph.week_start <= ph.week_end && ph.week_end <= P.weeks)) bad(w, 'week_start ≤ week_end ≤ weeks');
+    if (!STATUS.includes(ph.status)) bad(w, `status must be one of ${STATUS}`);
+    for (const [j, g] of (ph.goals || []).entries()) {
+      if (!g.name || !g.name_he || !g.text || !g.text_he) bad(`${w} goals[${j}]`, 'name, name_he, text and text_he required');
+      if (!STATUS.includes(g.status)) bad(`${w} goals[${j}]`, `status must be one of ${STATUS}`);
+    }
+  }
+  uniqueKeys(w0, P.workouts);
+  for (const wk of P.workouts) {
+    const w = `${w0} ${wk.key}`;
+    if (!KINDS.includes(wk.kind)) bad(w, `kind must be one of ${KINDS}`);
+    if (!STATUS.includes(wk.status)) bad(w, `status must be one of ${STATUS}`);
+    for (const b of wk.blocks || []) for (const it of b.items || []) {
+      const iw = `${w} ${b.kind} ${it.exercise}`;
+      if (!exKeys.has(it.exercise)) bad(iw, 'unknown exercise key');
+      if (!METHODS.includes(it.method || 'straight')) bad(iw, `method must be one of ${METHODS}`);
+      if (!(it.sets == null || (Number.isInteger(it.sets) && it.sets >= 0 && it.sets <= 30))) bad(iw, 'sets must be a whole number or null');
+      if (!STATUS.includes(it.status || 'missing')) bad(iw, `status must be one of ${STATUS}`);
+    }
+    for (const [week, o] of Object.entries(wk.run_plan?.weekly || {})) {
+      if (!(/^\d+$/.test(week) && +week >= 1 && +week <= P.weeks)) bad(`${w} run_plan.weekly`, `"${week}" is not a program week`);
+      for (const [k, v] of Object.entries(o)) {
+        if (!RUN_KEYS.includes(k)) bad(`${w} run_plan.weekly.${week}`, `unknown field "${k}"`);
+        else if (k.endsWith('_min') || k.endsWith('_sec') || k === 'intervals') { if (!numOrNull(v)) bad(`${w} run_plan.weekly.${week}`, `${k} must be a number or null`); }
+      }
+    }
+  }
 }
 
 // supabase/setup_all.sql must contain every migration, verbatim and in order (it is what the user pastes).

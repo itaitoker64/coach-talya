@@ -166,9 +166,17 @@ const REPLIES = {
   // --- Strength logging (Sunday Upper)
   await page.locator('.day-row').nth(0).locator('a.workout-main').click();
   await page.locator('.exercise').first().waitFor();
-  check((await page.locator('.exercise').count()) === 9, 'Upper Body has the 9 exercises from the brief');
-  check((await text('.exercise p.pending')).includes('Prescription coming from the coach'), 'missing prescriptions are labelled, not invented');
-  const bench = page.locator('.exercise').first();
+  check((await page.locator('.mobility-row').count()) === 3 && (await page.locator('.exercise').count()) === 10,
+    'Upper Body: 3 preparation drills, the bench warm-up and the 9 exercises from the brief');
+  check(await page.locator('.exercise').first().locator('.set-row').first().evaluate((e) => e.classList.contains('warmup')),
+    'sets in the warm-up block are warm-up sets from the start');
+  check(!(await page.locator('.exercise').first().locator('.last').count()), 'no "last time" working weights offered for the ramp-up sets');
+  const bench = page.locator('.exercise').nth(1);
+  check((await bench.locator('p.small').first().textContent()).includes('1 × 3–5 + 3 × 6–8'), 'approved top set + back-offs shown as the coach wrote them');
+  check((await bench.locator('.set-row').count()) === 4, 'four set rows: the top set and three back-offs');
+  check((await bench.locator('.set-row').nth(1).locator('.r').getAttribute('placeholder')) === '6', 'back-off sets aim at 6–8 reps');
+  check((await page.locator('.exercise').nth(6).getAttribute('data-rest')) === '0' && (await page.locator('.exercise').nth(7).getAttribute('data-rest')) === '75',
+    'superset: no rest between the pair, 75 s after it');
   await bench.locator('.set-row').first().locator('.w').fill('60');
   await bench.locator('.set-row').first().locator('.r').fill('8');
   await bench.locator('.set-row').first().locator('.rir').fill('2');
@@ -181,7 +189,7 @@ const REPLIES = {
   await bench.locator('.set-row').nth(1).locator('.r').fill('10');
   await bench.locator('.set-row').nth(1).locator('.set-check').click();
   // Swap Cable Fly for another exercise
-  const fly = page.locator('.exercise').nth(2);
+  const fly = page.locator('.exercise').nth(3);
   await fly.locator('.swap').click();
   const opt = await fly.locator('.swap-select option').nth(3).getAttribute('value');
   await fly.locator('.swap-select').selectOption(opt);
@@ -244,8 +252,8 @@ const REPLIES = {
   await page.click('a[data-route=training]');
   await page.locator('.list-row').first().waitFor();
   await page.locator('.list-row', { hasText: 'Upper Body' }).click();
-  const pres = page.locator('.pres').first();
-  await pres.waitFor();
+  await page.locator('.pres').first().waitFor();
+  const pres = page.locator('.pres').nth(4); // after 3 preparation drills and the warm-up: the main bench press
   for (const [f, v] of [['sets', '3'], ['reps', '5'], ['rest_sec', '150']]) {
     await pres.locator(`[data-f=${f}]`).fill(v);
     await pres.locator(`[data-f=${f}]`).dispatchEvent('change');
@@ -258,7 +266,7 @@ const REPLIES = {
   await page.goto(base + '/#training?wk=1');
   await page.locator('.day-row').nth(0).locator('a.workout-main').click();
   await page.locator('.exercise').first().waitFor();
-  const b2 = page.locator('.exercise').first();
+  const b2 = page.locator('.exercise').nth(1);
   check((await b2.locator('p.small').first().textContent()).includes('3 × 5'), 'edited prescription shows in the logger');
   check((await b2.locator('.set-row').count()) === 3, 'three set rows from the prescription');
   check((await b2.locator('.last').textContent()).includes('60×8 @2'), 'previous performance shown (warm-up set excluded)');
@@ -410,6 +418,16 @@ const REPLIES = {
 
   // --- watch file import + weekly report
   await page.click('a[data-route=progress]');
+  await page.locator('#journey-hero').waitFor();
+  check((await text('#journey-hero')).includes('Week 1 of 12') && (await text('#journey-hero h2')).includes('Foundation'), 'My journey: week 1 of 12, Foundation phase');
+  check((await page.locator('#journey-roadmap .list-row').count()) === 3, 'roadmap lists the three phases');
+  check((await page.locator('#journey-phase .journey-goal').count()) === 3 && (await page.locator('#journey-phase .status-chip.provisional').count()) === 3,
+    'phase goals come from the program file, marked provisional');
+  await page.locator('#journey-roadmap .list-row').nth(2).click();
+  await waitText('#journey-phase', 'Bench Press Challenge');
+  check(true, 'choosing a phase shows its goals');
+  await shot('08a-journey');
+  await page.click('.subnav a[href="#progress-details"]');
   await page.locator('#test-photos-only').waitFor();
   check(true, 'progress photos warn: test images only until secure storage');
   // Real photos switched on in config: the privacy note takes the warning's place. Then back, for the rest of the run.
@@ -488,6 +506,8 @@ const REPLIES = {
 
   // --- Progress
   await page.click('a[data-route=progress]');
+  await page.locator('#journey-hero').waitFor();
+  await page.click('.subnav a[href="#progress-details"]');
   await page.locator('#phase-compare').waitFor();
   // Upper (Sun) and Speed (Mon) were completed; Monday only counts once it is not in the future.
   // On Thursdays the imported 25-min .tcx run (dated today) auto-matches the planned Aerobic run and completes it.
@@ -496,7 +516,7 @@ const REPLIES = {
   await page.click('.subnav a[href="#progress-training"]');
   await page.locator('#ex-pick').waitFor();
   check((await text('#ex-latest')).includes('76'), 'bench estimated 1RM 76 kg from 60×8');
-  await page.click('.subnav a[href="#progress"]');
+  await page.click('.subnav a[href="#progress-details"]');
   await page.locator('#phase-compare').waitFor();
   check((await page.locator('#w-form ~ svg.chart').count()) === 0, 'no weight chart from a single weigh-in');
   // The same picture as front and side is refused before anything is sent.
