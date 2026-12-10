@@ -114,3 +114,7 @@ Ran against Itay's real account (Forerunner 970). Result: `partial`.
 - **HRV** (`/hrv-service/hrv/daily/{from}/{to}`): empty body. Fallback added, **unverified**: the per-night
   `/hrv-service/hrv/{date}` for the last 3 nights; its result is logged in `shapes` as `hrv@<date>`.
 - **Weight:** no weigh-ins in Garmin (`dailyWeightSummaries: []`).
+- **Second sync (after the fix):** daily metrics stored — body_battery 22 days, intensity_minutes 27, resting_hr 23,
+  steps 22, stress_avg 27. Sleep and HRV still empty in every day, including the per-night HRV fallback: **the athlete
+  does not wear the watch at night** (confirmed by him). Not a mapping bug; sleep comes from the weekly check-in.
+  The sleep and HRV mapping is therefore still unverified against real values.
