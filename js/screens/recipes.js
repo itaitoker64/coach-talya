@@ -11,6 +11,51 @@ import { subNav, SLOTS } from './nutrition.js';
 export const CATEGORIES = ['breakfast', 'lunch', 'dinner', 'snack', 'performance_fuel'];
 export const STATES = ['raw', 'cooked', 'dry', 'as_sold'];
 
+const photoCredits = {
+  "https://commons.wikimedia.org/wiki/Special:FilePath/Thai_basil_chicken_(20976874546).jpg?width=800": {
+    "author": "Luca Nebuloni",
+    "source": "https://commons.wikimedia.org/wiki/File:Thai_basil_chicken_(20976874546).jpg",
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "label": "CC BY 2.0"
+  },
+  "https://commons.wikimedia.org/wiki/Special:FilePath/%E0%B9%84%E0%B8%81%E0%B9%88%E0%B8%9C%E0%B8%B1%E0%B8%94%E0%B9%80%E0%B8%A1%E0%B9%87%E0%B8%94%E0%B8%A1%E0%B8%B0%E0%B8%A1%E0%B9%88%E0%B8%A7%E0%B8%87%E0%B8%AB%E0%B8%B4%E0%B8%A1%E0%B8%9E%E0%B8%B2%E0%B8%99%E0%B8%95%E0%B9%8C_%E0%B8%81%E0%B8%B1%E0%B8%9A%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%AA%E0%B8%A7%E0%B8%A2%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%99_%E0%B9%86_01.jpg?width=800": {
+    "author": "Chainwit.",
+    "source": "https://commons.wikimedia.org/wiki/File:%E0%B9%84%E0%B8%81%E0%B9%88%E0%B8%9C%E0%B8%B1%E0%B8%94%E0%B9%80%E0%B8%A1%E0%B9%87%E0%B8%94%E0%B8%A1%E0%B8%B0%E0%B8%A1%E0%B9%88%E0%B8%A7%E0%B8%87%E0%B8%AB%E0%B8%B4%E0%B8%A1%E0%B8%9E%E0%B8%B2%E0%B8%99%E0%B8%95%E0%B9%8C_%E0%B8%81%E0%B8%B1%E0%B8%9A%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%AA%E0%B8%A7%E0%B8%A2%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%99_%E0%B9%86_01.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "label": "CC BY-SA 4.0"
+  },
+  "https://commons.wikimedia.org/wiki/Special:FilePath/Thai_Fried_Rice_with_Chicken_-_Kao_Gang_(2440905796).jpg?width=800": {
+    "author": "Alpha",
+    "source": "https://commons.wikimedia.org/wiki/File:Thai_Fried_Rice_with_Chicken_-_Kao_Gang_(2440905796).jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "label": "CC BY-SA 2.0"
+  },
+  "https://commons.wikimedia.org/wiki/Special:FilePath/Sirloin_Steak_with_Rice.JPG?width=800": {
+    "author": "Ceeseven",
+    "source": "https://commons.wikimedia.org/wiki/File:Sirloin_Steak_with_Rice.JPG",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "label": "CC BY-SA 4.0"
+  },
+  "https://commons.wikimedia.org/wiki/Special:FilePath/Thai_Beef_Salad_(8476361911).jpg?width=800": {
+    "author": "Jen Arrr",
+    "source": "https://commons.wikimedia.org/wiki/File:Thai_Beef_Salad_(8476361911).jpg",
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "label": "CC BY 2.0"
+  },
+  "https://commons.wikimedia.org/wiki/Special:FilePath/Drunkennoodles.jpg?width=800": {
+    "author": "Elliot",
+    "source": "https://commons.wikimedia.org/wiki/File:Drunkennoodles.jpg",
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "label": "CC BY 2.0"
+  },
+  "https://commons.wikimedia.org/wiki/Special:FilePath/Home-made_pasta_bolognese.jpg?width=800": {
+    "author": "JIP",
+    "source": "https://commons.wikimedia.org/wiki/File:Home-made_pasta_bolognese.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "label": "CC BY-SA 4.0"
+  }
+};
+const photoCredit = (r) => { const p = photoCredits[r.image]; return p ? `<small class="muted" style="display:block">Reference photo / תמונת המחשה: <a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">${esc(p.author)}</a> · <a href="${esc(p.license)}" target="_blank" rel="noopener noreferrer">${esc(p.label)}</a></small>` : ''; };
 const pendingChip = () => `<span class="status-chip pending">${esc(t('nutritionPending'))}</span>`;
 
 /** "650 kcal · P 55 · C 70 · F 15" or the pending label. */
@@ -115,7 +160,7 @@ export async function renderRecipe(params) {
           <button class="icon-btn fav ${r.favorite ? 'on' : ''}" id="fav" aria-label="${esc(t('favorite'))}" aria-pressed="${r.favorite}">${icon('star')}</button></div>
         ${lx(r, 'description') ? `<p class="muted">${esc(lx(r, 'description'))}</p>` : ''}
       </header>
-      ${r.image ? `<img class="recipe-img" src="${esc(r.image)}" alt="">` : ''}
+      ${r.image ? `<img class="recipe-img" src="${esc(r.image)}" alt="${esc(lx(r, 'name'))}" onerror="this.hidden=true">${photoCredit(r)}` : ''}
       <section class="card">
         <div class="meta-grid">
           <div>${icon('clock')}<small>${esc(t('activePrep'))}</small><b>${r.prep_min != null ? esc(t('minN', r.prep_min)) : '–'}</b></div>
