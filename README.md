@@ -59,9 +59,8 @@ checked on the live site.
 
 ### 1. Supabase (once)
 
-1. Supabase → your project → **SQL Editor** → paste all of `supabase/migrations/0001_init.sql` → Run, then the same
-   with `0002_nutrition_wearables.sql`, then `0003_performance_analytics.sql`. **All three are required** — the app
-   writes tables and columns the later ones add. All are safe to run again.
+1. Supabase → your project → **SQL Editor** → paste all of `supabase/setup_all.sql` → Run. It is the three
+   migrations in `supabase/migrations/` in order; **all are required** and it is safe to run again.
 2. **Authentication → URL Configuration**: set *Site URL* to the Vercel URL, and add it to *Redirect URLs*
    (used by the confirmation and password-reset emails).
 3. **Project Settings → API**: copy the *anon / publishable* key into `js/config.js` (`SUPABASE_ANON_KEY`).

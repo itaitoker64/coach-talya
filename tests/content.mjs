@@ -187,6 +187,20 @@ for (const [i, o] of (v.overrides || []).entries()) {
   if (!['approved', 'provisional'].includes(o.status)) bad('analytics.json', `volume.overrides[${i}]: status must be approved or provisional`);
 }
 
+// supabase/setup_all.sql must contain every migration, verbatim and in order (it is what the user pastes).
+{
+  const { readdirSync } = await import('node:fs');
+  const sdir = new URL('../supabase/', import.meta.url).pathname;
+  const mdir = join(sdir, 'migrations');
+  const all = readFileSync(join(sdir, 'setup_all.sql'), 'utf8');
+  let at = 0;
+  for (const f of readdirSync(mdir).filter((x) => x.endsWith('.sql')).sort()) {
+    const k = all.indexOf(readFileSync(join(mdir, f), 'utf8'), at);
+    if (k < 0) bad('supabase/setup_all.sql', `${f} is missing or out of date — regenerate it from supabase/migrations`);
+    else at = k;
+  }
+}
+
 if (problems.length) {
   console.error(problems.map((p) => '✗ ' + p).join('\n'));
   console.error(`\n${problems.length} problem(s) in data/`);
