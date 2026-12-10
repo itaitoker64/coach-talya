@@ -1,6 +1,6 @@
 // Shared state across screens.
 import * as data from './data.js';
-import { loadBundle } from './program.js';
+import { loadBundle, TEMPLATE_URL } from './program.js';
 import { settings } from './state.js';
 import { t } from './i18n.js';
 
@@ -18,11 +18,30 @@ export async function refreshBundle() {
 /** Name in the current language when a Hebrew name exists. */
 export const nameOf = (row) => (settings.lang === 'he' && row?.name_he ? row.name_he : row?.name || '');
 
-/** The nutrition targets in force on a date (latest effective_from on or before it). */
+/** The nutrition targets in force on a date (latest effective_from on or before it).
+ *  Falls back to the earliest row when every row starts later (program start date in the future), and seeds the
+ *  program's provisional targets once when the account has none at all (e.g. program set up before targets existed). */
+let seeding = null;
 export async function targetsOn(date) {
-  const rows = await data.list('nutrition_targets', { athlete_id: data.userId(), effective_from: { lte: date } }, '-effective_from');
-  if (rows.length) return rows.sort((a, b) => (a.effective_from === b.effective_from ? (a.created_at < b.created_at ? 1 : -1) : 0))[0];
-  return null;
+  const all = await data.list('nutrition_targets', { athlete_id: data.userId() });
+  const byDate = (a, b) => (a.effective_from === b.effective_from ? (a.created_at < b.created_at ? 1 : -1) : a.effective_from < b.effective_from ? 1 : -1);
+  const inForce = all.filter((r) => r.effective_from <= date).sort(byDate);
+  if (inForce.length) return inForce[0];
+  if (all.length) return all.sort(byDate).at(-1);
+  if (!ctx.bundle?.program) return null;
+  seeding ||= (async () => {
+    try {
+      const tpl = await (await fetch(TEMPLATE_URL)).json();
+      const n = tpl.nutrition;
+      if (!n) return null;
+      return await data.save('nutrition_targets', {
+        effective_from: ctx.bundle.program.start_date < date ? ctx.bundle.program.start_date : date,
+        calories: n.calories, protein: n.protein, carbs: n.carbs, fat: n.fat,
+        water_ml: n.water_ml, status: n.status || 'provisional', notes: n.notes || '',
+      });
+    } catch { return null; } finally { seeding = null; }
+  })();
+  return seeding;
 }
 
 export const sumMacros = (list) =>

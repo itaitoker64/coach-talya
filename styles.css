@@ -685,3 +685,33 @@ input, select, textarea { background: var(--card); }
 .card:empty { display: none; }
 .status-chip { align-self: flex-start; width: fit-content; }
 .photo-pick img[hidden] { display: none; }
+
+/* run chart: laps + heart rate */
+.run-chart { margin: 12px 0 6px; }
+.chart .lap.work { fill: var(--accent); }
+.chart .lap.rest { fill: color-mix(in srgb, var(--protein) 35%, transparent); }
+.chart .lap.easy { fill: color-mix(in srgb, var(--muted) 30%, transparent); }
+.chart .hr-line { fill: none; stroke: var(--carbs); stroke-width: 2; stroke-linejoin: round; }
+.chart .hr-tick { fill: var(--carbs); }
+.chart .lap-n { fill: var(--accent); font-size: 10px; font-weight: 800; }
+.chart .lap-drop { fill: var(--protein); font-size: 10px; font-weight: 800; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .key { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.legend .key.work { background: var(--accent); }
+.legend .key.rest { background: color-mix(in srgb, var(--protein) 35%, transparent); }
+.legend .key.easy { background: color-mix(in srgb, var(--muted) 30%, transparent); }
+.legend .key.hr { background: var(--carbs); height: 3px; border-radius: 2px; }
+
+/* watch tiles on Today */
+.title-icon.run { background: color-mix(in srgb, var(--run) 14%, transparent); color: var(--run); }
+.watch-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.watch-tile { background: var(--card-2); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.watch-tile b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.spark { width: 100%; height: 30px; }
+.spark rect { fill: color-mix(in srgb, var(--muted) 30%, transparent); }
+.spark.steps rect.now { fill: var(--run); }
+.spark.resting_hr rect.now { fill: var(--fat); }
+.spark.body_battery rect.now { fill: var(--good); }
+.chart .col.soft { fill: color-mix(in srgb, var(--accent) 45%, transparent); }
+[hidden] { display: none !important; }

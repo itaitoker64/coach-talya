@@ -282,6 +282,70 @@ export function barChart(bars, { height = 140, fmtV = (v) => fmt(v) } = {}) {
   </svg>`;
 }
 
+/**
+ * One run on a time axis: a block per lap (height = speed, colour = the watch's lap intensity) and the
+ * heart-rate line from the watch's samples. Rep numbers above work laps, the HR drop above the rest after.
+ */
+export function runChart(activity) {
+  const laps = (activity.laps || []).filter((l) => l.start_offset_sec != null && l.duration_sec);
+  const series = (activity.series || []).filter((p) => p[1] != null);
+  if (!laps.length && series.length < 2) return '';
+  const W = 340, H = 180, PL = 6, PR = 30, PT = 22, PB = 22;
+  const end = Math.max(...laps.map((l) => l.start_offset_sec + l.duration_sec), ...series.map((p) => p[0]), 1);
+  const X = (s) => PL + (s / end) * (W - PL - PR);
+  const speeds = laps.map((l) => (l.distance_m ? l.distance_m / l.duration_sec : 0));
+  const top = Math.max(...speeds, 0.1);
+  const base = H - PB;
+  const kind = (l) => (l.intensity === 'active' ? 'work' : l.intensity === 'rest' || l.intensity === 'recovery' ? 'rest' : 'easy');
+  let rep = 0;
+  const blocks = laps.map((l, i) => {
+    const h = Math.max(4, (speeds[i] / top) * (base - PT - 30));
+    const x = X(l.start_offset_sec), w = Math.max(1.5, X(l.start_offset_sec + l.duration_sec) - x - 1);
+    const k = kind(l);
+    if (k === 'work') rep++;
+    const prev = laps[i - 1];
+    const label = k === 'work' ? `<text class="lap-n" x="${x + w / 2}" y="${base - h - 4}" text-anchor="middle">${rep}</text>`
+      : k === 'rest' && prev?.hr_drop_60 != null ? `<text class="lap-drop" x="${x + w / 2}" y="${base - h - 4}" text-anchor="middle">−${prev.hr_drop_60}</text>` : '';
+    return `<rect class="lap ${k}" x="${x}" y="${base - h}" width="${w}" height="${h}" rx="3"/>${label}`;
+  }).join('');
+  let hr = '';
+  if (series.length >= 2) {
+    const hrs = series.map((p) => p[1]);
+    const lo = Math.min(...hrs) - 5, hi = Math.max(...hrs) + 5;
+    const Y = (v) => PT + (1 - (v - lo) / (hi - lo)) * (base - PT);
+    hr = `<polyline class="hr-line" points="${series.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}"/>
+      <text class="tick hr-tick" x="${W - 2}" y="${Y(hi - 5) + 4}" text-anchor="end">${hi - 5}</text>
+      <text class="tick hr-tick" x="${W - 2}" y="${Y(lo + 5) + 4}" text-anchor="end">${lo + 5}</text>`;
+  }
+  const min = (s) => `${Math.round(s / 60)}′`;
+  return `<figure class="run-chart">
+      <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('runChart'))}">
+        <line class="axis" x1="${PL}" y1="${base}" x2="${W - PR}" y2="${base}"/>
+        ${blocks}${hr}
+        <text class="tick" x="${PL}" y="${H - 6}">0′</text>
+        <text class="tick" x="${W - PR}" y="${H - 6}" text-anchor="end">${min(end)}</text>
+      </svg>
+      <figcaption class="legend">
+        <span><i class="key work"></i>${esc(t('lapWork'))}</span><span><i class="key rest"></i>${esc(t('lapRest'))}</span>
+        <span><i class="key easy"></i>${esc(t('lapEasy'))}</span><span><i class="key hr"></i>${esc(t('hrLine'))}</span>
+      </figcaption>
+    </figure>`;
+}
+
+/** Tiny bar sparkline (decorative; the number is printed beside it). The last bar is highlighted. */
+export function sparkBars(values, cls = '') {
+  const v = values.map((x) => (Number.isFinite(x) ? x : 0));
+  if (!v.some((x) => x > 0)) return '';
+  const W = 84, H = 30, gap = 2, top = Math.max(...v);
+  const pos = v.filter((x) => x > 0);
+  const low = Math.min(...pos);
+  const lo = Math.max(0, low - (top - low)); // values like resting HR vary little: show the variation, not the zero
+  const bw = (W - gap * (v.length - 1)) / v.length;
+  return `<svg class="spark ${cls}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${v
+    .map((x, i) => { const h = x > 0 ? Math.max(3, ((x - lo) / (top - lo || 1)) * H) : 0; return `<rect class="${i === v.length - 1 ? 'now' : ''}" x="${(i * (bw + gap)).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2"/>`; })
+    .join('')}</svg>`;
+}
+
 /** Wake lock during timers, where supported. */
 let wakeLock = null;
 export async function keepAwake(on) {

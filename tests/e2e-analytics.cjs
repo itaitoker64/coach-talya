@@ -35,6 +35,7 @@ async function seed() {
   const lifts = { strength: ['Barbell Bench Press', 'Conventional Deadlift', 'Pull Ups'], hybrid: ['Pull Ups'] };
   let week = 0, n = 0;
   const skipped = [];
+  let lastIntervalSession = null;
   for (const [date, items] of [...byDate.entries()].sort()) {
     week = Math.floor((new Date(date) - new Date(start)) / (7 * 86400000));
     for (const it of items) {
@@ -72,15 +73,33 @@ async function seed() {
           }
           laps.push({ index: laps.length + 1, duration_sec: 600, distance_m: 1700, avg_hr: 138, intensity: 'active' });
         }
+        // Offsets, per-rep recovery and a 10-s heart-rate series, as the FIT reader produces them.
+        let off = 0;
+        const series = [];
+        for (const [i, l] of laps.entries()) {
+          l.start_offset_sec = off;
+          l.avg_pace_sec_km = Math.round((l.duration_sec / l.distance_m) * 1000);
+          if (l.intensity === 'active' && laps[i + 1]?.intensity === 'rest') l.hr_drop_60 = 24 + week + (i % 3);
+          for (let t = 0; t < l.duration_sec; t += 10) series.push([off + t, Math.round(l.avg_hr + (l.intensity === 'rest' ? 15 - t / 6 : t / 15)), l.avg_pace_sec_km]);
+          off += l.duration_sec;
+        }
+        if (kind === 'run_intervals') lastIntervalSession = s.id;
         const dist = kind === 'run_intervals' ? laps.reduce((a, l) => a + l.distance_m, 0) : 4600 + week * 60;
         const dur = kind === 'run_intervals' ? laps.reduce((a, l) => a + l.duration_sec, 0) : 1500;
         await data.save('activities', {
           source: 'file', external_id: 'SAMPLE-' + date, sport: 'running', start_time: t0.toISOString(), local_date: date,
-          duration_sec: dur, distance_m: dist, avg_hr: kind === 'run_intervals' ? 152 : 145 - week, max_hr: 178, laps,
+          duration_sec: dur, distance_m: dist, avg_hr: kind === 'run_intervals' ? 152 : 145 - week, max_hr: 178, laps, series: kind === 'run_intervals' ? series : null, detail_status: 'done',
           recovery_hr: kind === 'run_intervals' ? 24 + week : null, raw: null, file_path: null,
           matched_session_id: s.id, match_status: 'auto', match_score: 90,
         });
       }
+    }
+  }
+  // Watch dailies for the last 14 days (source garmin, as the sync stores them).
+  for (let i = 13; i >= 0; i--) {
+    const d = addDays(today, -i);
+    for (const [metric, value] of [['steps', 6000 + ((i * 1733) % 7000)], ['resting_hr', 52 - Math.floor((13 - i) / 4) + (i % 2)], ['body_battery', 40 + ((i * 17) % 55)]]) {
+      await data.save('daily_metrics', { date: d, metric, value, value_text: '', source: 'garmin', measured_at: null, synced_at: d + 'T08:00:00Z', sync_status: 'synced', external_id: '', raw: null });
     }
   }
   // Weigh-ins every other day, drifting down with noise.
@@ -106,7 +125,7 @@ async function seed() {
   const m = await data.save('challenges', { template_key: 'pullup-progression', name: 'SAMPLE pull-ups', name_he: 'מתח לדוגמה', goal: '', kind: 'measure', auto_source: 'manual',
     days_per_week: null, target_value: 12, baseline_value: 6, unit: 'reps', completion_criteria: '', start_date: addDays(today, -21), end_date: null, status: 'active', completed_on: null, coach_feedback: '', coach_feedback_at: null });
   for (const [i, v] of [[21, 6], [14, 7], [7, 8]]) await data.save('habit_logs', { challenge_id: m.id, date: addDays(today, -i), done: true, value: v, note: '' });
-  return { start, skipped: skipped.length };
+  return { start, skipped: skipped.length, lastIntervalSession };
 }
 
 (async () => {
@@ -200,6 +219,22 @@ async function seed() {
   check(await noOverflow(), 'no horizontal overflow (running)');
   await shot('32-running-sample');
 
+  // One interval run from the watch: lap blocks, heart-rate line, per-rep HR drop
+  await go(`#workout?s=${seeded.lastIntervalSession}`, '#watch-data .run-chart');
+  check((await page.locator('#watch-data .run-chart rect.lap.work').count()) >= 6, 'run chart: work laps drawn');
+  check((await page.locator('#watch-data .run-chart .hr-line').count()) === 1, 'run chart: heart-rate line');
+  check((await text('#watch-intervals')).includes('HR drop'), 'per-rep HR drop column');
+  check(await noOverflow(), 'no horizontal overflow (run session)');
+  await shot('32b-run-session');
+
+  // Watch numbers on Today and in Progress — no typing
+  await go('#today', '.watch-today');
+  check((await page.locator('.watch-tile').count()) === 3, 'today: steps, resting HR, body battery from the watch');
+  check((await page.locator('.watch-tile svg.spark').count()) === 3, 'today: 7-day sparks');
+  await shot('29-today-watch');
+  await go('#progress?r=all', '#recovery-card');
+  check((await page.locator('#recovery-card svg.chart').count()) === 2, 'progress: resting HR line and steps bars');
+
   // Mobility
   await go('#mobility', 'details.test');
   check((await page.locator('details.test').count()) === 5, 'five mobility tests');
@@ -232,6 +267,7 @@ async function seed() {
   await page.locator('#coach-feedback').waitFor();
   check((await text('#coach-feedback')).includes('Waiting for the coach'), 'check-in sent, awaiting coach');
   check((await page.locator('#checkin-trends svg.chart').count()) === 1, 'check-in trend chart');
+  await page.locator('#weekly-report h2').waitFor();
   check((await text('#weekly-report')).includes('This week for the coach'), 'weekly coach report on the check-in page');
   check(await noOverflow(), 'no horizontal overflow (check-in)');
   await shot('35-checkin-sample');
@@ -241,7 +277,7 @@ async function seed() {
   await page.click('[data-lang=he]');
   await page.waitForTimeout(300);
   for (const [hash, sel, name] of [['#progress?r=all', '#phase-compare', '36-overview-he'], ['#progress-training?r=all', '#ex-pick', '37-training-he'],
-    ['#progress-running?r=all', '#run-weekly', '38-running-he'], ['#mobility', 'details.test', '39-mobility-he'], ['#challenges', '.challenge', '40-challenges-he'], ['#checkin', '#checkin-form', '41-checkin-he']]) {
+    ['#progress-running?r=all', '#run-weekly', '38-running-he'], ['#today', '.watch-today', '42-today-watch-he'], [`#workout?s=${seeded.lastIntervalSession}`, '#watch-data .run-chart', '43-run-session-he'], ['#mobility', 'details.test', '39-mobility-he'], ['#challenges', '.challenge', '40-challenges-he'], ['#checkin', '#checkin-form', '41-checkin-he']]) {
     await go(hash, sel);
     if (name === '39-mobility-he') await page.locator('details.test[data-key=shoulder_flexion] summary').click();
     check(await noOverflow(), `no horizontal overflow in Hebrew (${hash})`);

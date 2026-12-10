@@ -3,7 +3,7 @@ import { ctx, nameOf, targetsOn, sumMacros } from '../ctx.js';
 import { itemsByDate, itemStatus, weekOf, phaseOf, inProgram, reschedule, setStatus } from '../program.js';
 import { isoDate, addDays } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
-import { main, esc, icon, macroBars, toast, num, ltr, fmt } from '../ui.js';
+import { main, esc, icon, macroBars, toast, num, ltr, fmt, sparkBars } from '../ui.js';
 import { renderHabitsCard } from './challenges.js';
 
 export const KIND_ICON = { strength: 'training', hybrid: 'training', run_intervals: 'run', run_easy: 'run', recovery: 'leaf' };
@@ -66,12 +66,13 @@ export async function renderToday() {
   const b = ctx.bundle;
   const uid = data.userId();
   const weekStart = addDays(date, -new Date(`${date}T12:00:00`).getDay());
-  const [items, meals, water, targets, weights] = await Promise.all([
+  const [items, meals, water, targets, weights, metrics] = await Promise.all([
     itemsByDate(b, weekStart, addDays(weekStart, 6)),
     data.list('meal_logs', { athlete_id: uid, date }),
     data.list('hydration_logs', { athlete_id: uid, date }),
     targetsOn(date),
     data.list('measurements', { athlete_id: uid, kind: 'weight' }, '-date'),
+    data.list('daily_metrics', { athlete_id: uid, date: { gte: addDays(date, -6), lte: date } }),
   ]);
   const todays = items.get(date) || [];
   const eaten = sumMacros(meals);
@@ -102,6 +103,8 @@ export async function renderToday() {
       <h2 class="card-title"><span class="title-icon">${icon('training')}</span>${esc(t('todayWorkout'))}</h2>
       ${todays.length ? todays.map((i, n) => workoutCard(i, { hero: n === 0 })).join('') : `<div class="empty-state">${icon('leaf')}<p class="muted">${esc(t('noWorkoutToday'))}</p></div>`}
     </section>
+
+    ${watchCard(metrics, date)}
 
     <section class="card" id="habits"></section>
 
@@ -172,6 +175,30 @@ function weekStrip(items, weekStart, today) {
         </div>`;
     })
     .join('')}</div>`;
+}
+
+/** Today's watch numbers (latest day that has each) with a 7-day spark. Nothing typed by the athlete. */
+function watchCard(metrics, today) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  const rows = [
+    ['steps', 'steps', 'run', (v) => Math.round(v).toLocaleString()],
+    ['resting_hr', 'restingHr', 'watch', (v) => Math.round(v)],
+    ['body_battery', 'bodyBattery', 'bolt', (v) => Math.round(v)],
+  ].map(([metric, label, ic, f]) => {
+    const by = new Map(metrics.filter((m) => m.metric === metric && m.value != null).map((m) => [m.date, Number(m.value)]));
+    const last = [...days].reverse().find((d) => by.has(d));
+    return last ? { metric, label, ic, value: f(by.get(last)), stale: last !== today, spark: sparkBars(days.map((d) => by.get(d)), metric) } : null;
+  }).filter(Boolean);
+  if (!rows.length) return '';
+  return `<section class="card watch-today">
+      <h2 class="card-title"><span class="title-icon run">${icon('watch')}</span>${esc(t('fromWatch'))}</h2>
+      <div class="watch-tiles">${rows.map((r) => `<div class="watch-tile ${r.metric}">
+          <span class="small muted">${esc(t(r.label))}</span>
+          <b>${ltr(esc(String(r.value)))}</b>
+          ${r.spark}
+        </div>`).join('')}</div>
+      <p class="small muted">${esc(t('last7Days'))}</p>
+    </section>`;
 }
 
 /** Water as glasses of 250 ml (decorative — the litres are printed above). */

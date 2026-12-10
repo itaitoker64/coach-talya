@@ -98,6 +98,7 @@ export function intervalStats(activity, plan) {
     pace_sec_km: l.distance_m ? Math.round((l.duration_sec / l.distance_m) * 1000) : null,
     avg_hr: l.avg_hr ?? null,
     max_hr: l.max_hr ?? null,
+    hr_drop: l.hr_drop_60 ?? null,
   }));
   const paces = reps.map((r) => r.pace_sec_km).filter((x) => x != null);
   return {

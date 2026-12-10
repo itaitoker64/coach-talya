@@ -8,6 +8,8 @@
 // fallbacks, keeps every response unchanged in `raw`, and records which field names each endpoint returned in
 // sync_runs.details (names only, no values) so the mapping can be checked against the first real sync.
 
+import { unzipFit, analyseFit } from './fit.js';
+
 export const GARMIN_BASE = 'https://personal.connectapi.garmin.com';
 const TOKEN_PATH = '/personalapitoken-service/personal-api/personal-api-key/token';
 const REFRESH_WINDOW_MS = 60 * 60 * 1000; // renew the 24 h token when less than an hour is left (as Garmin's client does)
@@ -54,6 +56,15 @@ export async function exchangeKey(apiKey, fetchImpl = fetch) {
 
 export function tokenStillGood(secret, now = Date.now()) {
   return !!(secret?.access_token && secret.expires_at && Date.parse(secret.expires_at) - now > REFRESH_WINDOW_MS);
+}
+
+/** Binary download (activity FIT files). */
+export function downloader(token, fetchImpl = fetch) {
+  return async function download(path) {
+    const r = await fetchImpl(GARMIN_BASE + path, { headers: { Accept: 'application/octet-stream', Authorization: `Bearer ${token}` } });
+    if (!r.ok) throw new GarminError(`http_${r.status}`, r.status, path.split('/').slice(0, 3).join('/'));
+    return Buffer.from(await r.arrayBuffer());
+  };
 }
 
 export function client(token, fetchImpl = fetch) {
@@ -139,8 +150,9 @@ export function mapActivity(a, syncedAt) {
     aerobic_te: num(pick(a, 'aerobicTrainingEffect')),
     anaerobic_te: num(pick(a, 'anaerobicTrainingEffect')),
     vo2max: num(pick(a, 'vO2MaxValue')),
-    recovery_hr: null, // not in the summary; comes from the FIT file once it is parsed
+    recovery_hr: null, // not in the summary; comes from the FIT file (fetchDetails)
     laps: [],
+    detail_status: /run/.test(sport) ? 'pending' : 'none',
     raw: a,
     sync_status: ok ? 'synced' : 'error',
     synced_at: syncedAt,
@@ -296,10 +308,19 @@ export async function store(d, athleteId, pulled) {
     const existing = await d.select('activities', `select=id,external_id&athlete_id=eq.${athleteId}&source=eq.garmin&external_id=in.${inList(acts.map((a) => a.external_id))}`);
     const byExt = new Map(existing.map((e) => [e.external_id, e.id]));
     const fresh = acts.filter((a) => !byExt.has(a.external_id)).map((a) => ({ ...a, athlete_id: athleteId, match_status: 'unmatched' }));
-    if (fresh.length) await d.insert('activities', fresh);
+    if (fresh.length) {
+      try {
+        await d.insert('activities', fresh);
+      } catch (e) {
+        // Database without migration 0006 yet: store the summaries, the FIT step waits for the column.
+        if (!/detail_status/.test(e.message)) throw e;
+        await d.insert('activities', fresh.map(({ detail_status, ...rest }) => rest));
+      }
+    }
     for (const a of acts.filter((x) => byExt.has(x.external_id))) {
       // Keep the athlete's match decision; refresh the measured values and raw data.
-      await d.update('activities', `id=eq.${byExt.get(a.external_id)}`, { ...a, updated_at: a.synced_at });
+      const { laps, recovery_hr, detail_status, ...measured } = a; // FIT-derived fields are filled by fetchDetails
+      await d.update('activities', `id=eq.${byExt.get(a.external_id)}`, { ...measured, updated_at: a.synced_at });
     }
     counts.activities_new = fresh.length;
     counts.activities_updated = acts.length - fresh.length;
@@ -316,6 +337,31 @@ export async function store(d, athleteId, pulled) {
     counts.weights_new = fresh.length;
   }
   return counts;
+}
+
+/**
+ * Laps, per-interval recovery and the heart-rate series from each run's FIT file. At most `limit` files per
+ * sync (the function has a time budget); the rest stay 'pending' for the next run. A file that cannot be
+ * read is marked 'failed' with the reason and not retried.
+ */
+export async function fetchDetails(d, athleteId, download, { limit = 6 } = {}) {
+  const todo = await d.select('activities', `select=id,external_id&athlete_id=eq.${athleteId}&source=eq.garmin&detail_status=eq.pending&order=start_time.desc&limit=${limit}`);
+  const out = { done: 0, failed: 0, errors: [] };
+  for (const a of todo) {
+    try {
+      const fit = unzipFit(await download(`/download-service/files/activity/${a.external_id}`));
+      const r = analyseFit(fit);
+      await d.update('activities', `id=eq.${a.id}`, { laps: r.laps, recovery_hr: r.recovery_hr, series: r.series, detail_status: 'done', detail_error: '' });
+      out.done++;
+    } catch (e) {
+      const msg = String(e.message || e).slice(0, 120);
+      // 401 = token problem, not the file: leave it pending.
+      if (e.status !== 401) await d.update('activities', `id=eq.${a.id}`, { detail_status: 'failed', detail_error: msg });
+      out.failed++;
+      out.errors.push({ id: String(a.external_id), error: msg });
+    }
+  }
+  return out;
 }
 
 /**
@@ -364,12 +410,20 @@ export async function syncAthlete(d, athleteId, { fetchImpl = fetch, now = new D
     await finish('error', { status: 'error', last_error: 'store_failed' }, { window: { from, to }, shapes: pulled.shapes, errors: [...pulled.errors, { endpoint: 'store', error: String(e.message).slice(0, 300) }] });
     return { ok: false, error: 'store_failed' };
   }
+  // FIT files for runs: never fails the sync — problems are recorded per activity and in details.fit.
+  let fit = { done: 0, failed: 0, errors: [] };
+  try {
+    fit = await fetchDetails(d, athleteId, downloader(token, fetchImpl));
+  } catch (e) {
+    fit.errors.push({ error: String(e.message).slice(0, 200) });
+  }
+  counts = { ...counts, laps_files: fit.done, laps_failed: fit.failed };
   const allFailed = pulled.errors.length >= 5; // activities, dailies, sleep, weight, hrv
   const status = allFailed ? 'error' : pulled.errors.length ? 'partial' : 'ok';
   await finish(status, {
     status: allFailed ? 'error' : 'connected',
     last_error: pulled.errors.length ? pulled.errors.map((e) => `${e.endpoint}:${e.status || e.error}`).join(', ').slice(0, 300) : '',
     ...(allFailed ? {} : { last_sync_at: startedAt }),
-  }, { window: { from, to }, shapes: pulled.shapes, errors: pulled.errors, unmapped_activities: pulled.activities.filter((a) => a.sync_status === 'error').length }, counts);
+  }, { window: { from, to }, shapes: pulled.shapes, errors: pulled.errors, fit: fit.errors, unmapped_activities: pulled.activities.filter((a) => a.sync_status === 'error').length }, counts);
   return { ok: !allFailed, status, window: { from, to }, counts, errors: pulled.errors };
 }

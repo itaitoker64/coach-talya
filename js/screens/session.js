@@ -4,7 +4,7 @@ import { ctx, nameOf, blockSubtitle } from '../ctx.js';
 import { itemsByDate, ensureSession, setStatus, reschedule, previousSets, workoutTree, runSegments, weekOf } from '../program.js';
 import { addDays, isoDate } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
-import { main, esc, icon, toast, num, numOrNull, fmt, mmss, parseMmss, statusChip, cue, keepAwake, ltr } from '../ui.js';
+import { main, esc, icon, toast, num, numOrNull, fmt, mmss, parseMmss, statusChip, cue, keepAwake, ltr, runChart } from '../ui.js';
 import { parseTcx, intervalStats } from '../wearables.js';
 
 export async function renderSession(params) {
@@ -354,10 +354,14 @@ async function renderRun(body, item) {
           <div><small>${esc(t('avgPace'))}</small><b>${activity.avg_pace_sec_km ? mmss(activity.avg_pace_sec_km) : '–'}</b></div>
           <div><small>${esc(t('avgHr'))}</small><b>${activity.avg_hr ?? '–'}</b></div>
         </div>
+        ${activity.detail_status === 'pending' && !(activity.laps || []).length ? `<p class="small muted">${esc(t('detailPending'))}</p>` : ''}
+        ${activity.detail_status === 'failed' ? `<p class="small muted">${esc(t('detailFailed'))}</p>` : ''}
+        ${runChart(activity)}
         ${kind === 'run_intervals' ? `
           <p class="small">${esc(t('intervalsFound', stats.reps.length, stats.planned ?? '?'))}${stats.recovery_hr != null ? ` · ${esc(t('recoveryHr'))}: ${ltr(`−${stats.recovery_hr}`)}` : ''}</p>
-          ${stats.reps.length ? `<div class="table-wrap"><table class="items" dir="ltr" id="watch-intervals"><thead><tr><th>#</th><th>${esc(t('pace'))}</th><th>${esc(t('distanceM'))}</th><th>${esc(t('avgHr'))}</th><th>${esc(t('maxHr'))}</th></tr></thead>
-            <tbody>${stats.reps.map((r) => `<tr><td>${r.n}</td><td>${r.pace_sec_km ? mmss(r.pace_sec_km) : '–'}</td><td>${r.distance_m ?? '–'}</td><td>${r.avg_hr ?? '–'}</td><td>${r.max_hr ?? '–'}</td></tr>`).join('')}</tbody></table></div>` : ''}
+          ${stats.reps.length ? `<div class="table-wrap"><table class="items" dir="ltr" id="watch-intervals"><thead><tr><th>#</th><th>${esc(t('pace'))}</th><th>${esc(t('distanceM'))}</th><th>${esc(t('avgHr'))}</th><th>${esc(t('maxHr'))}</th>${stats.reps.some((r) => r.hr_drop != null) ? `<th>${esc(t('hrDrop'))}</th>` : ''}</tr></thead>
+            <tbody>${stats.reps.map((r) => `<tr><td>${r.n}</td><td>${r.pace_sec_km ? mmss(r.pace_sec_km) : '–'}</td><td>${r.distance_m ?? '–'}</td><td>${r.avg_hr ?? '–'}</td><td>${r.max_hr ?? '–'}</td>${stats.reps.some((x) => x.hr_drop != null) ? `<td>${r.hr_drop != null ? `−${r.hr_drop}` : '–'}</td>` : ''}</tr>`).join('')}</tbody></table></div>
+            ${stats.reps.some((r) => r.hr_drop != null) ? `<p class="small muted">${esc(t('recoveryHint'))}</p>` : ''}` : ''}
           <div id="watch-chart"></div>` : ''}
         <button class="btn small secondary" id="unlink-activity">${esc(t('notThisRun'))}</button>`
       : `<p class="small muted">${esc(t('watchNotConnected'))}</p>

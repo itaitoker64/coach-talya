@@ -119,6 +119,20 @@ const REPLIES = {
   check((await text('.workout-card b')).includes(WEEKDAY_WORKOUT[wd]), `today's workout is ${WEEKDAY_WORKOUT[wd]}`);
   check((await text('.macro.calories b')).includes('0 / 2800'), 'nutrition targets loaded (2800 kcal, provisional)');
 
+  // An account with no targets row (program set up before targets were seeded) gets the provisional ones back.
+  await page.evaluate(async () => {
+    const data = await import('/js/data.js');
+    for (const r of await data.list('nutrition_targets', {})) await data.remove('nutrition_targets', r.id);
+  });
+  await page.reload();
+  await page.locator('.macro.calories b').waitFor();
+  check((await text('.macro.calories b')).includes('0 / 2800'), 'missing targets are re-seeded from the program (provisional)');
+  await page.click('a[data-route=nutrition]');
+  await page.locator('#targets-form').waitFor({ state: 'attached' });
+  check(!(await page.locator('#targets-form').isVisible()), 'targets edit form stays hidden until asked');
+  await page.click('a[data-route=today]');
+  await page.locator('.water-row').waitFor();
+
   // --- water & weight
   await page.locator('.water-row .add-water[data-ml="500"]').click();
   await waitText('.water-label', '0.50');

@@ -4,6 +4,7 @@
 // Run: node tests/garmin.mjs
 import assert from 'node:assert/strict';
 import * as G from '../api/_lib/garmin.js';
+import { sampleFit, zip } from './fit.mjs';
 
 let passed = 0;
 const tests = [];
@@ -25,9 +26,14 @@ function fakeGarmin({ tokenStatus = 200, fail = {}, activities = [ACTIVITY] } = 
   const fetchImpl = async (url, opts = {}) => {
     const u = new URL(url);
     calls.push({ path: u.pathname, query: Object.fromEntries(u.searchParams), headers: opts.headers || {}, method: opts.method || 'GET' });
-    const reply = (status, body) => ({ ok: status < 300, status, text: async () => (typeof body === 'string' ? body : JSON.stringify(body)) });
+    const reply = (status, body) => ({
+      ok: status < 300, status,
+      text: async () => (typeof body === 'string' ? body : Buffer.isBuffer(body) ? body.toString('latin1') : JSON.stringify(body)),
+      arrayBuffer: async () => { const b = Buffer.isBuffer(body) ? body : Buffer.from(String(body)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); },
+    });
     if (u.pathname.endsWith('/personal-api-key/token')) return tokenStatus === 200 ? reply(200, jwt(NOW.getTime() / 1000 + 86400) + '\n') : reply(tokenStatus, 'no');
     for (const [k, s] of Object.entries(fail)) if (u.pathname.includes(k)) return reply(s, { error: 'x' });
+    if (u.pathname.startsWith('/download-service/files/activity/')) return reply(200, zip(`${u.pathname.split('/').pop()}_ACTIVITY.fit`, sampleFit()));
     if (u.pathname.includes('/activitylist-service/')) return reply(200, Number(u.searchParams.get('start')) ? [] : activities);
     // Shape as the Personal API returned it live on 2026-12-10 (values invented).
     if (u.pathname.includes('/v2/dailysummaries')) return reply(200, { data: [
@@ -235,6 +241,38 @@ test('synced before but no daily metric ever stored: backfill the full window ag
   const r = await G.syncAthlete(d, A, { fetchImpl: fakeGarmin().fetchImpl, now: NOW });
   assert.deepEqual(r.window, { from: '2026-11-10', to: '2026-12-10' });
   assert.ok(d.t.daily_metrics.length > 0);
+});
+
+test('runs: FIT file read once — laps, per-rep recovery, series; a later sync keeps them', async () => {
+  const d = seeded();
+  const g = fakeGarmin();
+  const r = await G.syncAthlete(d, A, { fetchImpl: g.fetchImpl, now: NOW });
+  const a = d.t.activities[0];
+  assert.equal(a.detail_status, 'done');
+  assert.equal(a.laps.length, 8);
+  assert.equal(a.recovery_hr, 30);
+  assert.ok(a.series.length > 50);
+  assert.equal(r.counts.laps_files, 1);
+  assert.ok(g.calls.some((c) => c.path === '/download-service/files/activity/98765' && c.headers.Authorization));
+  const g2 = fakeGarmin({ activities: [{ ...ACTIVITY, averageHR: 141 }] });
+  await G.syncAthlete(d, A, { fetchImpl: g2.fetchImpl, now: new Date('2026-12-10T20:00:00Z') });
+  assert.equal(d.t.activities[0].laps.length, 8, 'summary refresh does not wipe the laps');
+  assert.equal(d.t.activities[0].recovery_hr, 30);
+  assert.ok(!g2.calls.some((c) => c.path.startsWith('/download-service/')), 'file not downloaded again');
+});
+
+test('runs: unreadable file → failed with the reason, sync still ok; non-runs never downloaded', async () => {
+  const d = seeded();
+  const strength = { ...ACTIVITY, activityId: 111, activityType: { typeKey: 'strength_training' } };
+  const g = fakeGarmin({ activities: [ACTIVITY, strength], fail: { '/download-service/': 404 } });
+  const r = await G.syncAthlete(d, A, { fetchImpl: g.fetchImpl, now: NOW });
+  assert.equal(r.ok, true);
+  const run = d.t.activities.find((x) => x.external_id === '98765');
+  assert.equal(run.detail_status, 'failed');
+  assert.match(run.detail_error, /404/);
+  assert.equal(d.t.activities.find((x) => x.external_id === '111').detail_status, 'none');
+  assert.equal(g.calls.filter((c) => c.path.startsWith('/download-service/')).length, 1);
+  assert.equal(d.t.sync_runs[0].details.fit.length, 1);
 });
 
 for (const [name, fn] of tests) {

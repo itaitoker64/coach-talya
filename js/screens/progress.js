@@ -3,7 +3,7 @@ import * as ai from '../ai.js';
 import { ctx, nameOf } from '../ctx.js';
 import { isoDate, addDays, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
-import { main, esc, icon, toast, num, fmt, lineChart, photoPicker, bindPicker, blobToB64, blobUrl, busy, ltr } from '../ui.js';
+import { main, esc, icon, toast, num, fmt, lineChart, barChart, photoPicker, bindPicker, blobToB64, blobUrl, busy, ltr } from '../ui.js';
 import { saveWeight } from './today.js';
 import { aiErrorText } from './nutrition.js';
 import { loadSupplementContent, loadAnalytics, tx } from '../content.js';
@@ -68,7 +68,7 @@ export async function renderProgress(params) {
     const v = metrics.filter((m) => m.metric === metric).map((m) => Number(m.value) / div);
     return v.length ? fmt(v.reduce((a, x) => a + x, 0) / v.length) : null;
   };
-  const watchRows = [['restingHr', watchAvg('resting_hr')], ['HRV', watchAvg('hrv')], ['sleepH', watchAvg('sleep_sec', 3600)], ['steps', watchAvg('steps')]];
+  const watchRows = [['restingHr', watchAvg('resting_hr')], ['HRV', watchAvg('hrv_ms')], ['sleepH', watchAvg('sleep_sec', 3600)], ['steps', watchAvg('steps')]];
   const mealDays = new Set(meals.map((m) => m.date)).size;
 
   main().innerHTML = `
@@ -119,6 +119,7 @@ export async function renderProgress(params) {
       <h3 class="sub">${esc(t('fromWatch'))}</h3>
       ${watchRows.some(([, v]) => v != null) ? watchRows.map(([k, v]) => `<div class="report-row"><span>${esc(k === 'HRV' ? 'HRV' : t(k))}</span><b>${v == null ? `<span class="muted">${esc(t('noData'))}</span>` : ltr(v)}</b></div>`).join('')
         : `<p class="muted small">${esc(t('watchMetricsLater'))}</p>`}
+      ${watchCharts(metrics, today)}
       <h3 class="sub">${esc(t('nutritionConsistency'))}</h3>
       <p class="small">${ltr(`${mealDays}/28`)} ${esc(t('daysWithMeals'))}</p>
     </section>
@@ -273,4 +274,16 @@ function renderCompare(photos, a, b, loadImg) {
   const re = () => renderCompare(photos, +document.getElementById('cmp-a').value, +document.getElementById('cmp-b').value, loadImg);
   document.getElementById('cmp-a').addEventListener('change', re);
   document.getElementById('cmp-b').addEventListener('change', re);
+}
+
+/** Resting HR line (28 days) and steps per day (14 days), straight from the watch rows. */
+function watchCharts(metrics, today) {
+  const series = (metric) => metrics.filter((m) => m.metric === metric && m.value != null).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const rhr = series('resting_hr');
+  const steps = series('steps').filter((m) => m.date >= addDays(today, -13));
+  const fx = (x) => shortDate(isoDate(new Date(x)));
+  return `${rhr.length >= 2 ? `<h3 class="sub">${esc(t('restingHrTrend'))} · ${esc(t('last28Days'))}</h3>
+      ${lineChart([{ points: rhr.map((m) => ({ x: ms(m.date), y: Number(m.value) })), cls: 'fat' }], { fmtX: fx, height: 120 })}` : ''}
+    ${steps.length >= 2 ? `<h3 class="sub">${esc(t('stepsPerDay'))} · ${esc(t('last14Days'))}</h3>
+      ${barChart(steps.map((m) => ({ label: String(+m.date.slice(8)), value: Number(m.value), cls: 'protein' })), { height: 120, fmtV: (v) => (v >= 1000 ? `${Math.round(v / 100) / 10}k` : String(Math.round(v))) })}` : ''}`;
 }

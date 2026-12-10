@@ -118,3 +118,13 @@ Ran against Itay's real account (Forerunner 970). Result: `partial`.
   steps 22, stress_avg 27. Sleep and HRV still empty in every day, including the per-night HRV fallback: **the athlete
   does not wear the watch at night** (confirmed by him). Not a mapping bug; sleep comes from the weekly check-in.
   The sleep and HRV mapping is therefore still unverified against real values.
+
+## Run detail from the FIT file (2026-12-10, not yet run against real Garmin)
+After the summary sync, each new Garmin run is marked `detail_status = 'pending'`. `fetchDetails` (api/_lib/garmin.js)
+downloads up to 6 per sync from `/download-service/files/activity/{id}` (a zip), and `api/_lib/fit.js` reads the FIT
+lap (19), record (20) and session (18) messages. Stored on the activity: `laps` (intensity, duration, distance, pace,
+HR, `hr_drop_60` after work laps), `recovery_hr` (HR drop in the 60 s after the last work lap, samples within ±5 s)
+and `series` (`[offset_sec, hr, pace_sec_km]` about every 10 s). A file that cannot be read is `failed` with the
+reason in `detail_error`; a 401 leaves it pending. Re-syncing never overwrites laps already read.
+Needs migration 0006. Check after the first real run:
+`select external_id, detail_status, detail_error, jsonb_array_length(laps), recovery_hr from activities where source='garmin' order by start_time desc;`

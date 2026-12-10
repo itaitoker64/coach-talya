@@ -1,9 +1,9 @@
 import * as data from '../data.js';
 import * as ai from '../ai.js';
 import { ctx, targetsOn, sumMacros } from '../ctx.js';
-import { isoDate, settings } from '../state.js';
+import { isoDate, addDays, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
-import { main, esc, icon, toast, num, numOrNull, macroBars, statusChip, photoPicker, bindPicker, blobToB64, blobUrl, downscale, busy, ltr } from '../ui.js';
+import { main, esc, icon, toast, num, numOrNull, macroBars, statusChip, photoPicker, bindPicker, blobToB64, blobUrl, downscale, busy, ltr, barChart } from '../ui.js';
 import { loadGuides, tx, lx, saveProfileSetting } from '../content.js';
 import { weekOf } from '../program.js';
 import { renderSupplements } from './supplements.js';
@@ -30,13 +30,22 @@ const mealLine = (m) =>
 export async function renderNutrition(params) {
   const date = params.get('d') || isoDate();
   const uid = data.userId();
-  const [meals, water, targets, guides] = await Promise.all([
+  const [meals, water, targets, guides, weekMeals] = await Promise.all([
     data.list('meal_logs', { athlete_id: uid, date }, 'created_at'),
     data.list('hydration_logs', { athlete_id: uid, date }),
     targetsOn(date),
     loadGuides(),
+    data.list('meal_logs', { athlete_id: uid, date: { gte: addDays(date, -6), lte: date } }),
   ]);
   const eaten = sumMacros(meals);
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(date, i - 6));
+  const kcalTarget = num(targets?.calories) || null;
+  const weekBars = weekMeals.length ? barChart(weekDays.map((d) => ({
+    label: fmtDate(d, { weekday: 'narrow' }),
+    value: Math.round(sumMacros(weekMeals.filter((m) => m.date === d)).calories || 0) || null,
+    max: kcalTarget,
+    cls: d === date ? '' : 'soft',
+  })), { height: 130, fmtV: (v) => (v >= 1000 ? `${Math.round(v / 100) / 10}k` : String(v)) }) : '';
   const ml = water.reduce((a, w) => a + num(w.ml), 0);
   const electrolytes = water.filter((w) => w.electrolytes).length;
   const bottles = ctx.profile?.settings?.bottles?.length ? ctx.profile.settings.bottles : guides.hydration.bottle_sizes_ml;
@@ -55,6 +64,7 @@ export async function renderNutrition(params) {
       ${pendingMeals ? `<p class="small muted">${esc(t('pendingMealsNote', pendingMeals))}</p>` : ''}
       ${targets?.status === 'provisional' ? `<p class="muted small">${esc(t('targetsProvisionalNote'))}</p>` : ''}
       ${targets?.notes ? `<p class="muted small">${esc(targets.notes)}</p>` : ''}
+      ${weekBars ? `<h3 class="sub">${esc(t('kcalPerDay'))}</h3><div class="week-kcal">${weekBars}</div>` : ''}
       <form id="targets-form" class="grid4" hidden>
         ${['calories', 'protein', 'carbs', 'fat', 'water_ml'].map((k) => `<label class="field"><span>${esc(t('targetLabels')[k])}</span>
           <input name="${k}" type="number" inputmode="numeric" min="0" value="${esc(targets?.[k] ?? '')}"></label>`).join('')}
