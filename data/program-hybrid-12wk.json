@@ -517,6 +517,116 @@
       "primary_muscles": [],
       "secondary_muscles": [],
       "counts_for_volume": false
+    },
+    {
+      "key": "single_arm_wall_rotation",
+      "name": "Single Arm Wall Rotation",
+      "name_he": "רוטציה ביד אחת כנגד הקיר",
+      "equipment": "",
+      "primary_muscles": [],
+      "secondary_muscles": [],
+      "counts_for_volume": false,
+      "notes": "מקם יד אחת גבוה על הקיר וסובב את בית החזה לכיוון הנגדי בתנועה מבוקרת."
+    },
+    {
+      "key": "wall_shoulder_flexion",
+      "name": "Wall Shoulder Flexion Stretch",
+      "name_he": "מתיחת כתפיים כנגד הקיר",
+      "equipment": "",
+      "primary_muscles": [],
+      "secondary_muscles": [],
+      "counts_for_volume": false,
+      "notes": "מקם את שתי הידיים גבוה על הקיר והורד את בית החזה בהדרגה."
+    },
+    {
+      "key": "standing_shoulder_cars",
+      "name": "Standing Shoulder CARs",
+      "name_he": "סיבובי כתף מבוקרים בעמידה",
+      "equipment": "",
+      "primary_muscles": [],
+      "secondary_muscles": [],
+      "counts_for_volume": false,
+      "notes": "בצע מעגל גדול ומבוקר בטווח נוח ללא פיצוי של הגב."
+    },
+    {
+      "key": "pec_stretch",
+      "name": "Pec Stretch",
+      "name_he": "מתיחת שרירי החזה",
+      "equipment": "",
+      "primary_muscles": [],
+      "secondary_muscles": [],
+      "counts_for_volume": false,
+      "notes": "הנח אמה על הקיר כשהמרפק כפוף וסובב את הגוף בעדינות."
+    },
+    {
+      "key": "butterfly_stretch",
+      "name": "Butterfly Stretch",
+      "name_he": "מתיחת פרפר",
+      "equipment": "",
+      "primary_muscles": [],
+      "secondary_muscles": [],
+      "counts_for_volume": false,
+      "notes": "בישיבה עם כפות רגליים צמודות, הטה את הגו קדימה בטווח נוח."
+    },
+    {
+      "key": "dynamic_hip_flexor",
+      "name": "Dynamic Hip Flexor Stretch",
+      "name_he": "מתיחת מכופפי ירך דינמית",
+      "equipment": "",
+      "primary_muscles": [],
+      "secondary_muscles": [],
+      "counts_for_volume": false,
+      "notes": "בחצי כריעה, העבר משקל קדימה ואחורה בתנועה מבוקרת."
+    },
+    {
+      "key": "seated_forward_fold",
+      "name": "Seated Forward Fold",
+      "name_he": "כפיפה לפנים בישיבה",
+      "equipment": "",
+      "primary_muscles": [],
+      "secondary_muscles": [],
+      "counts_for_volume": false,
+      "notes": "שב ברגליים ישרות והטה את הגו קדימה בטווח נוח."
+    },
+    {
+      "key": "reclining_hero",
+      "name": "Reclining Hero Stretch",
+      "name_he": "מתיחת ירך קדמית בהישענות לאחור",
+      "equipment": "",
+      "primary_muscles": [],
+      "secondary_muscles": [],
+      "counts_for_volume": false,
+      "notes": "הישען לאחור עם תמיכה בידיים, בטווח נוח וללא כאב בברכיים."
+    },
+    {
+      "key": "deep_squat_rotation",
+      "name": "Deep Squat with Rotation",
+      "name_he": "סקוואט עמוק עם רוטציה",
+      "equipment": "",
+      "primary_muscles": [],
+      "secondary_muscles": [],
+      "counts_for_volume": false,
+      "notes": "בסקוואט עמוק ונוח, בצע רוטציה מבוקרת של בית החזה."
+    },
+    {
+      "key": "mermaid_rotation",
+      "name": "Mermaid with Rotation",
+      "name_he": "מרמייד עם רוטציה",
+      "equipment": "",
+      "primary_muscles": [],
+      "secondary_muscles": [],
+      "counts_for_volume": false,
+      "notes": "בצע כפיפה צידית ורוטציה מבוקרת בכל צד."
+    },
+    {
+      "key": "pilates_saw",
+      "name": "Pilates Saw",
+      "name_he": "מסור פילאטיס",
+      "equipment": "",
+      "primary_muscles": [],
+      "secondary_muscles": [],
+      "counts_for_volume": false,
+      "notes": "הושט יד נגדית לכף הרגל תוך שמירה על עצמות הישיבה על הרצפה."
     }
   ],
   "workouts": [
@@ -578,11 +688,11 @@
           "items": [
             {
               "exercise": "bench",
-              "sets": null,
-              "reps": "",
+              "sets": 3,
+              "reps": "12/8/4",
               "rir": "",
               "rest_sec": null,
-              "notes": "3–4 gradual warm-up sets; no working volume / 3–4 סטים מדורגים",
+              "notes": "3 gradual sets; optional fourth / 3 סטים מדורגים, רביעי לפי הצורך",
               "method": "straight",
               "superset_group": "",
               "status": "approved"
@@ -697,7 +807,56 @@
         {
           "kind": "cooldown",
           "name": "Cooldown / mobility",
-          "items": []
+          "items": [
+            {
+              "exercise": "single_arm_wall_rotation",
+              "sets": 1,
+              "reps": "6/side",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            },
+            {
+              "exercise": "wall_shoulder_flexion",
+              "sets": 1,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": 30
+            },
+            {
+              "exercise": "standing_shoulder_cars",
+              "sets": 1,
+              "reps": "3/direction/arm",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            },
+            {
+              "exercise": "pec_stretch",
+              "sets": 1,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "30s per side / 30 שניות לכל צד",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": 30
+            }
+          ]
         }
       ],
       "coach_notes": "8–10 min total preparation including ramp sets; 23 working sets; approximately 60 min."
@@ -797,7 +956,85 @@
         {
           "kind": "warmup",
           "name": "Exercise-specific warm-up",
-          "items": []
+          "items": [
+            {
+              "exercise": "back_squat",
+              "sets": 2,
+              "reps": "10/5",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "Gradual / מדורג",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "leg_ext",
+              "sets": 1,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "Light / קל",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "deadlift",
+              "sets": 2,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "2–3 gradual sets / 2–3 סטים מדורגים",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "leg_curl",
+              "sets": 1,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "Light / קל",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "bss",
+              "sets": 1,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "Light, both sides / קל, שני צדדים",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "standing_calf",
+              "sets": 1,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "Light / קל",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            },
+            {
+              "exercise": "seated_calf",
+              "sets": 1,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "Light / קל",
+              "method": "straight",
+              "superset_group": "",
+              "status": "approved"
+            }
+          ]
         },
         {
           "kind": "main",
@@ -809,7 +1046,7 @@
               "reps": "10/8/6",
               "rir": "2–3",
               "rest_sec": 180,
-              "notes": "Ascending load; 2–3 warm-up sets; rest 120–180s",
+              "notes": "Ascending load; 2 warm-up sets 10/5; rest 120–180s",
               "method": "pyramid",
               "superset_group": "",
               "status": "approved"
@@ -885,7 +1122,56 @@
         {
           "kind": "cooldown",
           "name": "Cooldown / mobility",
-          "items": []
+          "items": [
+            {
+              "exercise": "butterfly_stretch",
+              "sets": 1,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "30–45 seconds / 30–45 שניות",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": 30
+            },
+            {
+              "exercise": "dynamic_hip_flexor",
+              "sets": 1,
+              "reps": "8/side",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            },
+            {
+              "exercise": "seated_forward_fold",
+              "sets": 1,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "30–45 seconds / 30–45 שניות",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": 30
+            },
+            {
+              "exercise": "reclining_hero",
+              "sets": 1,
+              "reps": "",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "20–30 seconds, comfortable and pain-free / 20–30 שניות, ללא כאב",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": 20
+            }
+          ]
         }
       ],
       "coach_notes": "18 working sets; approximately 60 min. Reduce load or reconsider order if deadlift technique deteriorates."
@@ -988,9 +1274,9 @@
               "duration_sec": 120
             },
             {
-              "exercise": "hinge_to_squat",
+              "exercise": "deep_squat_rotation",
               "sets": 1,
-              "reps": "8",
+              "reps": "6/side",
               "rir": "",
               "rest_sec": null,
               "notes": "",
@@ -1015,6 +1301,18 @@
               "exercise": "shoulder_cars",
               "sets": 1,
               "reps": "3/direction/arm",
+              "rir": "",
+              "rest_sec": null,
+              "notes": "",
+              "method": "mobility",
+              "superset_group": "",
+              "status": "approved",
+              "duration_sec": null
+            },
+            {
+              "exercise": "thread_needle",
+              "sets": 1,
+              "reps": "6/side",
               "rir": "",
               "rest_sec": null,
               "notes": "",
@@ -1102,31 +1400,7 @@
           "name": "Mobility flow",
           "items": [
             {
-              "exercise": "hip_flexor_reach",
-              "sets": 1,
-              "reps": "6/side",
-              "rir": "",
-              "rest_sec": null,
-              "notes": "",
-              "method": "mobility",
-              "superset_group": "",
-              "status": "approved",
-              "duration_sec": null
-            },
-            {
-              "exercise": "adductor_rock",
-              "sets": 1,
-              "reps": "8/side",
-              "rir": "",
-              "rest_sec": null,
-              "notes": "",
-              "method": "mobility",
-              "superset_group": "",
-              "status": "approved",
-              "duration_sec": null
-            },
-            {
-              "exercise": "thread_needle",
+              "exercise": "mermaid_rotation",
               "sets": 1,
               "reps": "5/side",
               "rir": "",
@@ -1138,21 +1412,9 @@
               "duration_sec": null
             },
             {
-              "exercise": "prone_swimmers",
+              "exercise": "pilates_saw",
               "sets": 1,
-              "reps": "6",
-              "rir": "",
-              "rest_sec": null,
-              "notes": "Slow",
-              "method": "mobility",
-              "superset_group": "",
-              "status": "approved",
-              "duration_sec": null
-            },
-            {
-              "exercise": "spine_twist",
-              "sets": 1,
-              "reps": "6/side",
+              "reps": "5/side",
               "rir": "",
               "rest_sec": null,
               "notes": "",
@@ -1162,7 +1424,7 @@
               "duration_sec": null
             },
             {
-              "exercise": "aslr",
+              "exercise": "adductor_rock",
               "sets": 1,
               "reps": "8/side",
               "rir": "",
@@ -1187,5 +1449,5 @@
     "water_ml": 3000,
     "status": "provisional"
   },
-  "version": "2026-12-10.2"
+  "version": "2026-12-11.1"
 }
