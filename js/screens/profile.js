@@ -1,3 +1,4 @@
+import { reminderConsent } from '../training-approved.js';
 import * as data from '../data.js';
 import { ctx, refreshBundle, canEditProgram } from '../ctx.js';
 import { seedProgram, startOfWeek } from '../program.js';
@@ -72,6 +73,9 @@ export async function renderProfile(params) {
   const prog = ctx.bundle?.program;
   const garmin = (await data.list('integrations', { athlete_id: data.userId(), provider: 'garmin' }))[0];
   const gStatus = garmin?.status || 'not_connected';
+  const reminderKey='movement-reminder:'+data.userId();
+  let reminder={enabled:false,time:'07:00',recovery:false};try{reminder={...reminder,...JSON.parse(localStorage.getItem(reminderKey)||'{}')}}catch{}
+  const sourceKey='movement-source:'+data.userId();const source=localStorage.getItem(sourceKey)||(gStatus==='connected'?'garmin':'manual');
   main().innerHTML = `
     <header class="page-head"><h1>${esc(t('navProfile'))}</h1>${data.mode === 'local' ? `<p class="notice small">${esc(t('localMode'))}</p>` : ''}</header>
     ${ctx.coach ? `<section class="card" id="coach-account">
@@ -101,11 +105,13 @@ export async function renderProfile(params) {
     </section>` : ''}
 
     <section class="card">
-      <h2>${esc(t('connections'))}</h2>
-      <div class="report-row"><span>${icon('watch')} Garmin Forerunner 970</span><span class="status-pill ${gStatus === 'connected' ? 'completed' : 'planned'}">${esc(t('garminStatus')[gStatus])}</span></div>
+      <h2>Connected Devices</h2>
+      <div class="report-row"><span>${icon('watch')} Garmin Connect</span><span class="status-pill ${gStatus === 'connected' ? 'completed' : 'planned'}">${esc(t('garminStatus')[gStatus])}</span></div>
       <p class="small"><a class="link" href="#progress-running">${esc(t('garminManage'))}</a></p>
+      ${!ctx.coach?`<label class="field"><span>מקור נתוני ריצה</span><select id="run-source"><option value="garmin" ${source==='garmin'?'selected':''} ${gStatus!=='connected'?'disabled':''}>Garmin Connect</option><option value="phone" ${source==='phone'?'selected':''}>Phone GPS</option><option value="manual" ${source==='manual'?'selected':''}>Manual Tracking</option></select></label>`:''}
     </section>
 
+    ${!ctx.coach?`<section class="card" id="workout-reminder"><h2>Workout Reminder</h2><h3>${esc(reminderConsent.title)}</h3><p>${esc(reminderConsent.subtitle)}</p><p>${esc(reminderConsent.body)}</p><ul>${reminderConsent.benefits.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><label class="field"><span>שעת התזכורת</span><input id="reminder-time" type="time" value="${esc(reminder.time)}"></label><label class="check-row"><input id="reminder-recovery" type="checkbox" ${reminder.recovery?'checked':''}>תזכורות גם בימי התאוששות</label><p class="small muted">שמירת העדפה בלבד — שליחת התראות טרם חוברה לשרת.</p><button id="reminder-save" class="btn primary block">שמירת העדפות</button><button id="reminder-off" class="btn secondary block">${esc(reminderConsent.decline)} / כיבוי</button></section>`:''}
     <section class="card">
       <h2>${esc(t('aiPasscode'))}</h2>
       <p class="muted small">${esc(t('aiPasscodeHint'))}</p>
@@ -125,6 +131,9 @@ export async function renderProfile(params) {
       <button class="btn danger" id="sign-out">${esc(t('signOut'))}</button>
     </section>` : ''}`;
 
+  document.getElementById('run-source')?.addEventListener('change',e=>{localStorage.setItem(sourceKey,e.target.value);toast(t('saved'))});
+  document.getElementById('reminder-save')?.addEventListener('click',()=>{const time=document.getElementById('reminder-time').value;if(!time)return;localStorage.setItem(reminderKey,JSON.stringify({enabled:false,requested:true,time,recovery:document.getElementById('reminder-recovery').checked,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone}));toast('ההעדפות נשמרו; התראות עדיין אינן פעילות')});
+  document.getElementById('reminder-off')?.addEventListener('click',()=>{localStorage.setItem(reminderKey,JSON.stringify({...reminder,enabled:false,requested:false}));toast('התזכורות כבויות')});
   document.getElementById('profile-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     ctx.profile = await data.save('profiles', readProfile(e.target, p));
