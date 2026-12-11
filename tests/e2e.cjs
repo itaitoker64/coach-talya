@@ -378,7 +378,9 @@ const REPLIES = {
   check(true, 'sweat rate 80 → 79 kg + 0.5 L in 60 min = 1.5 L/h');
 
   // --- guides
-  await page.click('.subnav a[href="#guides"]');
+  await page.click('.subnav a[href="#guides"]'); // Stage 10: the Fuel & Learn hub; the field guides sit under Practical Tools
+  await page.click('#area-tools');
+  await page.click('.fl-links a[href="#guides?g=base"]');
   await page.locator('.hand-card').first().waitFor();
   check((await page.locator('.guide-section').count()) === 9, 'base & field guide has 9 sections (texts coming from the coach)');
   await page.click('.chip[href="#guides?g=emergency"]');
