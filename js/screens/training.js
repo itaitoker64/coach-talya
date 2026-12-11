@@ -55,7 +55,7 @@ export async function renderTraining(params) {
           ${phase && inRange ? `<div class="small muted">${esc(phase.name || nameOf(phase))}</div><div class="small muted">${esc(fmtDate(from,{day:'numeric',month:'short'}))} – ${esc(fmtDate(to,{day:'numeric',month:'short'}))}</div>` : ''}</div>
         <a class="icon-btn" href="#training?wk=${offset + 1}" aria-label="${esc(t('nextWeek'))}">${icon(document.dir === 'rtl' ? 'chevronL' : 'chevronR')}</a>
       </div>
-      ${counted.length ? `<div class="week-progress"><div class="bar"><i style="width:${Math.round((doneN / counted.length) * 100)}%"></i></div>
+      ${counted.length ? `<div class="week-progress"><div style="display:flex;gap:5px" role="img" aria-label="${doneN}/${counted.length}">${counted.map((_,i)=>`<span style="flex:1;height:7px;border-radius:9px;background:${i<doneN?'#206b58':'#dde6d7'}"></span>`).join('')}</div>
         <span class="small muted">${esc(t('weekDoneOf', doneN, counted.length))}</span></div>` : ''}
     </section>
     <section class="card">${days.join('')}</section>
