@@ -1,6 +1,6 @@
 import * as data from './data.js';
 import { ctx, refreshBundle, canEditProgram } from './ctx.js';
-import { settings, saveSettings } from './state.js';
+import { settings, saveSettings, isoDate } from './state.js';
 import { t, applyLang } from './i18n.js';
 import { main, esc, icon, releaseUrls, errorText } from './ui.js';
 import { renderToday } from './screens/today.js';
@@ -99,6 +99,26 @@ async function route(keepScroll = false) {
   if (keepScroll !== true) window.scrollTo(0, 0);
 }
 ctx.rerender = () => route(true);
+
+// A phone keeps the app open in the background for days. When it comes back on a new calendar day, screens that
+// show "today" are drawn again, so yesterday's water, meals and workout don't stay on screen (and a tap doesn't
+// log to yesterday). Screens with something being typed (a workout in progress, an editor) are left alone.
+const DAY_ROUTES = new Set(['today', 'nutrition', 'training', 'coach']);
+let shownDay = isoDate();
+function checkNewDay() {
+  if (!ready || document.visibilityState !== 'visible') return;
+  const day = isoDate();
+  if (day === shownDay) return;
+  shownDay = day;
+  const { name, params } = parseHash();
+  if (!DAY_ROUTES.has(name) || params.get('d')) return;
+  data.invalidate();
+  route(true);
+}
+document.addEventListener('visibilitychange', checkNewDay);
+window.addEventListener('pageshow', checkNewDay);
+window.addEventListener('focus', checkNewDay);
+setInterval(checkNewDay, 60000);
 
 /** Logged in: load profile and program, then show the app. */
 async function afterLogin() {
