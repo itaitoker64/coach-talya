@@ -219,17 +219,14 @@ async function seed() {
   check(await noOverflow(), 'no horizontal overflow (running)');
   await shot('32-running-sample');
 
-  // One interval run from the watch: lap blocks, heart-rate line, per-rep HR drop.
-  // KNOWN BASELINE REGRESSION (approved pilot 9e4493e): a recorded run opens the guided-run screen, which has no
-  // watch-analysis section, so this cannot be reached. Running stages (04/05) own it. Reported, NOT counted as passed.
+  // One interval run from the watch: lap blocks, heart-rate line, per-rep HR drop (Stage 04: the guided summary's
+  // Performance Analysis; until then the recorded run opened the guided overview and none of this was reachable).
   await page.evaluate((h) => (location.hash = h), `#workout?s=${seeded.lastIntervalSession}`);
-  await page.waitForTimeout(1500);
-  const reachable = await page.locator('#watch-data .run-chart').count();
-  if (reachable) {
-    check((await page.locator('#watch-data .run-chart rect.lap.work').count()) >= 6, 'run chart: work laps drawn');
-    check((await page.locator('#watch-data .run-chart .hr-line').count()) === 1, 'run chart: heart-rate line');
-    check((await text('#watch-intervals')).includes('HR drop'), 'per-rep HR drop column');
-  } else console.log('KNOWN-REGRESSION - recorded interval run: lap chart, HR line and HR drop not reachable (guided screen)');
+  await page.locator('#watch-data').waitFor();
+  await page.locator('#watch-data summary').click();
+  check((await page.locator('#watch-data .run-chart rect.lap.work').count()) >= 6, 'run chart: work laps drawn');
+  check((await page.locator('#watch-data .run-chart .hr-line').count()) === 1, 'run chart: heart-rate line');
+  check((await text('#watch-intervals')).includes('HR drop'), 'per-rep HR drop column');
   check(await noOverflow(), 'no horizontal overflow (run session)');
   await shot('32b-run-session');
 
@@ -290,7 +287,12 @@ async function seed() {
     check(await noOverflow(), `no horizontal overflow in Hebrew (${hash})`);
     await shot(name);
   }
-  console.log('KNOWN-REGRESSION - Hebrew recorded-run analysis screen not checked (not reachable, see above)');
+  await page.evaluate((h) => (location.hash = h), `#workout?s=${seeded.lastIntervalSession}`);
+  await page.locator('#watch-data').waitFor();
+  await page.locator('#watch-data summary').click();
+  check((await page.locator('#watch-data .run-chart').count()) === 1 && (await text('#watch-intervals')).includes('ירידת דופק'), 'Hebrew: recorded-run analysis with the HR drop column');
+  check(await noOverflow(), 'no horizontal overflow in Hebrew (recorded-run analysis)');
+  await shot('32c-run-session-he');
   check((await page.evaluate(() => document.documentElement.dir)) === 'rtl', 'Hebrew is right-to-left');
   check((await page.evaluate(async () => (await import('/js/i18n.js')).missingKeys())).length === 0, 'every text exists in English and Hebrew');
   check(errors.length === 0, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));

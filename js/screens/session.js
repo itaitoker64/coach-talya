@@ -325,44 +325,86 @@ async function renderGuided(item) {
   const activity = item.session
     ? (await data.list('activities', { athlete_id: data.userId(), matched_session_id: item.session.id }, '-start_time').catch(() => []))[0]
     : null;
+  if (activity && intervals) finished = true;
   const flow = recovery ? workoutTree(b, item.template.id).flatMap((x) => x.items) : [];
   const seg = (name, he, sec, phase = 'warmup') => ({ name, he, sec, phase });
+  // Pace text kept left-to-right inside Hebrew ("4:30–4:45/km", never reversed).
+  const paceTxt = (p) => (p ? '\u2066' + String(p).replace(/\s*\/\s*km$/i, '').replace('–', '\u2060–\u2060') + '/km\u2069' : '');
+  const paceRange = (() => {
+    const m = /(\d+):(\d{2})\s*[–-]\s*(\d+):(\d{2})/.exec(plan.pace || '');
+    return m ? [+m[1] * 60 + +m[2], +m[3] * 60 + +m[4]] : null;
+  })();
   const prep = intervals
     ? [
-        seg('Joint Mobility', 'הנעת מפרקים', 120),
-        seg('Easy Jog', 'ריצה קלה בקצב נוח', 420),
-        seg('Leg Swings', '8 לכל כיוון', 0),
-        seg('A-Skip', '2 × 15 מטר', 0),
-        ...Array.from({ length: 3 }, (_, i) => seg('Stride ' + (i + 1), 'האצה מבוקרת', 15)),
+        seg('Joint Mobility', L('הנעת מפרקים', 'Move each joint gently'), 120),
+        seg('Easy Jog', L('ריצה קלה בקצב נוח', 'Easy, comfortable pace'), 420),
+        seg('Leg Swings', L('8 לכל כיוון', '8 each direction'), 0),
+        seg('A-Skip', L('2 × 15 מטר', '2 × 15 m'), 0),
+        ...Array.from({ length: 3 }, (_, i) => seg('Stride ' + (i + 1), L('האצה מבוקרת', 'Controlled acceleration'), 15)),
       ]
     : [
-        seg('Joint Mobility', 'הנעת מפרקים', 120),
-        seg('Hip Hinge to Deep Squat', '8 חזרות', 0),
-        seg('Leg Swings', '8 לכל כיוון', 0),
-        seg('Easy Jog', 'ריצה קלה', 180),
+        seg('Joint Mobility', L('הנעת מפרקים', 'Move each joint gently'), 120),
+        seg('Hip Hinge to Deep Squat', L('8 חזרות', '8 reps'), 0),
+        seg('Leg Swings', L('8 לכל כיוון', '8 each direction'), 0),
+        seg('Easy Jog', L('ריצה קלה', 'Easy jog'), 180),
       ];
   const cool = [
-    seg(intervals ? 'Easy Jog / Walk' : 'Walk', 'האט את הקצב בהדרגה', intervals ? 300 : 180, 'cooldown'),
-    ...(!intervals ? [seg('Ankle Mobility', '8 לכל צד', 0, 'cooldown')] : []),
-    seg('Calf Stretch — left', '30 שניות', 30, 'cooldown'),
-    seg('Calf Stretch — right', '30 שניות', 30, 'cooldown'),
-    seg('Hip Flexor Mobility', '6 לכל צד', 0, 'cooldown'),
-    seg('Hamstring Mobility', '6 לכל צד', 0, 'cooldown'),
+    seg(intervals ? 'Easy Jog / Walk' : 'Walk', L('האט את הקצב בהדרגה', 'Slow down gradually'), intervals ? 300 : 180, 'cooldown'),
+    ...(!intervals ? [seg('Ankle Mobility', L('8 לכל צד', '8 each side'), 0, 'cooldown')] : []),
+    seg('Calf Stretch — left', L('30 שניות', '30 sec'), 30, 'cooldown'),
+    seg('Calf Stretch — right', L('30 שניות', '30 sec'), 30, 'cooldown'),
+    seg('Hip Flexor Mobility', L('6 לכל צד', '6 each side'), 0, 'cooldown'),
+    seg('Hamstring Mobility', L('6 לכל צד', '6 each side'), 0, 'cooldown'),
   ];
   const work = intervals
-    ? Array.from({ length: plan.intervals || 0 }, (_, i) => [
-        seg('Run Fast ' + (i + 1) + ' / ' + plan.intervals, 'קצב יעד: ' + (plan.pace || 'לפי התוכנית'), plan.work_sec, 'work'),
-        ...(i + 1 < plan.intervals ? [seg('Recover', 'האט את הקצב והסדר את הנשימה', plan.recovery_sec, 'recovery')] : []),
-      ]).flat()
+    ? plan.weekPending
+      ? []
+      : Array.from({ length: plan.intervals || 0 }, (_, i) => [
+          { ...seg('Run Fast · ' + (i + 1) + ' / ' + plan.intervals, L('יעד', 'Target') + ' ' + (paceTxt(plan.pace) || L('לפי התוכנית', 'as planned')), plan.work_sec, 'work'), n: i + 1 },
+          ...(i + 1 < plan.intervals ? [seg('Recover', L('האט את הקצב והסדר את הנשימה', 'Slow down and settle your breathing'), plan.recovery_sec, 'recovery')] : []),
+        ]).flat()
     : [
         seg(
           'Easy Run',
-          'שמור על קצב המאפשר שיחה; קצב משוער 6:30–7:15 לק״מ. העצימות חשובה מהקצב; האט או עבור להליכה לפי הצורך.',
+          L(
+            'שמור על קצב המאפשר שיחה; קצב משוער 6:30–7:15 לק״מ. העצימות חשובה מהקצב; האט או עבור להליכה לפי הצורך.',
+            'Keep a pace you can talk at; about 6:30–7:15 /km. Effort matters more than pace; slow down or walk as needed.',
+          ),
           (plan.main_min || 0) * 60,
           'main',
         ),
       ];
+  const recoveryStages = (m) =>
+    m === 'mobility'
+      ? flow.map((p) => seg(p.exercise?.name || '', (p.reps || '') + ' ' + (p.exercise?.notes || ''), p.duration_sec || 0, 'mobility'))
+      : [seg('Active Recovery', L('הליכה, שחייה, רכיבה קלה או קיאק. 20–40 דקות, עצימות נמוכה.', 'Walk, swim, easy ride or kayak. 20–40 min, low intensity.'), 0, 'mobility')];
   let stages = [...prep, ...work, ...cool];
+  // An active run survives closing or reloading the app: its clock state is kept on this device until it ends.
+  const stateKey = () => 'movement-guided:' + data.userId() + ':' + (item.session?.id || '');
+  let lastSave = 0;
+  const saveState = () => {
+    if (!active || finished || !item.session) return;
+    lastSave = Date.now();
+    try {
+      localStorage.setItem(stateKey(), JSON.stringify({ index, end, left, paused, elapsed, begun, segmentsDone, points, mode, muted, lastCue, count: stages.length }));
+    } catch {}
+  };
+  const clearState = () => {
+    try {
+      localStorage.removeItem(stateKey());
+    } catch {}
+  };
+  if (item.session?.status === 'in_progress' && !finished) {
+    let st = null;
+    try {
+      st = JSON.parse(localStorage.getItem(stateKey()) || 'null');
+    } catch {}
+    if (st && recovery && st.mode && st.mode !== 'rest') stages = recoveryStages(st.mode);
+    if (st && st.count === stages.length && st.index < stages.length) {
+      ({ index, end, left, paused, elapsed, begun, segmentsDone, points, mode, muted, lastCue } = st);
+      active = true;
+    }
+  }
   const key = () => 'movement-source:' + data.userId();
   let source = localStorage.getItem(key()) || (linked ? 'garmin' : 'manual');
   if (source === 'garmin' && !linked) source = 'manual';
@@ -370,7 +412,7 @@ async function renderGuided(item) {
     if (muted) return;
     try {
       const u = new SpeechSynthesisUtterance(s);
-      u.lang = 'he-IL';
+      u.lang = settings.lang === 'he' ? 'he-IL' : 'en-US';
       speechSynthesis.cancel();
       speechSynthesis.speak(u);
     } catch {}
@@ -404,12 +446,19 @@ async function renderGuided(item) {
         }
       },
       (err) => {
-        gpsState =
-          err.code === 1 ? 'permission denied — המשך ללא מיקום או שנה הרשאות בהגדרות המכשיר' : 'GPS unavailable — ניתן להמשיך ללא מיקום';
+        gpsState = err.code === 1 ? 'denied' : 'unavailable';
       },
       { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 },
     );
   };
+  const gpsLabel = () =>
+    ({
+      off: L('כבוי', 'off'),
+      searching: L('מחפש…', 'searching…'),
+      ready: L('פעיל', 'on'),
+      denied: L('אין הרשאה — ממשיכים ללא מיקום; אפשר לשנות בהגדרות המכשיר', 'permission denied — continuing without location; you can change it in device settings'),
+      unavailable: L('לא זמין — ממשיכים ללא מיקום', 'unavailable — continuing without location'),
+    })[gpsState] || gpsState;
   const stop = () => {
     clearInterval(timerId);
     stopGps();
@@ -420,7 +469,7 @@ async function renderGuided(item) {
   };
   guidedCleanup = stop;
   const routeSvg = (pts) => {
-    if (pts.length < 2) return '<p class="muted small">אין מסלול זמין עדיין.</p>';
+    if (pts.length < 2) return '<p class="muted small">' + L('אין מסלול זמין עדיין.', 'No route recorded yet.') + '</p>';
     const xs = pts.map((p) => p.lon),
       ys = pts.map((p) => p.lat),
       x0 = Math.min(...xs),
@@ -461,7 +510,32 @@ async function renderGuided(item) {
       ['Avg. Pace', pace != null ? mmss(pace) + ' /km' : '—'],
     ];
   };
-  const head = () => '<header class="page-head"><a class="back" href="#training">אימונים השבוע</a></header>';
+  let similar = [];
+  if (intervals && activity) {
+    const prev = (await data.list('workout_sessions', { athlete_id: data.userId(), workout_id: item.template.id }).catch(() => [])).filter(
+      (x) => x.id !== item.session?.id,
+    );
+    const byId = new Map(prev.map((x) => [x.id, x]));
+    similar = (await data.list('activities', { athlete_id: data.userId() }, '-start_time').catch(() => []))
+      .filter((a) => byId.has(a.matched_session_id) && a.start_time < activity.start_time)
+      .slice(0, 3)
+      .map((a) => {
+        const sess = byId.get(a.matched_session_id);
+        const st = intervalStats(a, planOf(b, item.template, sess.original_date || sess.scheduled_date) || plan);
+        const ps = st.reps.map((r) => r.pace_sec_km).filter((x) => x != null),
+          hs = st.reps.map((r) => r.avg_hr).filter((x) => x != null);
+        return {
+          date: a.local_date || String(a.start_time).slice(0, 10),
+          reps: st.reps.length,
+          pace: ps.length ? Math.round(ps.reduce((x, y) => x + y, 0) / ps.length) : null,
+          hr: hs.length ? Math.round(hs.reduce((x, y) => x + y, 0) / hs.length) : null,
+        };
+      });
+  }
+  const head = () => '<header class="page-head"><a class="back" href="#training">' + L('אימונים השבוע', 'This Week’s Workouts') + '</a></header>';
+  const minTxt = (m) => L(m + ' דק׳', m + ' min');
+  const section = (title, sub, ss) =>
+    `<section class="card gd-sec"><h2>${title}</h2>${sub ? `<p class="small">${sub}</p>` : ''}${ss.length ? `<details><summary class="small">${L('פירוט השלבים', 'Step by step')}</summary>${list(ss)}</details>` : ''}</section>`;
   const list = (ss) =>
     ss
       .map(
@@ -479,9 +553,96 @@ async function renderGuided(item) {
     if (finished) {
       const stats = summaryStats(),
         actual = activity && intervals ? intervalStats(activity, plan) : null;
+      const segs = item.session?.run_log?.segments || [];
+      const planned = plan.intervals || 0;
+      const repPaces = (actual?.reps || []).map((r) => r.pace_sec_km).filter((x) => x != null);
+      const timerWork = segs.filter((x) => x.phase === 'work');
+      const doneReps = timerWork.length ? timerWork.filter((x) => x.complete).length : actual ? actual.reps.length : 0;
+      const inTarget = paceRange && repPaces.length ? repPaces.filter((x) => x >= paceRange[0] && x <= paceRange[1]).length : null;
+      const workActual = timerWork.length
+        ? timerWork.reduce((a, x) => a + (x.duration_sec || 0), 0)
+        : actual?.reps.length
+          ? actual.reps.reduce((a, r) => a + (r.duration_sec || 0), 0)
+          : null;
+      const avgPace = repPaces.length ? Math.round(repPaces.reduce((a, x) => a + x, 0) / repPaces.length) : null;
+      const hrDrops = (actual?.reps || []).some((r) => r.hr_drop != null);
+      const waiting = !activity && linked && (log.source || source) === 'garmin';
+      const row = (k, v, id = '') => `<div class="list-row"${id ? ` id="${id}"` : ''}><span class="grow">${k}</span><b dir="ltr">${v}</b></div>`;
+      const paceChart = (reps) => {
+        const ps = reps.filter((r) => r.pace_sec_km != null);
+        if (!ps.length) return '';
+        const vals = ps.map((r) => r.pace_sec_km).concat(paceRange || []);
+        const lo = Math.min(...vals) - 10,
+          hi = Math.max(...vals) + 10,
+          W = 340,
+          H = 150,
+          y = (v) => 14 + ((v - lo) / (hi - lo)) * (H - 34),
+          x = (i) => 30 + (ps.length > 1 ? (i / (ps.length - 1)) * (W - 50) : (W - 50) / 2);
+        return `<svg class="chart" id="gd-pace-chart" viewBox="0 0 ${W} ${H}" width="100%" dir="ltr" role="img" aria-label="${esc(L('קצב לכל אינטרוול מול טווח היעד', 'Pace per interval against the target range'))}">${
+          paceRange
+            ? `<rect class="target-band" x="22" y="${y(paceRange[0])}" width="${W - 34}" height="${Math.max(2, y(paceRange[1]) - y(paceRange[0]))}" fill="var(--run)" opacity="0.14"/><text x="${W - 4}" y="${y(paceRange[0]) - 3}" text-anchor="end" font-size="10" fill="currentColor">${mmss(paceRange[0])}–${mmss(paceRange[1])}</text>`
+            : ''
+        }<polyline fill="none" stroke="var(--run)" stroke-width="2" points="${ps.map((r, i) => x(i) + ',' + y(r.pace_sec_km)).join(' ')}"/>${ps
+          .map(
+            (r, i) =>
+              `<circle class="rep-dot" cx="${x(i)}" cy="${y(r.pace_sec_km)}" r="4" fill="var(--run)"/><text x="${x(i)}" y="${H - 4}" text-anchor="middle" font-size="10" fill="currentColor">${r.n}</text>`,
+          )
+          .join('')}</svg><p class="small muted">${L('נקודה גבוהה יותר = מהיר יותר. הפס: טווח היעד.', 'Higher dot = faster. Band: target range.')}</p>`;
+      };
+      const facts = [];
+      if (intervals) {
+        facts.push(L(`הושלמו ${doneReps} מתוך ${planned} אינטרוולים.`, `Completed ${doneReps} of ${planned} intervals.`));
+        if (inTarget != null)
+          facts.push(L(`${inTarget} מתוך ${repPaces.length} אינטרוולים שנמדדו בטווח היעד ${paceTxt(plan.pace)}.`, `${inTarget} of ${repPaces.length} measured intervals within the target ${paceTxt(plan.pace)}.`));
+        if (actual?.spread_sec != null) facts.push(L(`פער בין האינטרוול המהיר לאיטי: ${mmss(actual.spread_sec)} לק״מ.`, `Gap between the fastest and slowest interval: ${mmss(actual.spread_sec)} /km.`));
+        if (avgPace != null && similar[0]?.pace != null)
+          facts.push(L(`קצב עבודה ממוצע ${mmss(avgPace)} לק״מ; באימון הדומה הקודם ${mmss(similar[0].pace)} לק״מ.`, `Average work pace ${mmss(avgPace)} /km; previous similar session ${mmss(similar[0].pace)} /km.`));
+        if (!activity) facts.push(waiting ? L('קצב ודופק יופיעו לאחר סנכרון השעון.', 'Pace and heart rate will appear after the watch syncs.') : L('אין קצב מדוד לריצה הזו.', 'No measured pace for this run.'));
+      }
+      const intervalCards =
+        `<section class="card" id="gd-goals"><h2 dir="ltr">Workout Goals</h2>` +
+        row(L('אינטרוולים שהושלמו', 'Intervals completed'), `${doneReps}/${planned}`, 'gd-goal-done') +
+        row(L('בטווח קצב היעד', 'Within target pace'), inTarget != null ? `${inTarget}/${repPaces.length}` : '—', 'gd-goal-target') +
+        row(L('זמן עבודה בפועל / מתוכנן', 'Work time actual / planned'), `${workActual != null ? mmss(workActual) : '—'} / ${mmss(planned * (plan.work_sec || 0))}`, 'gd-goal-work') +
+        row(L('קצב עבודה ממוצע', 'Average work pace'), avgPace != null ? mmss(avgPace) + ' /km' : '—', 'gd-goal-pace') +
+        row(L('דופק ממוצע / מרבי', 'Avg / max HR'), activity?.avg_hr != null || activity?.max_hr != null ? `${activity.avg_hr ?? '—'} / ${activity.max_hr ?? '—'}` : '—', 'gd-goal-hr') +
+        (actual?.recovery_hr != null ? row(L('ירידת דופק אחרי 60 שנ׳', 'HR drop after 60 s'), '−' + actual.recovery_hr, 'gd-goal-drop') : '') +
+        (waiting ? `<p class="notice" id="gd-waiting">${L('ממתין ל-Garmin — הנתונים יתווספו לאחר סנכרון. אפשר לשמור כבר עכשיו.', 'Waiting for Garmin — data will be added after sync. You can save now.')}</p>` : '') +
+        `<p class="small">${L('מקור', 'Source')}: ${activity ? 'Garmin / activity' : points.length > 1 ? 'Phone GPS' : 'Timer / manual'}</p></section>`;
+      const analysis = activity
+        ? (intervals ? paceChart(actual.reps) : '') +
+          (actual?.spread_sec != null ? `<p class="small" id="gd-spread">${L('פער מהיר–איטי', 'Fast–slow gap')}: <bdi dir="ltr">${mmss(actual.spread_sec)} /km</bdi></p>` : '') +
+          runChart(activity) +
+          (actual?.reps?.length
+            ? `<div class="table-wrap"><table class="items" dir="ltr" id="watch-intervals"><thead><tr><th>#</th><th>${esc(t('pace'))}</th><th>${esc(t('distanceM'))}</th><th>${esc(t('avgHr'))}</th><th>${esc(t('maxHr'))}</th>${hrDrops ? `<th>${esc(t('hrDrop'))}</th>` : ''}</tr></thead><tbody>${actual.reps
+                .map(
+                  (r) =>
+                    `<tr${paceRange && r.pace_sec_km != null && r.pace_sec_km >= paceRange[0] && r.pace_sec_km <= paceRange[1] ? ' class="in-target"' : ''}><td>${r.n}</td><td>${r.pace_sec_km ? mmss(r.pace_sec_km) : '–'}</td><td>${r.distance_m ?? '–'}</td><td>${r.avg_hr ?? '–'}</td><td>${r.max_hr ?? '–'}</td>${hrDrops ? `<td>${r.hr_drop != null ? '−' + r.hr_drop : '–'}</td>` : ''}</tr>`,
+                )
+                .join('')}</tbody></table></div>${hrDrops ? `<p class="small muted">${esc(t('recoveryHint'))}</p>` : ''}`
+            : '') +
+          (intervals
+            ? `<h3>${L('השוואה לאימונים דומים', 'Compared with similar sessions')}</h3>${
+                similar.length
+                  ? `<div class="table-wrap"><table class="items" dir="ltr" id="gd-similar"><thead><tr><th>${L('תאריך', 'Date')}</th><th>#</th><th>${esc(t('pace'))}</th><th>${esc(t('avgHr'))}</th></tr></thead><tbody><tr><td>${L('היום', 'This run')}</td><td>${actual.reps.length}</td><td>${avgPace != null ? mmss(avgPace) : '–'}</td><td>${(() => {
+                      const hs = actual.reps.map((r) => r.avg_hr).filter((x) => x != null);
+                      return hs.length ? Math.round(hs.reduce((a, x) => a + x, 0) / hs.length) : '–';
+                    })()}</td></tr>${similar.map((x) => `<tr><td>${esc(fmtDate(x.date))}</td><td>${x.reps}</td><td>${x.pace != null ? mmss(x.pace) : '–'}</td><td>${x.hr ?? '–'}</td></tr>`).join('')}</tbody></table></div>`
+                  : `<p class="small muted">${L('אין עדיין אימון דומה קודם עם נתוני שעון.', 'No earlier similar session with watch data yet.')}</p>`
+              }`
+            : '')
+        : `<p>${L('נתוני שעון עדיין אינם זמינים.', 'Watch data is not available yet.')}</p>`;
+      const runCards = !recovery
+        ? (intervals
+            ? intervalCards
+            : `<section class="card"><h2 dir="ltr">Workout Goals</h2><p>${L('זמן ריצה מתוכנן', 'Planned run time')}: ${plan.main_min || 0} ${L('דקות', 'min')}</p>${waiting ? `<p>${L('ממתין ל-Garmin — הנתונים יתווספו לאחר סנכרון.', 'Waiting for Garmin — data will be added after sync.')}</p>` : ''}<p class="small">${L('מקור', 'Source')}: ${activity ? 'Garmin / activity' : points.length > 1 ? 'Phone GPS' : 'Timer / manual'}</p></section>`) +
+          `<section class="card"><h2 dir="ltr">Your Route</h2>${routeSvg(points)}</section><section class="card" style="background:#f0e6ac;color:#3e432c"><h2 dir="ltr">Share Your Movement</h2><p dir="ltr">Capture the moment. Share your progress.</p><button id="gd-share" class="btn block" style="background:#3e432c;color:white">Create your story</button><div id="gd-share-box" hidden></div></section>` +
+          (intervals ? `<section class="card" id="gd-insight"><h2 dir="ltr">Workout Insight</h2>${facts.map((f) => `<p>${f}</p>`).join('')}</section>` : '') +
+          `<details class="card" id="watch-data"><summary dir="ltr">Performance Analysis</summary>${analysis}</details><details class="card"><summary>${L('מרחק ידני', 'Manual distance')}</summary><label class="field">${L('מרחק בק״מ', 'Distance (km)')}<input id="gd-distance" type="number" min="0" step=".01" value="${esc(item.session?.run_log?.distance_km ?? '')}"></label><button id="gd-save-dist" class="btn secondary">${L('שמירה', 'Save')}</button></details>`
+        : '';
       main().innerHTML =
         head() +
-        `<section class="session-hero" style="background:#206b58;color:white"><h1 dir="ltr">Well done${
+        `<section class="session-hero st-hero" style="background:#206b58;color:white"><h1 dir="ltr">Well done${
           ctx.profile?.display_name
             ? ', ' +
               esc(
@@ -491,12 +652,10 @@ async function renderGuided(item) {
                   .replace(/^(itay|איתי)$/i, 'Itai'),
               )
             : ''
-        }.</h1><p dir="ltr">${finishMessages[Math.abs(Math.floor(Date.parse(item.session.completed_at || item.date) / 86400000)) % 8]}</p><p dir="ltr">${esc(item.template.name)}</p><div class="stat-row" dir="ltr">${stats.map(([k, v]) => '<div><small>' + k + '</small><b>' + esc(v) + '</b></div>').join('')}</div></section>${!recovery ? '<section class="card"><h2>Workout Goals</h2><p>' + (intervals ? 'מקטעי עבודה שהושלמו: ' + (item.session.run_log?.segments || []).filter((s) => s.phase === 'work' && s.complete).length + '/' + (plan.intervals || 0) : 'זמן ריצה מתוכנן: ' + (plan.main_min || 0) + ' דקות') + '</p>' + (!activity && linked ? '<p>Waiting for Garmin — הנתונים יתווספו לאחר סנכרון.</p>' : '') + '<p class="small">מקור: ' + (activity ? 'Garmin / activity' : points.length > 1 ? 'Phone GPS' : 'Timer / manual') + '</p></section><section class="card"><h2>Your Route</h2>' + routeSvg(points) + '</section><section class="card" style="background:#f0e6ac;color:#3e432c"><h2>Share Your Movement</h2><p>Capture the moment. Share your progress.</p><button id="gd-share" class="btn block" style="background:#3e432c;color:white">Create your story</button><div id="gd-share-box" hidden></div></section><details class="card"><summary>Performance Analysis</summary>' + (activity ? runChart(activity) : '<p>נתוני שעון עדיין אינם זמינים.</p>') + (actual?.reps?.length ? '<table class="items"><thead><tr><th>#</th><th>Pace</th><th>Distance</th><th>HR</th></tr></thead><tbody>' + actual.reps.map((x) => '<tr><td>' + x.n + '</td><td>' + (x.pace_sec_km ? mmss(x.pace_sec_km) : '—') + '</td><td>' + (x.distance_m ?? '—') + '</td><td>' + (x.avg_hr ?? '—') + '</td></tr>').join('') + '</tbody></table>' : '') + '</details><details class="card"><summary>Manual distance</summary><label class="field">מרחק בק״מ<input id="gd-distance" type="number" min="0" step=".01" value="' + esc(item.session.run_log?.distance_km ?? '') + '"></label><button id="gd-save-dist" class="btn secondary">שמירה</button></details>' : ''}<section class="card"><h2>${recovery ? 'Recovery Check-in' : 'Post-Workout Reflection'}</h2>${questionsFor(
-          kind,
-        )
+        }.</h1><p dir="ltr">${finishMessages[Math.abs(Math.floor(Date.parse(item.session?.completed_at || item.date) / 86400000)) % 8]}</p><p dir="ltr">${esc(item.template.name)}</p><div class="stat-row" dir="ltr">${stats.map(([k, v]) => '<div><small>' + k + '</small><b>' + esc(v) + '</b></div>').join('')}</div></section>${runCards}<section class="card"><h2 dir="ltr">${recovery ? 'Recovery Check-in' : 'Post-Workout Reflection'}</h2>${questionsFor(kind)
           .map(
             ([k, q, a]) =>
-              '<fieldset style="border:0;padding:10px 0"><legend><b>' +
+              '<fieldset style="border:0;padding:10px 0" dir="rtl"><legend><b>' +
               esc(q) +
               '</b></legend>' +
               a
@@ -507,7 +666,7 @@ async function renderGuided(item) {
                     '" value="' +
                     i +
                     '" ' +
-                    (item.session.run_log?.reflection?.[k] === i ? 'checked' : '') +
+                    (item.session?.run_log?.reflection?.[k] === i ? 'checked' : '') +
                     '>' +
                     esc(v) +
                     '</label>',
@@ -515,9 +674,7 @@ async function renderGuided(item) {
                 .join('') +
               '</fieldset>',
           )
-          .join(
-            '',
-          )}<label class="field">סיכום אישי<textarea id="gd-note" rows="3">${esc(item.session.notes || '')}</textarea></label><button id="gd-ref" class="btn primary block">שמירת משוב</button><a class="btn secondary block" href="#training">סיום ללא משוב</a></section>`;
+          .join('')}<label class="field">${L('סיכום אישי', 'Personal reflection')}<textarea id="gd-note" rows="3">${esc(item.session?.notes || '')}</textarea></label><button id="gd-ref" class="btn primary block">${L('שמירת משוב', 'Save reflection')}</button><a class="btn secondary block" href="#training">${L('סיום ללא משוב', 'Finish without reflection')}</a></section>`;
       document.getElementById('gd-ref').onclick = async () => {
         const reflection = {};
         for (const [k] of questionsFor(kind)) {
@@ -547,9 +704,34 @@ async function renderGuided(item) {
       return;
     }
     if (!active) {
+      const est = runSegments(plan).reduce((a, x) => a + x.sec, 0);
+      const pendingWeek = !recovery && plan.weekPending;
+      const heroInfo = recovery
+        ? '<p>היום הגוף מקבל זמן להתאושש ולהסתגל לעומסים של האימונים האחרונים. בחר את סוג ההתאוששות שמתאים לך היום.</p>'
+        : pendingWeek
+          ? `<p id="gd-week-pending">${L(`שבוע ${plan.week}: תוכנית הריצה טרם אושרה על ידי המאמנת. אין להתחיל.`, `Week ${plan.week}: the run plan is not approved by the coach yet. Do not start.`)}</p>`
+          : `<p class="gd-est" dir="ltr" style="font-size:40px;font-weight:700;margin:8px 0">${mmss(est)}</p>${
+              intervals
+                ? `<p id="gd-hero-line">${L(`${plan.intervals} אינטרוולים · ${plan.work_sec} שנ׳`, `${plan.intervals} intervals · ${plan.work_sec} sec`)}</p>`
+                : `<p>${L('משך משוער', 'Estimated')}</p>`
+            }`;
+      const sourceCard = `<section class="card"><h2 dir="ltr">Track Your Movement</h2><p>${L('אפשר גישה למיקום כדי לתעד מסלול, מרחק וקצב. מעקב רק בזמן אימון פעיל; אפשר להמשיך ללא מיקום.', 'Allow location to record route, distance and pace. Tracking runs only during an active workout; you can continue without location.')}</p><label class="field">${L('מקור נתונים', 'Data source')}<select id="gd-source"><option value="garmin" ${source === 'garmin' ? 'selected' : ''} ${!linked ? 'disabled' : ''}>Garmin Connect ${linked ? '· linked' : ''}</option><option value="phone" ${source === 'phone' ? 'selected' : ''}>Phone GPS</option><option value="manual" ${source === 'manual' ? 'selected' : ''}>Manual Tracking</option></select></label><p class="small muted">${L('GPS וקול בדפדפן אינם מובטחים כשהמסך נעול. Garmin מסנכרן אחרי האימון.', 'GPS and voice in the browser are not guaranteed with the screen locked. Garmin syncs after the workout.')}</p>${pendingWeek ? `<p class="notice">${L('תוכנית הריצה לשבוע זה טרם אושרה.', 'This week’s run plan is not approved yet.')}</p>` : `<button id="gd-start" class="btn primary block">${L('התחלת אימון', 'Start workout')}</button>`}</section>`;
+      const warmSec = runSegments(plan).find((x) => x.kind === 'warmup')?.sec,
+        coolSec = runSegments(plan).find((x) => x.kind === 'cooldown')?.sec;
+      const runSections = intervals
+        ? section(`${L('חימום', 'Warm-up')}${warmSec ? ' · ' + minTxt(warmSec / 60) : ''}`, L('הנעת מפרקים · ריצה קלה · תרגילי טכניקה', 'Joint mobility · Easy jog · Drills'), prep) +
+          (pendingWeek
+            ? section(L('עיקרי', 'Main'), L('ממתין לאישור המאמנת.', 'Waiting for the coach’s approval.'), [])
+            : section(
+                L('עיקרי', 'Main'),
+                `<b dir="ltr" id="gd-main-line">${plan.intervals} × ${plan.work_sec}s · ${paceTxt(plan.pace)}</b><br>${L('התאוששות', 'Recover')} <bdi dir="ltr">${mmss(plan.recovery_sec || 0)}</bdi>`,
+                work,
+              )) +
+          section(`${L('שחרור', 'Cooldown')}${coolSec ? ' · ' + minTxt(coolSec / 60) : ''}`, '', cool)
+        : `<section class="card"><h2>01 — ${L('חימום', 'Warm-up')}</h2>${list(prep)}</section><section class="card"><h2>02 — ${L('חלק עיקרי', 'Main')}</h2>${list(work)}</section><section class="card"><h2>03 — ${L('שחרור', 'Cooldown')}</h2>${list(cool)}</section>`;
       main().innerHTML =
         head() +
-        `<section class="session-hero" style="background:${recovery ? '#dde6d7' : '#206b58'};color:${recovery ? '#344b38' : 'white'}"><h1 dir="ltr">${esc(recovery ? 'Recovery Day' : item.template.name)}</h1><p>${recovery ? 'Rest. Restore. Recharge.' : intervals ? 'Interval Running' : 'Easy Run'}</p>${recovery ? '<p>היום הגוף מקבל זמן להתאושש ולהסתגל לעומסים של האימונים האחרונים. בחר את סוג ההתאוששות שמתאים לך היום.</p>' : '<p>משך משוער: ' + mmss(runSegments(plan).reduce((a, s) => a + s.sec, 0)) + '</p>'}</section>${recovery ? `<section class="card"><h2>Choose Your Recovery</h2><button class="btn secondary block" data-mode="active">Active Recovery · 20–40 min</button><button class="btn secondary block" data-mode="mobility">Mobility Flow · 10–15 min</button><button class="btn secondary block" data-mode="rest">Full Rest</button><h3 dir="ltr">${item.template.weekdays?.includes(2) ? 'Restore — Lower Body Mobility' : 'Recharge — Full Body Mobility Flow'}</h3><p>תנועה מבוקרת, עצימות נמוכה, ללא דחיפה לטווח קיצוני.</p>${list(flow.map((p) => seg(p.exercise?.name || '', p.reps || p.exercise?.notes || '', p.duration_sec || 0, 'mobility')))}</section>` : `<section class="card"><h2>Track Your Movement</h2><p>אפשר גישה למיקום כדי לתעד מסלול, מרחק וקצב. מעקב רק בזמן אימון פעיל; אפשר להמשיך ללא מיקום.</p><label class="field">מקור נתונים<select id="gd-source"><option value="garmin" ${source === 'garmin' ? 'selected' : ''} ${!linked ? 'disabled' : ''}>Garmin Connect ${linked ? '· linked' : ''}</option><option value="phone" ${source === 'phone' ? 'selected' : ''}>Phone GPS</option><option value="manual" ${source === 'manual' ? 'selected' : ''}>Manual Tracking</option></select></label><p class="small muted">GPS וקול בדפדפן אינם מובטחים כשהמסך נעול. Garmin מסנכרן אחרי האימון.</p>${plan.weekPending ? '<p class="notice">תוכנית הריצה לשבוע זה טרם אושרה.</p>' : '<button id="gd-start" class="btn primary block">התחלת אימון</button>'}</section><section class="card"><h2>01 — חימום</h2>${list(prep)}</section><section class="card"><h2>02 — חלק עיקרי</h2>${plan.weekPending ? '<p>ממתין לאישור המאמנת.</p>' : list(work)}</section><section class="card"><h2>03 — שחרור</h2>${list(cool)}</section>`}`;
+        `<section class="session-hero" style="background:${recovery ? '#dde6d7' : '#206b58'};color:${recovery ? '#344b38' : 'white'}"><h1 dir="ltr">${esc(recovery ? 'Recovery Day' : item.template.name)}</h1><p dir="ltr">${recovery ? 'Rest. Restore. Recharge.' : intervals ? 'Interval Running' : 'Easy Run'}</p>${heroInfo}</section>${recovery ? `<section class="card"><h2>Choose Your Recovery</h2><button class="btn secondary block" data-mode="active">Active Recovery · 20–40 min</button><button class="btn secondary block" data-mode="mobility">Mobility Flow · 10–15 min</button><button class="btn secondary block" data-mode="rest">Full Rest</button><h3 dir="ltr">${item.template.weekdays?.includes(2) ? 'Restore — Lower Body Mobility' : 'Recharge — Full Body Mobility Flow'}</h3><p>תנועה מבוקרת, עצימות נמוכה, ללא דחיפה לטווח קיצוני.</p>${list(flow.map((p) => seg(p.exercise?.name || '', p.reps || p.exercise?.notes || '', p.duration_sec || 0, 'mobility')))}</section>` : sourceCard + runSections}`;
       document.getElementById('gd-source')?.addEventListener('change', (e) => {
         source = e.target.value;
         localStorage.setItem(key(), source);
@@ -578,15 +760,10 @@ async function renderGuided(item) {
                 return;
               }
               if (mode === 'mobility' && !flow.length) {
-                toast('תרגול המוביליטי עדיין לא הותאם לתוכנית הפעילה', true);
+                toast(L('תרגול המוביליטי עדיין לא הותאם לתוכנית הפעילה', 'The mobility flow is not set for the active program yet'), true);
                 return;
               }
-              stages =
-                mode === 'mobility'
-                  ? flow.map((p) =>
-                      seg(p.exercise?.name || '', (p.reps || '') + ' ' + (p.exercise?.notes || ''), p.duration_sec || 0, 'mobility'),
-                    )
-                  : [seg('Active Recovery', 'הליכה, שחייה, רכיבה קלה או קיאק. 20–40 דקות, עצימות נמוכה.', 0, 'mobility')];
+              stages = recoveryStages(mode);
               await start();
             }),
         );
@@ -596,9 +773,11 @@ async function renderGuided(item) {
       color = { warmup: '#986f35', work: '#206b58', main: '#206b58', recovery: '#315d7a', cooldown: '#686183', mobility: '#526b53' }[
         s.phase
       ];
+    const nx = stages[index + 1];
     main().innerHTML =
       head() +
-      `<section id="gd-active" class="session-hero" style="background:${color};color:white;text-align:center"><p dir="ltr">${esc(item.template.name)}</p><div style="display:flex;gap:4px;margin:12px 0">${(intervals ? work.filter((x) => x.phase === 'work') : recovery ? stages : [{ phase: 'warmup' }, { phase: 'main' }, { phase: 'cooldown' }]).map((p, i) => `<span style="flex:1;height:6px;border-radius:6px;background:${intervals ? (i < segmentsDone.filter((x) => x.phase === 'work' && x.complete).length ? 'white' : '#ffffff55') : recovery ? (i < index ? 'white' : '#ffffff55') : segmentsDone.some((x) => x.phase === p.phase) && s.phase !== p.phase ? 'white' : '#ffffff55'}"></span>`).join('')}</div><h2 dir="ltr">${esc(s.name)}</h2><p>${esc(s.he)}</p><div id="gd-clock" style="font-size:64px;font-variant-numeric:tabular-nums" dir="ltr">${s.sec ? mmss(left) : '✓'}</div><p>UP NEXT · ${esc(stages[index + 1]?.name || 'Finish')}</p><p id="gd-live" class="small"></p><div class="row-actions"><button id="gd-pause" class="btn secondary">${paused ? 'המשך' : 'השהיה'}</button><button id="gd-next" class="btn secondary">${s.sec ? 'הבא' : 'בוצע'}</button><button id="gd-mute" class="btn secondary">${muted ? 'הפעל קול' : 'השתק'}</button></div><button id="gd-finish" class="btn secondary block">סיום אימון</button></section>`;
+      `<section id="gd-active" class="session-hero" style="background:${color};color:white;text-align:center"><p dir="ltr">${esc(item.template.name)}</p><div style="display:flex;gap:4px;margin:12px 0">${(intervals ? work.filter((x) => x.phase === 'work') : recovery ? stages : [{ phase: 'warmup' }, { phase: 'main' }, { phase: 'cooldown' }]).map((p, i) => `<span style="flex:1;height:6px;border-radius:6px;background:${intervals ? (i < segmentsDone.filter((x) => x.phase === 'work' && x.complete).length ? 'white' : '#ffffff55') : recovery ? (i < index ? 'white' : '#ffffff55') : segmentsDone.some((x) => x.phase === p.phase) && s.phase !== p.phase ? 'white' : '#ffffff55'}"></span>`).join('')}</div><h2 dir="ltr" id="gd-stage">${esc(s.name)}</h2><p id="gd-instr">${esc(s.he)}</p><div id="gd-clock" style="font-size:64px;font-variant-numeric:tabular-nums" dir="ltr">${s.sec ? mmss(left) : '✓'}</div><p id="gd-next-up"><span>${L('הבא', 'UP NEXT')}</span> · <bdi dir="ltr">${esc(nx ? nx.name + (nx.sec ? ' ' + mmss(nx.sec) : '') : 'Finish')}</bdi></p><p id="gd-live" class="small"></p>${paused ? `<p class="small" id="gd-paused">${L('מושהה', 'Paused')}</p>` : ''}<div class="row-actions"><button id="gd-pause" class="btn secondary">${paused ? L('המשך', 'Resume') : L('השהיה', 'Pause')}</button><button id="gd-next" class="btn secondary">${s.sec ? L('דילוג', 'Skip') : L('בוצע', 'Done')}</button><button id="gd-mute" class="btn secondary">${muted ? L('הפעלת קול', 'Unmute') : L('השתקה', 'Mute')}</button></div><button id="gd-finish" class="btn secondary block">${L('סיום אימון', 'End workout')}</button></section>`;
+    saveState();
     document.getElementById('gd-pause').onclick = () => {
       if (paused) {
         paused = false;
@@ -622,10 +801,27 @@ async function renderGuided(item) {
     };
     document.getElementById('gd-finish').onclick = finish;
   }
+  // Voice: stage start, interval number and length, halfway, final interval, recovery, cooldown (approved cue list).
+  function stageCue(st) {
+    if (!st) return '';
+    const total = plan.intervals || 0;
+    if (st.phase === 'work') {
+      const n = st.n;
+      return (
+        (n === total ? L('אינטרוול אחרון. ', 'Final interval. ') : total >= 4 && n === Math.floor(total / 2) + 1 ? L('חצי מהאינטרוולים מאחוריך. ', 'Halfway through the intervals. ') : '') +
+        L(`אינטרוול ${n} מתוך ${total}, ${st.sec} שניות.`, `Interval ${n} of ${total}, ${st.sec} seconds.`)
+      );
+    }
+    if (st.phase === 'recovery') return L('התאוששות. ', 'Recover. ') + st.he;
+    const prev = stages[stages.indexOf(st) - 1];
+    if (st.phase === 'cooldown' && prev?.phase !== 'cooldown') return L('הגענו לשחרור. ', 'Cooldown. ') + st.he;
+    if (st === stages[0] && st.phase === 'warmup') return L('חימום. ', 'Warm-up. ') + st.he;
+    return settings.lang === 'he' ? st.he : st.name + '. ' + st.he;
+  }
   async function start() {
     if (saveBusy || active) return;
     if (!recovery && plan.weekPending) {
-      toast('תוכנית הריצה לשבוע זה טרם אושרה', true);
+      toast(L('תוכנית הריצה לשבוע זה טרם אושרה', 'This week’s run plan is not approved yet'), true);
       return;
     }
     saveBusy = true;
@@ -638,7 +834,8 @@ async function renderGuided(item) {
       end = Date.now() + left * 1000;
       draw();
       keepAwake(true);
-      speak(stages[0]?.he || '');
+      speak(stageCue(stages[0]));
+      saveState();
       if (!recovery) startGps();
       timerId = setInterval(tick, 250);
     } catch (e) {
@@ -664,14 +861,16 @@ async function renderGuided(item) {
       const milestones =
         s.phase === 'main'
           ? [
-              { at: 60, msg: 'עוד דקה לסיום החלק העיקרי' },
-              { at: Math.floor(s.sec / 2), msg: 'הגעת למחצית הריצה. בדוק שהנשימה נוחה' },
+              { at: 60, msg: L('עוד דקה לסיום החלק העיקרי', 'One minute left of the main run') },
+              { at: Math.floor(s.sec / 2), msg: L('הגעת למחצית הריצה. בדוק שהנשימה נוחה', 'Halfway through the run. Check your breathing is comfortable') },
               ...Array.from({ length: Math.max(0, Math.floor((s.sec - 1) / 300)) }, (_, i) => ({
                 at: s.sec - (i + 1) * 300,
-                msg: 'בדוק את הנשימה. האם אתה יכול לנהל שיחה בנוחות?',
+                msg: L('בדוק את הנשימה. האם אתה יכול לנהל שיחה בנוחות?', 'Check your breathing. Could you hold a conversation?'),
               })),
             ]
-          : [{ at: 10, msg: stages[index + 1]?.phase === 'work' ? 'עוד עשר שניות עד האינטרוול הבא' : 'עוד עשר שניות' }];
+          : s.sec > 10
+            ? [{ at: 10, msg: stages[index + 1]?.phase === 'work' ? L('עוד עשר שניות עד האינטרוול הבא', 'Ten seconds to the next interval') : L('עוד עשר שניות', 'Ten seconds') }]
+            : [];
       for (const m of milestones) {
         if (left === m.at && lastCue !== index + ':' + left) {
           lastCue = index + ':' + left;
@@ -683,9 +882,10 @@ async function renderGuided(item) {
     const live = document.getElementById('gd-live');
     if (live)
       live.textContent =
-        'Elapsed ' +
-        mmss(elapsed + (Date.now() - begun) / 1000) +
-        (source === 'phone' ? ' · GPS ' + gpsState + (points.length > 1 ? ' · ' + (distance() / 1000).toFixed(2) + ' km' : '') : '');
+        L('זמן ', 'Elapsed ') +
+        mmss(elapsed + (paused ? 0 : (Date.now() - begun) / 1000)) +
+        (source === 'phone' ? ' · GPS ' + gpsLabel() + (points.length > 1 ? ' · ' + (distance() / 1000).toFixed(2) + ' km' : '') : '');
+    if (Date.now() - lastSave > 2000) saveState();
   }
   function advance(complete) {
     if (paused) {
@@ -709,14 +909,8 @@ async function renderGuided(item) {
     end = Date.now() + left * 1000;
     paused = false;
     draw();
-    const next = stages[index];
-    speak(
-      next.phase === 'work'
-        ? next.name.replace('Run Fast', 'אינטרוול') + ' למשך ' + next.sec + ' שניות. ' + next.he
-        : next.phase === 'cooldown'
-          ? 'הגענו לשחרור. ' + next.he
-          : next.he,
-    );
+    saveState();
+    speak(stageCue(stages[index]));
   }
   async function finish() {
     if (saveBusy || finished) return;
@@ -742,6 +936,7 @@ async function renderGuided(item) {
         },
       });
       log = item.session.run_log;
+      clearState();
       finished = true;
       active = false;
       draw();
@@ -752,6 +947,11 @@ async function renderGuided(item) {
     }
   }
   draw();
+  if (active) {
+    keepAwake(true);
+    if (!paused && !recovery) startGps();
+    timerId = setInterval(tick, 250);
+  }
 }
 function renderShare(el,summary){
  el.innerHTML=`<label class="field"><span>${L('צילום תמונה','Take photo')}</span><input id="st-camera" type="file" accept="image/*" capture="environment"></label><label class="field"><span>${L('בחירה מהגלריה','Choose photo')}</span><input id="st-photo" type="file" accept="image/*"></label><label class="field"><span>${L('רקע','Background')}</span><select id="st-bg"><option value="photo">Photo</option><option value="solid">Solid</option><option value="clear">Transparent</option></select></label><label class="field"><span>${L('צבע כיתוב','Text color')}</span><select id="st-color"><option value="#ffffff">White</option><option value="#183d33">Dark</option></select></label><label class="field"><span>${L('מיקום','Position')}</span><select id="st-pos"><option value="bottom">Bottom</option><option value="center">Center</option><option value="top">Top</option></select></label>${summary.stats.map(([k])=>`<label class="check-row"><input type="checkbox" data-stat="${esc(k)}" checked>${esc(k)}</label>`).join('')}${summary.route?.length>1?`<label class="check-row"><input id="st-route" type="checkbox" checked>מסלול הריצה</label><label class="check-row"><input id="st-trim" type="checkbox" checked>הסתר תחילה וסוף</label>`:''}<canvas width="1080" height="1920" style="width:100%;max-width:320px;display:block;margin:auto;background:repeating-conic-gradient(#ddd 0% 25%,#bbb 0% 50%) 0 0/24px 24px"></canvas><button id="st-export" class="btn primary block">Export PNG</button><button id="st-native" class="btn secondary block">Share</button>`;
