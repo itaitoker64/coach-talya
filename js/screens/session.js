@@ -325,7 +325,8 @@ async function renderGuided(item) {
   const activity = item.session
     ? (await data.list('activities', { athlete_id: data.userId(), matched_session_id: item.session.id }, '-start_time').catch(() => []))[0]
     : null;
-  if (activity && intervals) finished = true;
+  const easy = kind === 'run_easy';
+  if (activity && (intervals || easy)) finished = true;
   const flow = recovery ? workoutTree(b, item.template.id).flatMap((x) => x.items) : [];
   const seg = (name, he, sec, phase = 'warmup') => ({ name, he, sec, phase });
   // Pace text kept left-to-right inside Hebrew ("4:30–4:45/km", never reversed).
@@ -367,8 +368,8 @@ async function renderGuided(item) {
         seg(
           'Easy Run',
           L(
-            'שמור על קצב המאפשר שיחה; קצב משוער 6:30–7:15 לק״מ. העצימות חשובה מהקצב; האט או עבור להליכה לפי הצורך.',
-            'Keep a pace you can talk at; about 6:30–7:15 /km. Effort matters more than pace; slow down or walk as needed.',
+            'שמור על קצב המאפשר שיחה; קצב משוער \u20666:30\u2060–\u20607:15\u2069 לק״מ. העצימות חשובה מהקצב; האט או עבור להליכה לפי הצורך.',
+            'Keep a pace you can talk at; about \u20666:30\u2060–\u20607:15 /km\u2069. Effort matters more than pace; slow down or walk as needed.',
           ),
           (plan.main_min || 0) * 60,
           'main',
@@ -503,7 +504,11 @@ async function renderGuided(item) {
   const summaryStats = () => {
     const dur = activity?.duration_sec ?? log.workout_duration_sec ?? elapsed;
     const m = activity?.distance_m ?? (points.length > 1 ? distance() : log.distance_km != null ? log.distance_km * 1000 : null);
-    const pace = activity?.avg_pace_sec_km ?? (m > 0 && dur > 0 ? dur / (m / 1000) : null);
+    // A manual distance on an aerobic run is the main run's: its pace is over the timed main part, not the whole workout.
+    const mainSec = kind === 'run_easy' && !activity && points.length < 2 ? (log.segments || []).find((x) => x.phase === 'main')?.duration_sec : null;
+    const pace =
+      activity?.avg_pace_sec_km ??
+      (kind === 'run_easy' && !activity && points.length < 2 ? (m > 0 && mainSec > 0 ? mainSec / (m / 1000) : null) : m > 0 && dur > 0 ? dur / (m / 1000) : null);
     return [
       ['Distance', m != null ? (m / 1000).toFixed(2) + ' km' : '—'],
       ['Duration', mmss(dur)],
@@ -511,6 +516,21 @@ async function renderGuided(item) {
     ];
   };
   let similar = [];
+  if (easy && activity) {
+    const prev = (await data.list('workout_sessions', { athlete_id: data.userId(), workout_id: item.template.id }).catch(() => [])).filter(
+      (x) => x.id !== item.session?.id,
+    );
+    const ids = new Set(prev.map((x) => x.id));
+    similar = (await data.list('activities', { athlete_id: data.userId() }, '-start_time').catch(() => []))
+      .filter((a) => ids.has(a.matched_session_id) && a.start_time < activity.start_time)
+      .slice(0, 3)
+      .map((a) => ({
+        date: a.local_date || String(a.start_time).slice(0, 10),
+        dur: a.duration_sec ?? null,
+        pace: a.avg_pace_sec_km ?? (a.distance_m > 0 && a.duration_sec ? Math.round(a.duration_sec / (a.distance_m / 1000)) : null),
+        hr: a.avg_hr ?? null,
+      }));
+  }
   if (intervals && activity) {
     const prev = (await data.list('workout_sessions', { athlete_id: data.userId(), workout_id: item.template.id }).catch(() => [])).filter(
       (x) => x.id !== item.session?.id,
@@ -609,7 +629,111 @@ async function renderGuided(item) {
         (actual?.recovery_hr != null ? row(L('ירידת דופק אחרי 60 שנ׳', 'HR drop after 60 s'), '−' + actual.recovery_hr, 'gd-goal-drop') : '') +
         (waiting ? `<p class="notice" id="gd-waiting">${L('ממתין ל-Garmin — הנתונים יתווספו לאחר סנכרון. אפשר לשמור כבר עכשיו.', 'Waiting for Garmin — data will be added after sync. You can save now.')}</p>` : '') +
         `<p class="small">${L('מקור', 'Source')}: ${activity ? 'Garmin / activity' : points.length > 1 ? 'Phone GPS' : 'Timer / manual'}</p></section>`;
-      const analysis = activity
+      // Aerobic: main part from the app's timer; pace/HR only from a real source (watch series in the main window,
+      // phone GPS points tagged main, or a manual distance over the timed main part). Otherwise the whole run, labelled.
+      const mainSeg = segs.find((x) => x.phase === 'main');
+      const mainActual = mainSeg?.duration_sec ?? null;
+      const aero = (() => {
+        if (!easy) return null;
+        const speedPace = (ps) => (ps.length ? Math.round(1000 / (ps.reduce((a, x) => a + 1000 / x, 0) / ps.length)) : null);
+        const mean = (xs) => (xs.length ? Math.round(xs.reduce((a, x) => a + x, 0) / xs.length) : null);
+        if (activity) {
+          const ser = (activity.series || []).filter((x) => x[0] != null);
+          if (mainSeg?.t && mainActual > 0 && ser.length) {
+            const t0 = Date.parse(activity.start_time),
+              from = (mainSeg.t - mainActual * 1000 - t0) / 1000,
+              to = (mainSeg.t - t0) / 1000;
+            const win = ser.filter((x) => x[0] >= from && x[0] <= to);
+            if (win.length >= 2 && win.at(-1)[0] - win[0][0] >= mainActual * 0.5)
+              return { scope: 'main', from, to, pace: speedPace(win.map((x) => x[2]).filter((x) => x > 0)), hr: mean(win.map((x) => x[1]).filter((x) => x > 0)) };
+          }
+          return {
+            scope: 'whole',
+            pace: activity.avg_pace_sec_km ?? (activity.distance_m > 0 && activity.duration_sec ? Math.round(activity.duration_sec / (activity.distance_m / 1000)) : null),
+            hr: activity.avg_hr ?? null,
+          };
+        }
+        const mp = points.filter((x) => x.phase === 'main');
+        if (mp.length > 1 && mainActual > 0) {
+          const d = mp.reduce((n, x, i) => n + (i && !x.break ? dist(mp[i - 1], x) : 0), 0);
+          return { scope: 'main', pace: d > 0 ? Math.round(mainActual / (d / 1000)) : null, hr: null, source: 'gps' };
+        }
+        if (log.distance_km > 0 && mainActual > 0) return { scope: 'main', pace: Math.round(mainActual / log.distance_km), hr: null, source: 'manual' };
+        return { scope: 'none', pace: null, hr: null };
+      })();
+      const scopeTxt = (a) => (a?.scope === 'whole' ? L(' (כל הריצה)', ' (whole run)') : '');
+      const aeroChart = (a) => {
+        const ser = (a.series || []).filter((x) => x[0] != null && (x[1] > 0 || x[2] > 0));
+        if (ser.length < 2) return '';
+        const W = 340,
+          H = 170,
+          PL = 8,
+          PR = 30,
+          PT = 14,
+          PB = 22,
+          end = Math.max(...ser.map((x) => x[0]), 1),
+          X = (v) => PL + (v / end) * (W - PL - PR);
+        const line = (i, cls, invert) => {
+          const vs = ser.filter((x) => x[i] > 0);
+          if (vs.length < 2) return '';
+          const lo = Math.min(...vs.map((x) => x[i])),
+            hi = Math.max(...vs.map((x) => x[i])) || lo + 1,
+            Y = (v) => PT + ((invert ? v - lo : hi - v) / (hi - lo || 1)) * (H - PT - PB);
+          return `<polyline class="${cls}" fill="none" points="${vs.map((x) => X(x[0]).toFixed(1) + ',' + Y(x[i]).toFixed(1)).join(' ')}"/>`;
+        };
+        const band = aero?.scope === 'main' && aero.from != null ? `<rect class="main-band" x="${X(Math.max(0, aero.from))}" y="${PT}" width="${Math.max(2, X(Math.min(end, aero.to)) - X(Math.max(0, aero.from)))}" height="${H - PT - PB}" fill="var(--run)" opacity="0.1"/>` : '';
+        return `<figure class="run-chart" id="gd-aero-chart"><svg class="chart" viewBox="0 0 ${W} ${H}" dir="ltr" role="img" aria-label="${esc(L('קצב ודופק על אותו ציר זמן', 'Pace and heart rate on one timeline'))}">${band}<line class="axis" x1="${PL}" y1="${H - PB}" x2="${W - PR}" y2="${H - PB}"/>${line(2, 'pace-line', true).replace('<polyline', '<polyline stroke="var(--run)" stroke-width="2"')}${line(1, 'hr-line', false)}<text class="tick" x="${PL}" y="${H - 6}">0′</text><text class="tick" x="${W - PR}" y="${H - 6}" text-anchor="end">${Math.round(end / 60)}′</text></svg><figcaption class="legend"><span><i class="key" style="background:var(--run)"></i>${esc(L('קצב (למעלה = מהיר יותר)', 'Pace (up = faster)'))}</span><span><i class="key hr"></i>${esc(t('hrLine'))}</span>${band ? `<span>${esc(L('רקע: החלק העיקרי', 'Shaded: main part'))}</span>` : ''}</figcaption></figure>`;
+      };
+      if (easy) {
+        facts.push(
+          mainActual != null
+            ? L(`החלק העיקרי: ${mmss(mainActual)} מתוך ${mmss((plan.main_min || 0) * 60)} מתוכננות.`, `Main run: ${mmss(mainActual)} of ${mmss((plan.main_min || 0) * 60)} planned.`)
+            : L(`החלק העיקרי לא תועד בטיימר; מתוכננות ${plan.main_min || 0} דק׳.`, `The main run was not timed in the app; ${plan.main_min || 0} min planned.`),
+        );
+        if (aero.pace != null || aero.hr != null)
+          facts.push(
+            L(
+              `קצב ממוצע ${aero.pace != null ? mmss(aero.pace) + ' לק״מ' : '—'}, דופק ממוצע ${aero.hr ?? '—'}${scopeTxt(aero)}.`,
+              `Average pace ${aero.pace != null ? mmss(aero.pace) + ' /km' : '—'}, average heart rate ${aero.hr ?? '—'}${scopeTxt(aero)}.`,
+            ),
+          );
+        if (activity?.elevation_gain_m != null) facts.push(L(`טיפוס מצטבר ${Math.round(activity.elevation_gain_m)} מ׳.`, `Elevation gain ${Math.round(activity.elevation_gain_m)} m.`));
+        if (similar[0]) {
+          const x = similar[0];
+          facts.push(
+            L(
+              `בריצה הקודמת של אותו אימון (${fmtDate(x.date)}): ${x.dur != null ? mmss(x.dur) : '—'}, ${x.pace != null ? mmss(x.pace) + ' לק״מ' : '—'}, דופק ${x.hr ?? '—'} (כל הריצה).`,
+              `Previous run of this workout (${fmtDate(x.date)}): ${x.dur != null ? mmss(x.dur) : '—'}, ${x.pace != null ? mmss(x.pace) + ' /km' : '—'}, HR ${x.hr ?? '—'} (whole run).`,
+            ),
+          );
+        }
+        if (aero.pace == null && aero.hr == null)
+          facts.push(waiting ? L('קצב ודופק יופיעו לאחר סנכרון השעון.', 'Pace and heart rate will appear after the watch syncs.') : L('אין קצב או דופק מדודים לריצה הזו.', 'No measured pace or heart rate for this run.'));
+      }
+      const aeroCards = easy
+        ? `<section class="card" id="gd-goals"><h2 dir="ltr">Workout Goals</h2>` +
+          row(L('חלק עיקרי בפועל / מתוכנן', 'Main run actual / planned'), `${mainActual != null ? mmss(mainActual) : '—'} / ${mmss((plan.main_min || 0) * 60)}`, 'gd-goal-main') +
+          row(L('קצב ממוצע', 'Average pace') + scopeTxt(aero), aero.pace != null ? mmss(aero.pace) + ' /km' : '—', 'gd-goal-pace') +
+          row(L('דופק ממוצע', 'Average HR') + scopeTxt(aero), aero.hr ?? '—', 'gd-goal-hr') +
+          row(L('דופק מרבי', 'Max HR'), activity?.max_hr ?? '—', 'gd-goal-max') +
+          (activity?.elevation_gain_m != null ? row(L('טיפוס מצטבר', 'Elevation gain'), Math.round(activity.elevation_gain_m) + ' m', 'gd-goal-elev') : '') +
+          (aero.scope === 'whole' ? `<p class="small muted" id="gd-whole-note">${L('החלק העיקרי לא תועד בטיימר של האפליקציה, ולכן הקצב והדופק הם של כל הריצה.', 'The main part was not timed in the app, so pace and heart rate cover the whole run.')}</p>` : '') +
+          (waiting ? `<p class="notice" id="gd-waiting">${L('ממתין ל-Garmin — הנתונים יתווספו לאחר סנכרון. אפשר לשמור כבר עכשיו.', 'Waiting for Garmin — data will be added after sync. You can save now.')}</p>` : '') +
+          `<p class="small">${L('מקור', 'Source')}: ${activity ? 'Garmin / activity' : aero.source === 'gps' || points.length > 1 ? 'Phone GPS' : aero.source === 'manual' ? L('טיימר + מרחק ידני', 'Timer + manual distance') : 'Timer / manual'}</p></section>`
+        : '';
+      const aeroAnalysis = easy
+        ? activity
+          ? aeroChart(activity) +
+            `<h3>${L('השוואה לריצות קודמות של אותו אימון', 'Compared with earlier runs of this workout')}</h3>${
+              similar.length
+                ? `<div class="table-wrap"><table class="items" dir="ltr" id="gd-similar"><thead><tr><th>${L('תאריך', 'Date')}</th><th>${L('משך', 'Duration')}</th><th>${esc(t('pace'))}</th><th>${esc(t('avgHr'))}</th></tr></thead><tbody><tr><td>${L('היום', 'This run')}</td><td>${activity.duration_sec ? mmss(activity.duration_sec) : '–'}</td><td>${(activity.avg_pace_sec_km ?? (activity.distance_m > 0 && activity.duration_sec ? Math.round(activity.duration_sec / (activity.distance_m / 1000)) : null)) != null ? mmss(activity.avg_pace_sec_km ?? Math.round(activity.duration_sec / (activity.distance_m / 1000))) : '–'}</td><td>${activity.avg_hr ?? '–'}</td></tr>${similar.map((x) => `<tr><td>${esc(fmtDate(x.date))}</td><td>${x.dur != null ? mmss(x.dur) : '–'}</td><td>${x.pace != null ? mmss(x.pace) : '–'}</td><td>${x.hr ?? '–'}</td></tr>`).join('')}</tbody></table></div><p class="small muted">${L('ערכים של כל הריצה, לעיון בלבד — תנאים שונים משנים קצב ודופק.', 'Whole-run values, for reference only — conditions change pace and heart rate.')}</p>`
+                : `<p class="small muted">${L('אין עדיין ריצה קודמת של אותו אימון עם נתוני שעון.', 'No earlier run of this workout with watch data yet.')}</p>`
+            }`
+          : `<p>${L('נתוני שעון עדיין אינם זמינים.', 'Watch data is not available yet.')}</p>`
+        : '';
+      const analysis = easy
+        ? aeroAnalysis
+        : activity
         ? (intervals ? paceChart(actual.reps) : '') +
           (actual?.spread_sec != null ? `<p class="small" id="gd-spread">${L('פער מהיר–איטי', 'Fast–slow gap')}: <bdi dir="ltr">${mmss(actual.spread_sec)} /km</bdi></p>` : '') +
           runChart(activity) +
@@ -635,10 +759,12 @@ async function renderGuided(item) {
       const runCards = !recovery
         ? (intervals
             ? intervalCards
-            : `<section class="card"><h2 dir="ltr">Workout Goals</h2><p>${L('זמן ריצה מתוכנן', 'Planned run time')}: ${plan.main_min || 0} ${L('דקות', 'min')}</p>${waiting ? `<p>${L('ממתין ל-Garmin — הנתונים יתווספו לאחר סנכרון.', 'Waiting for Garmin — data will be added after sync.')}</p>` : ''}<p class="small">${L('מקור', 'Source')}: ${activity ? 'Garmin / activity' : points.length > 1 ? 'Phone GPS' : 'Timer / manual'}</p></section>`) +
+            : easy
+              ? aeroCards
+              : `<section class="card"><h2 dir="ltr">Workout Goals</h2><p>${L('זמן ריצה מתוכנן', 'Planned run time')}: ${plan.main_min || 0} ${L('דקות', 'min')}</p>${waiting ? `<p>${L('ממתין ל-Garmin — הנתונים יתווספו לאחר סנכרון.', 'Waiting for Garmin — data will be added after sync.')}</p>` : ''}<p class="small">${L('מקור', 'Source')}: ${activity ? 'Garmin / activity' : points.length > 1 ? 'Phone GPS' : 'Timer / manual'}</p></section>`) +
           `<section class="card"><h2 dir="ltr">Your Route</h2>${routeSvg(points)}</section><section class="card" style="background:#f0e6ac;color:#3e432c"><h2 dir="ltr">Share Your Movement</h2><p dir="ltr">Capture the moment. Share your progress.</p><button id="gd-share" class="btn block" style="background:#3e432c;color:white">Create your story</button><div id="gd-share-box" hidden></div></section>` +
-          (intervals ? `<section class="card" id="gd-insight"><h2 dir="ltr">Workout Insight</h2>${facts.map((f) => `<p>${f}</p>`).join('')}</section>` : '') +
-          `<details class="card" id="watch-data"><summary dir="ltr">Performance Analysis</summary>${analysis}</details><details class="card"><summary>${L('מרחק ידני', 'Manual distance')}</summary><label class="field">${L('מרחק בק״מ', 'Distance (km)')}<input id="gd-distance" type="number" min="0" step=".01" value="${esc(item.session?.run_log?.distance_km ?? '')}"></label><button id="gd-save-dist" class="btn secondary">${L('שמירה', 'Save')}</button></details>`
+          (intervals || easy ? `<section class="card" id="gd-insight"><h2 dir="ltr">Workout Insight</h2>${facts.map((f) => `<p>${f}</p>`).join('')}</section>` : '') +
+          `<details class="card" id="watch-data"><summary dir="ltr">Performance Analysis</summary>${analysis}</details><details class="card"><summary>${L('מרחק ידני', 'Manual distance')}</summary><label class="field">${easy ? L('מרחק החלק העיקרי בק״מ', 'Main run distance (km)') : L('מרחק בק״מ', 'Distance (km)')}<input id="gd-distance" type="number" min="0" step=".01" value="${esc(item.session?.run_log?.distance_km ?? '')}"></label><button id="gd-save-dist" class="btn secondary">${L('שמירה', 'Save')}</button></details>`
         : '';
       main().innerHTML =
         head() +
@@ -713,7 +839,7 @@ async function renderGuided(item) {
           : `<p class="gd-est" dir="ltr" style="font-size:40px;font-weight:700;margin:8px 0">${mmss(est)}</p>${
               intervals
                 ? `<p id="gd-hero-line">${L(`${plan.intervals} אינטרוולים · ${plan.work_sec} שנ׳`, `${plan.intervals} intervals · ${plan.work_sec} sec`)}</p>`
-                : `<p>${L('משך משוער', 'Estimated')}</p>`
+                : `<p id="gd-hero-line">${L(`עיקרי ${plan.main_min} דק׳ · עצימות שיחתית · RPE ${plan.rpe || '—'}`, `Main ${plan.main_min} min · Conversational · RPE ${plan.rpe || '—'}`)}</p>`
             }`;
       const sourceCard = `<section class="card"><h2 dir="ltr">Track Your Movement</h2><p>${L('אפשר גישה למיקום כדי לתעד מסלול, מרחק וקצב. מעקב רק בזמן אימון פעיל; אפשר להמשיך ללא מיקום.', 'Allow location to record route, distance and pace. Tracking runs only during an active workout; you can continue without location.')}</p><label class="field">${L('מקור נתונים', 'Data source')}<select id="gd-source"><option value="garmin" ${source === 'garmin' ? 'selected' : ''} ${!linked ? 'disabled' : ''}>Garmin Connect ${linked ? '· linked' : ''}</option><option value="phone" ${source === 'phone' ? 'selected' : ''}>Phone GPS</option><option value="manual" ${source === 'manual' ? 'selected' : ''}>Manual Tracking</option></select></label><p class="small muted">${L('GPS וקול בדפדפן אינם מובטחים כשהמסך נעול. Garmin מסנכרן אחרי האימון.', 'GPS and voice in the browser are not guaranteed with the screen locked. Garmin syncs after the workout.')}</p>${pendingWeek ? `<p class="notice">${L('תוכנית הריצה לשבוע זה טרם אושרה.', 'This week’s run plan is not approved yet.')}</p>` : `<button id="gd-start" class="btn primary block">${L('התחלת אימון', 'Start workout')}</button>`}</section>`;
       const warmSec = runSegments(plan).find((x) => x.kind === 'warmup')?.sec,
@@ -728,7 +854,13 @@ async function renderGuided(item) {
                 work,
               )) +
           section(`${L('שחרור', 'Cooldown')}${coolSec ? ' · ' + minTxt(coolSec / 60) : ''}`, '', cool)
-        : `<section class="card"><h2>01 — ${L('חימום', 'Warm-up')}</h2>${list(prep)}</section><section class="card"><h2>02 — ${L('חלק עיקרי', 'Main')}</h2>${list(work)}</section><section class="card"><h2>03 — ${L('שחרור', 'Cooldown')}</h2>${list(cool)}</section>`;
+        : section(`${L('חימום', 'Warm-up')}${warmSec ? ' · ' + minTxt(warmSec / 60) : ''}`, '', prep) +
+          section(
+            `${L('עיקרי', 'Main')} · ${minTxt(plan.main_min || 0)}`,
+            `<span id="gd-main-line">${esc(work[0]?.he || '')}</span>`,
+            [],
+          ) +
+          section(`${L('שחרור', 'Cooldown')}${coolSec ? ' · ' + minTxt(coolSec / 60) : ''}`, '', cool);
       main().innerHTML =
         head() +
         `<section class="session-hero" style="background:${recovery ? '#dde6d7' : '#206b58'};color:${recovery ? '#344b38' : 'white'}"><h1 dir="ltr">${esc(recovery ? 'Recovery Day' : item.template.name)}</h1><p dir="ltr">${recovery ? 'Rest. Restore. Recharge.' : intervals ? 'Interval Running' : 'Easy Run'}</p>${heroInfo}</section>${recovery ? `<section class="card"><h2>Choose Your Recovery</h2><button class="btn secondary block" data-mode="active">Active Recovery · 20–40 min</button><button class="btn secondary block" data-mode="mobility">Mobility Flow · 10–15 min</button><button class="btn secondary block" data-mode="rest">Full Rest</button><h3 dir="ltr">${item.template.weekdays?.includes(2) ? 'Restore — Lower Body Mobility' : 'Recharge — Full Body Mobility Flow'}</h3><p>תנועה מבוקרת, עצימות נמוכה, ללא דחיפה לטווח קיצוני.</p>${list(flow.map((p) => seg(p.exercise?.name || '', p.reps || p.exercise?.notes || '', p.duration_sec || 0, 'mobility')))}</section>` : sourceCard + runSections}`;
@@ -814,7 +946,8 @@ async function renderGuided(item) {
     }
     if (st.phase === 'recovery') return L('התאוששות. ', 'Recover. ') + st.he;
     const prev = stages[stages.indexOf(st) - 1];
-    if (st.phase === 'cooldown' && prev?.phase !== 'cooldown') return L('הגענו לשחרור. ', 'Cooldown. ') + st.he;
+    if (st.phase === 'cooldown' && prev?.phase !== 'cooldown')
+      return (easy ? L('סיימת את החלק העיקרי. ', 'Main run done. ') : '') + L('הגענו לשחרור. ', 'Cooldown. ') + st.he;
     if (st === stages[0] && st.phase === 'warmup') return L('חימום. ', 'Warm-up. ') + st.he;
     return settings.lang === 'he' ? st.he : st.name + '. ' + st.he;
   }
@@ -938,6 +1071,7 @@ async function renderGuided(item) {
       log = item.session.run_log;
       clearState();
       finished = true;
+      if (easy) speak(L('האימון הסתיים. כל הכבוד.', 'Workout complete. Well done.'));
       active = false;
       draw();
     } catch (e) {
