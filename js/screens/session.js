@@ -2,7 +2,7 @@
 import * as data from '../data.js';
 import { ctx, nameOf, blockSubtitle } from '../ctx.js';
 import { itemsByDate, ensureSession, setStatus, reschedule, previousSets, workoutTree, runSegments, weekOf, planOf, repTargets } from '../program.js';
-import { addDays, isoDate } from '../state.js';
+import { addDays, isoDate, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, num, numOrNull, fmt, mmss, parseMmss, statusChip, cue, keepAwake, ltr, runChart } from '../ui.js';
 import { parseTcx, intervalStats } from '../wearables.js';
@@ -29,6 +29,8 @@ export async function renderSession(params) {
   let wellness = item.session ? (await data.list('wellness_logs', { athlete_id: data.userId(), session_id: item.session.id }))[0] || null : null;
   const week = b ? weekOf(b.program, item.date) : null;
   const kind = tpl?.kind || 'strength';
+  const strength = !!tpl && ['strength','hybrid'].includes(kind);
+  if (strength) return renderStrengthScreen(item);
 
   main().innerHTML = `
     <header class="page-head session-head">
@@ -142,6 +144,163 @@ export async function renderSession(params) {
     toast(t('moved'));
     location.hash = '#training';
   });
+}
+
+
+const L = (he,en) => settings.lang==='he'?he:en;
+const finishMessages = [
+ 'Every session is a step toward a stronger you.',
+ 'Progress is built, not rushed.',
+ 'More than a workout. A step forward.',
+ 'Small steps. Strong foundations.',
+ 'Strength is built one session at a time.',
+ 'The goal is progress, not perfection.',
+ 'Every movement has a purpose.',
+ 'Keep showing up for yourself.'
+];
+const reflectionQuestions = [
+ ['challenge','עד כמה הרגשת שהאימון אתגר אותך?','How challenging was the workout?',['לא מספיק','במידה הנכונה','יותר מדי'],['Not enough','Just right','Too much']],
+ ['commitment','האם הגעת לאימון מתוך רצון או מתוך מחויבות לתהליך?','What brought you to the workout?',['מתוך רצון ומוטיבציה','מתוך רצון ומחויבות','מתוך מחויבות, למרות חוסר מוטיבציה'],['Desire and motivation','Desire and commitment','Commitment despite low motivation']],
+ ['wellbeing','איך האימון השפיע על מצב הרוח שלך?','How did the workout affect your mood?',['לרעה','ללא שינוי','לטובה'],['Worse','No change','Better']]
+];
+const methodNames={straight:'Straight Sets',top_backoff:'Top Set & Back-off',pyramid:'Ascending Pyramid',superset:'Superset',explosive:'Explosive Sets'};
+const guide = {
+ straight:['ביצוע סטים רצופים בטווח חזרות קבוע.','בחר משקל מאתגר שמאפשר להשלים את טווח החזרות בטכניקה נכונה. החזרות האחרונות צריכות להיות מאתגרות. אם ניתן להעלות משקל ועדיין לעמוד בטווח החזרות, עשה זאת.','Successive sets within a prescribed rep range.','Choose a challenging weight that allows good technique throughout the target range. The final reps should be challenging. Increase the load if you can still meet the range.'],
+ pyramid:['העלאה הדרגתית של משקל העבודה תוך הפחתת מספר החזרות.','העלה משקל בהתאם לירידה במספר החזרות, תוך שמירה על שליטה מלאה בתנועה.','Increase load as reps decrease.','Increase weight as the rep target decreases, maintaining control.'],
+ explosive:['ביצוע תנועה מתפרצת תוך הפקת כוח במהירות גבוהה.','בחר משקל המאפשר לבצע כל חזרה במהירות, בדיוק ובשליטה. אם המהירות יורדת משמעותית או הטכניקה נפגעת, הפחת משקל.','Produce force rapidly with explosive movement.','Choose a load that allows speed, precision and control. Reduce it if speed or technique deteriorates.'],
+ superset:['ביצוע שני תרגילים ברצף, ללא מנוחה ביניהם.','השלם את החזרות בתרגיל הראשון ועבור ישירות לשני. בחר משקל מאתגר לכל תרגיל תוך שמירה על טכניקה נכונה.','Two exercises performed consecutively without rest.','Complete the first exercise, then go directly to the second. Choose challenging loads with good technique.']
+};
+let strengthTicker;
+async function renderStrengthScreen(item) {
+ const b=ctx.bundle, tree=workoutTree(b,item.template.id);
+ const work=tree.filter(x=>x.kind==='main').flatMap(x=>x.items);
+ const warm=tree.filter(x=>x.kind==='warmup').flatMap(x=>x.items);
+ const mobility=kind=>tree.filter(x=>x.kind===kind).flatMap(x=>x.items);
+ const logs=item.session?await data.list('set_logs',{session_id:item.session.id}):[];
+ const by=new Map(logs.map(l=>[l.prescription_id+':'+l.set_index,l]));
+ const ex=p=>b.exerciseById.get(item.session?.overrides?.[p.id]||p.exercise_id)||p.exercise;
+ const prev=await previousSets([...new Set(work.map(p=>ex(p)?.id).filter(Boolean))],item.session?.id);
+ const count=p=>Math.max(p.sets||1,repTargets(p)?.length||0);
+ const targets=p=>repTargets(p)||Array(count(p)).fill(p.reps||'');
+ const logged=(p,i)=>by.get(p.id+':'+i)||{};
+ const completed=(p,i)=>!!logged(p,i).done;
+ const groups=[];
+ for(const p of work){
+  const g=p.method==='superset'&&p.superset_group?groups.find(g=>g[0].method==='superset'&&g[0].superset_group===p.superset_group):null;
+  if(g)g.push(p);else groups.push([p]);
+ }
+ let selected=-1, saving=Promise.resolve(), restEnd=0, restPaused=0, restDuration=0, restKey='';
+ let started=item.session?.status==='in_progress', finished=item.session?.status==='completed';
+ let pausedAt=0, pausedTotal=0;
+ const total=work.reduce((a,p)=>a+count(p),0);
+ const done=()=>work.reduce((a,p)=>a+targets(p).filter((_,i)=>completed(p,i)&&!logged(p,i).is_warmup).length,0);
+ const doneEx=()=>work.filter(p=>targets(p).every((_,i)=>completed(p,i)&&!logged(p,i).is_warmup)).length;
+ const save=(p,i,patch,isWarm=false)=>{
+  saving=saving.catch(()=>{}).then(async()=>{
+   if(!started||finished) return;
+   const s=await ensureSession(item);
+   const key=p.id+':'+i;
+   const row=await data.save('set_logs',{...(by.get(key)||{session_id:s.id,prescription_id:p.id,set_index:i,is_warmup:isWarm,done:false}),exercise_id:ex(p).id,exercise_name:ex(p).name,...patch});
+   by.set(key,row);
+  }).catch(e=>{toast(String(e.message||e),true);throw e});
+  return saving;
+ };
+ const elapsed=()=>item.session?.started_at?Math.max(0,Math.floor(((finished?Date.parse(item.session.completed_at):pausedAt||Date.now())-Date.parse(item.session.started_at)-pausedTotal)/1000)):0;
+ const timeText=()=>mmss(Math.max(0,3600-elapsed()))+(elapsed()>3600?' +'+mmss(elapsed()-3600):'');
+ const labels=()=>`<div dir="ltr" style="display:grid;grid-template-columns:1fr 1fr 1fr 48px;gap:8px;text-align:center;font-size:12px"><span>${L('סט','Set')}</span><span>${L('ק״ג','kg')}</span><span>${L('חזרות','Reps')}</span><span>${L('בוצע','Done')}</span></div>`;
+ const rest=(sec,key,label='')=>sec?`<div class="row-actions" style="justify-content:space-between"><span class="small">${esc(label||L('מנוחה','Rest'))}: ${esc(mmss(sec))}</span><button class="btn small secondary st-rest" data-sec="${sec}" data-key="${esc(key)}">${icon('watch')} <span data-rest-display="${esc(key)}"></span></button></div>`:'';
+ const row=(p,i,target,warmup=false,hint='')=>{
+  const l=logged(p,i), historical=prev.get(ex(p)?.id)||[];
+  const weight=l.weight??(!warmup?(historical[i]?.weight??p.weight??''):'');
+  return `<div class="st-row" data-p="${p.id}" data-i="${i}" data-warm="${warmup?1:0}" dir="ltr" style="display:grid;grid-template-columns:1fr 1fr 1fr 48px;gap:8px;align-items:center;margin:8px 0"><span style="text-align:center;color:${warmup?'#ae792a':'#206b58'}"><b>${warmup?'W':''}${i+1}</b><small style="display:block" dir="auto">${esc(hint)}</small></span><input aria-label="kg" class="st-w" type="number" min="0" step="any" value="${esc(weight)}" placeholder="–" ${!started||finished?'disabled':''}><input aria-label="reps" class="st-r" type="number" min="0" step="1" value="${esc(l.reps??(/^\d+$/.test(target)?target:''))}" placeholder="${esc(target)}" ${!started||finished?'disabled':''}><button class="set-check ${l.done?'on':''}" aria-label="Done" aria-pressed="${!!l.done}" ${!started||finished?'disabled':''}>${icon('check')}</button></div>`;
+ };
+ const mob=p=>{
+  const label=[p.reps,p.duration_sec?mmss(p.duration_sec):''].filter(Boolean).join(' · ');
+  return `<div class="list-row"><button class="set-check st-mob" data-p="${p.id}" aria-pressed="${completed(p,0)}" ${!started||finished?'disabled':''}>${icon('check')}</button><details class="grow"><summary><b dir="ltr">${esc(ex(p)?.name||'')}</b> <span class="small muted">${esc(label)}</span></summary><p class="small" dir="auto">${esc(p.notes||ex(p)?.notes||'')}</p></details>${p.duration_sec?rest(p.duration_sec,'mob-'+p.id):''}</div>`;
+ };
+ const warmRows=p=>{
+  const wp=warm.find(w=>w.exercise_id===p.exercise_id);
+  if(!wp)return '';
+  const squat=/squat/i.test(ex(p)?.name||'')&&p.method==='pyramid';
+  const n=squat?2:Math.max(wp.sets||(/bench/i.test(ex(p)?.name||'')?3:1),logs.filter(l=>l.prescription_id===wp.id).reduce((m,l)=>Math.max(m,l.set_index+1),0));
+  const reps=squat?['10','5']:String(wp.reps||'').split('/');
+  return `<h3 style="color:#ae792a" dir="ltr">Warm-up Sets | ${n}</h3><b>${L('חימום מדורג לקראת עומס העבודה.','Gradual preparation for working loads.')}</b><p class="small">${L('התחל במשקל קל והעלה אותו בהדרגה, ללא עייפות משמעותית.','Begin light and increase gradually without significant fatigue.')}</p>${labels()}${Array.from({length:n},(_,i)=>row(wp,i,reps[i]||reps[0]||'',true,i?L('↑ העלה משקל','↑ Increase'):L('משקל קל','Light'))).join('')}`;
+ };
+ const instructions=(method)=>{const g=guide[method]||guide.straight;return `<b>${esc(L(g[0],g[2]))}</b><p class="small">${esc(L(g[1],g[3]))}</p>`;};
+ const exerciseDetail=g=>{
+  const p=g[0], target=targets(p);
+  const title=g.map(q=>`<h2 dir="ltr" style="text-align:left">${esc(ex(q)?.name||'')}</h2><p class="small muted">${esc(ex(q)?.name_he||'')}</p>`).join('');
+  if(g.length>1)return title+`<h3 dir="ltr" style="color:#206b58">Superset</h3>`+instructions('superset')+Array.from({length:Math.max(...g.map(count))},(_,i)=>`<section style="background:var(--surface,#f3f4f0);padding:12px;border-radius:10px;margin:12px 0"><b>${L('סבב','Round')} ${i+1}</b>${g.filter(q=>i<count(q)).map(q=>`<h4 dir="ltr">${esc(ex(q)?.name||'')}</h4>${labels()}${row(q,i,targets(q)[i])}`).join('')}${rest(g.at(-1).rest_sec,'pair-'+i)}</section>`).join('');
+  let content=title+warmRows(p);
+  if(p.method==='top_backoff'){
+   const top=logged(p,0).weight;
+   content+=`<h3 dir="ltr" style="color:#206b58">Top Set | 1 × ${esc(target[0])}</h3><b>${L('סט עבודה כבד בטווח חזרות נמוך.','Heavy working set at low reps.')}</b><p class="small">${L('בחר משקל מאתגר המאפשר השלמת החזרות בטכניקה נכונה ובשליטה, ללא הגעה לכשל.','Choose a challenging load with good technique and control, without failure.')}</p>${rest(p.rest_sec,'top')}${labels()}${row(p,0,target[0],false,L('סט כבד','Heavy'))}<h3 dir="ltr" style="color:#206b58">Back-off Sets | ${target.length-1} × ${esc(target[1]||'')}</h3><b>${L('הפחתת העומס והגדלת מספר החזרות לאחר הסט הכבד.','Reduce load and increase reps after the top set.')}</b><p class="small">${L('הפחת 10%–15% ממשקל הסט הכבד והשלם את הסטים בטכניקה נכונה.','Reduce the top-set load by 10–15% and complete the sets with good technique.')}</p><p id="st-backoff" class="small">${top>0?esc((top*.85).toFixed(1)+'–'+(top*.9).toFixed(1)+' kg'):''}</p>${rest(120,'backoff',L('מנוחה 2–3 דקות','Rest 2–3 min'))}${labels()}${target.slice(1).map((r,i)=>row(p,i+1,r,false,i?L('שמור או התאם','Maintain or adjust'):L('↓ הפחת 10–15%','↓ Reduce 10–15%'))).join('')}`;
+  }else{
+   content+=`<h3 dir="ltr" style="color:#206b58">${esc(methodNames[p.method]||'Straight Sets')} | ${esc(setsText(p))}</h3>${instructions(p.method)}${rest(p.rest_sec,'work')}${labels()}${target.map((r,i)=>row(p,i,r,false,p.method==='pyramid'?(i?L('↑ העלה משקל','↑ Increase'):L('משקל התחלתי','Initial load')):'')).join('')}`;
+  }
+  return content;
+ };
+ function draw(){
+  const first=(ctx.profile?.display_name||'').trim().split(/\s+/)[0]||'';
+  const name=/^(itai|itay|איתי)$/i.test(first)?'Itai':first;
+  const progress=`<div class="sh-progress"><div class="bar"><i id="st-bar" style="width:${total?done()/total*100:0}%"></i></div><span id="st-count" class="small">${done()}/${total} ${L('סטים עיקריים','working sets')}</span></div>`;
+  const timerLine=`<div class="row-actions" dir="ltr"><span id="st-clock">${timeText()}</span><button id="st-pause" class="btn small secondary">${icon(pausedAt?'play':'pause')}</button></div>`;
+  main().innerHTML=`<header class="page-head"><a class="back" href="#training">${L('אימונים השבוע','This Week’s Workouts')}</a></header>`+(finished?`<section class="session-hero" style="background:#206b58;color:white;text-align:center"><h1 dir="ltr">Well done${name?', '+esc(name):''}.</h1><p dir="ltr">${finishMessages[Math.abs(Math.floor(Date.parse(item.session.completed_at||item.date)/86400000))%8]}</p><p dir="ltr">${esc(item.template.name)}</p><div class="stat-row" dir="ltr"><div><small>Duration</small><b>${mmss(elapsed())}</b></div><div><small>Exercises</small><b>${doneEx()}/${work.length}</b></div><div><small>Sets</small><b>${done()}/${total}</b></div></div></section><section class="card" style="background:#f0e6ac;color:#3e432c"><h2 dir="ltr">Share Your Movement</h2><p dir="ltr">Capture the moment. Share your progress.</p><button class="btn block" style="background:#3e432c;color:white" id="st-share">Create your story</button><div id="st-share-panel" hidden></div></section><section class="card"><h2 dir="ltr">Post-Workout Reflection</h2>${reflectionQuestions.map(([k,he,en,ha,ea])=>`<fieldset style="border:0;padding:8px 0"><legend><b>${esc(L(he,en))}</b></legend>${L(ha,ea).map((a,i)=>`<label class="check-row"><input type="radio" name="${k}" value="${i}" ${item.session.run_log?.reflection?.[k]===i?'checked':''}> ${esc(a)}</label>`).join('')}</fieldset>`).join('')}<label class="field"><span>${L('סיכום אישי','Personal reflection')}</span><textarea id="st-note" rows="3">${esc(item.session.notes||'')}</textarea></label><button class="btn primary block" id="st-save-ref">${L('שמירת משוב','Save reflection')}</button><a class="btn secondary block" href="#training">${L('סיום ללא משוב','Finish without reflection')}</a></section>`:`<section class="session-hero" style="background:#206b58;color:white"><h1 dir="ltr" style="text-align:left">${esc(item.template.name)}</h1><p dir="ltr">${item.template.kind==='hybrid'?'Hybrid Training':'Strength Training'}</p>${started?timerLine:`<button id="st-start" class="btn secondary block">${L('התחלת אימון','Start workout')}</button>`}<div class="stat-row" dir="ltr"><div><small>${L('משך משוער','Estimated')}</small><b>60 min</b></div><div><small>${L('תרגילים','Exercises')}</small><b>${work.length}</b></div><div><small>${L('סטים','Sets')}</small><b>${total}</b></div></div>${progress}</section>${selected<0?`<section class="card"><h2>${L('הכנה לתנועה','Movement preparation')}</h2>${mobility('prep').map(mob).join('')}</section><section class="card"><h2>${L('אימון עיקרי','Main workout')}</h2>${groups.map((g,i)=>`<button class="btn secondary block st-open" data-g="${i}" style="text-align:left;display:block;margin:8px 0"><b dir="ltr">${esc(g.map(p=>ex(p)?.name).join(' + '))}</b><small style="display:block" dir="ltr">${esc(methodNames[g[0].method]||'Straight Sets')} · ${g.reduce((a,p)=>a+targets(p).filter((_,j)=>completed(p,j)).length,0)}/${g.reduce((a,p)=>a+count(p),0)}</small></button>`).join('')}</section><section class="card"><h2>${L('שחרור ומוביליטי','Cooldown & mobility')}</h2>${mobility('cooldown').map(mob).join('')||'<p class="small muted">'+esc(t('blockPending'))+'</p>'}</section>${started?`<button id="st-finish" class="btn primary block">${L('סיום אימון','Finish workout')}</button>`:''}`:`<section class="card"><button id="st-back" class="btn small secondary">${L('חזרה לאימון','Back to workout')}</button>${exerciseDetail(groups[selected])}<div class="row-actions"><button id="st-prev" class="btn secondary" ${selected===0?'disabled':''}>${L('תרגיל קודם','Previous')}</button><button id="st-next" class="btn primary" ${selected===groups.length-1?'disabled':''}>${L('תרגיל הבא','Next')}</button></div></section>`}`);
+  bind();
+ }
+ const find=id=>tree.flatMap(bl=>bl.items).find(p=>p.id===id);
+ const on=(id,fn)=>document.getElementById(id)?.addEventListener('click',fn);
+ function bind(){
+  on('st-start',async()=>{await ensureSession(item);started=true;draw()});
+  on('st-pause',()=>{if(pausedAt){pausedTotal+=Date.now()-pausedAt;pausedAt=0}else pausedAt=Date.now();draw()});
+  on('st-back',async()=>{await saving;selected=-1;draw()});
+  on('st-prev',async()=>{await saving;selected--;draw()});
+  on('st-next',async()=>{await saving;selected++;draw()});
+  main().querySelectorAll('.st-open').forEach(el=>el.onclick=()=>{selected=+el.dataset.g;draw()});
+  main().querySelectorAll('.st-row').forEach(el=>{
+   const p=find(el.dataset.p),i=+el.dataset.i,w=el.querySelector('.st-w'),r=el.querySelector('.st-r'),btn=el.querySelector('button');
+   const values=()=>({weight:numOrNull(w.value),reps:numOrNull(r.value)});
+   const write=()=>save(p,i,values(),el.dataset.warm==='1');
+   w.onchange=()=>{write();if(p.method==='top_backoff'&&i===0){const d=document.getElementById('st-backoff');if(d)d.textContent=+w.value>0?(+w.value*.85).toFixed(1)+'–'+(+w.value*.9).toFixed(1)+' kg':''}};
+   r.onchange=write;
+   btn.onclick=async()=>{const d=btn.getAttribute('aria-pressed')!=='true';if(d&&r.value===''){toast(L('הזן חזרות שבוצעו','Enter actual reps'),true);return}await save(p,i,{...values(),done:d},el.dataset.warm==='1');btn.setAttribute('aria-pressed',String(d));btn.classList.toggle('on',d);const bar=document.getElementById('st-bar'),txt=document.getElementById('st-count');if(bar)bar.style.width=(total?done()/total*100:0)+'%';if(txt)txt.textContent=done()+'/'+total+' '+L('סטים עיקריים','working sets')};
+  });
+  main().querySelectorAll('.st-mob').forEach(el=>el.onclick=async()=>{const d=el.getAttribute('aria-pressed')!=='true';await save(find(el.dataset.p),0,{done:d},true);el.setAttribute('aria-pressed',String(d))});
+  main().querySelectorAll('.st-rest').forEach(el=>el.onclick=()=>{if(restKey===el.dataset.key&&restEnd){restPaused=Math.max(0,restEnd-Date.now());restEnd=0}else if(restKey===el.dataset.key&&restPaused){restEnd=Date.now()+restPaused;restPaused=0}else{restKey=el.dataset.key;restDuration=+el.dataset.sec;restEnd=Date.now()+restDuration*1000;restPaused=0}tick()});
+  on('st-finish',async()=>{await saving;await setStatus(item,'completed');finished=true;started=false;restEnd=0;draw()});
+  on('st-save-ref',async()=>{const reflection={};for(const [k] of reflectionQuestions){const el=main().querySelector('input[name="'+k+'"]:checked');if(el)reflection[k]=+el.value}item.session=await data.save('workout_sessions',{...item.session,notes:document.getElementById('st-note').value,run_log:{...(item.session.run_log||{}),reflection}});toast(t('saved'));location.hash='#training'});
+  on('st-share',()=>{const el=document.getElementById('st-share-panel');el.hidden=!el.hidden;if(!el.hidden&&!el.children.length)renderShare(el,{name:item.template.name,stats:[['Duration',mmss(elapsed())],['Exercises',String(doneEx())],['Sets',String(done())]]})});
+ }
+ function tick(){
+  const el=document.getElementById('st-clock');if(el)el.textContent=timeText();
+  if(restEnd&&Date.now()>=restEnd){restEnd=0;restPaused=0;cue(true)}
+  document.querySelectorAll('[data-rest-display]').forEach(el=>{el.textContent=el.dataset.restDisplay===restKey?(restEnd?mmss(Math.ceil((restEnd-Date.now())/1000)):restPaused?mmss(Math.ceil(restPaused/1000)):'') : ''});
+ }
+ clearInterval(strengthTicker);strengthTicker=setInterval(()=>{if(!document.getElementById('st-clock')&&!document.getElementById('st-start')){clearInterval(strengthTicker);return}tick()},250);
+ draw();tick();
+}
+function renderShare(el,summary){
+ el.innerHTML=`<label class="field"><span>${L('צילום תמונה','Take photo')}</span><input id="st-camera" type="file" accept="image/*" capture="environment"></label><label class="field"><span>${L('בחירה מהגלריה','Choose photo')}</span><input id="st-photo" type="file" accept="image/*"></label><label class="field"><span>${L('רקע','Background')}</span><select id="st-bg"><option value="photo">Photo</option><option value="solid">Solid</option><option value="clear">Transparent</option></select></label><label class="field"><span>${L('צבע כיתוב','Text color')}</span><select id="st-color"><option value="#ffffff">White</option><option value="#183d33">Dark</option></select></label><label class="field"><span>${L('מיקום','Position')}</span><select id="st-pos"><option value="bottom">Bottom</option><option value="center">Center</option><option value="top">Top</option></select></label>${summary.stats.map(([k])=>`<label class="check-row"><input type="checkbox" data-stat="${esc(k)}" checked>${esc(k)}</label>`).join('')}<canvas width="1080" height="1920" style="width:100%;max-width:320px;display:block;margin:auto;background:repeating-conic-gradient(#ddd 0% 25%,#bbb 0% 50%) 0 0/24px 24px"></canvas><button id="st-export" class="btn primary block">Export PNG</button><button id="st-native" class="btn secondary block">Share</button>`;
+ const canvas=el.querySelector('canvas'),g=canvas.getContext('2d');let photo=null;
+ const q=id=>el.querySelector('#'+id);
+ function paint(){
+  const mode=q('st-bg').value,color=q('st-color').value;
+  g.clearRect(0,0,1080,1920);
+  if(mode==='solid'||(mode==='photo'&&!photo)){g.fillStyle=color==='#ffffff'?'#183d33':'#e7e9e1';g.fillRect(0,0,1080,1920)}
+  if(mode==='photo'&&photo){const s=Math.max(1080/photo.width,1920/photo.height);g.drawImage(photo,(1080-photo.width*s)/2,(1920-photo.height*s)/2,photo.width*s,photo.height*s)}
+  const y={top:200,center:820,bottom:1250}[q('st-pos').value];
+  g.fillStyle=color;g.font='36px sans-serif';g.fillText('STRENGTH TRAINING',85,y);
+  g.font='bold 85px sans-serif';g.fillText(summary.name.toUpperCase(),85,y+120,910);
+  const stats=summary.stats.filter(([k])=>el.querySelector('[data-stat="'+k+'"]').checked);
+  stats.forEach(([k,v],i)=>{const x=85+i*(910/Math.max(1,stats.length));g.font='34px sans-serif';g.fillText(k,x,y+245);g.font='bold 80px sans-serif';g.fillText(v,x,y+345,285)});
+  g.font='bold 65px sans-serif';g.fillText('MOVEMENT.',85,y+505);
+ }
+ for(const id of ['st-camera','st-photo'])q(id).onchange=async e=>{const file=e.target.files?.[0];if(!file)return;const u=URL.createObjectURL(file);try{const img=new Image();img.src=u;await img.decode();photo=img;q('st-bg').value='photo';paint()}catch{toast(L('לא ניתן לפתוח את התמונה','Could not load image'),true)}finally{URL.revokeObjectURL(u)}};
+ el.querySelectorAll('select,input[type=checkbox]').forEach(x=>x.onchange=paint);
+ const blob=()=>new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+ q('st-export').onclick=async()=>{const f=await blob();if(!f)return;const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download='movement-workout.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+ q('st-native').onclick=async()=>{try{const f=new File([await blob()],'movement-workout.png',{type:'image/png'});if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else toast(L('השתמש ביצוא PNG','Use Export PNG'))}catch(e){if(e.name!=='AbortError')toast(String(e.message),true)}};
+ paint();
 }
 
 // ---------- strength / hybrid ----------
