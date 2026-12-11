@@ -246,7 +246,7 @@ async function renderAfterWorkout(box, today) {
   const skip = dismissed();
   const tplById = new Map((ctx.bundle?.templates || []).map((x) => [x.id, x]));
   const sessions = (await data.list('workout_sessions', { athlete_id: uid, status: 'completed', scheduled_date: { gte: addDays(today, -2), lte: today } }, '-scheduled_date'))
-    .filter((s) => s.rpe == null && !skip.has(s.id) && tplById.get(s.workout_id)?.kind !== 'recovery');
+    .filter((s) => s.rpe == null && !skip.has(s.id) && !['strength','hybrid','run_intervals','run_easy','recovery'].includes(tplById.get(s.workout_id)?.kind));
   const s = sessions[0];
   if (!s || !box.isConnected) return;
   const tpl = tplById.get(s.workout_id);
