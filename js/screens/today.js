@@ -1,7 +1,7 @@
 import * as data from '../data.js';
 import { ctx, nameOf, targetsOn, sumMacros } from '../ctx.js';
 import { itemsByDate, itemStatus, weekOf, phaseOf, inProgram, reschedule, setStatus } from '../program.js';
-import { isoDate, addDays } from '../state.js';
+import { isoDate, addDays, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, macroBars, toast, num, ltr, fmt, sparkBars } from '../ui.js';
 import { renderHabitsCard } from './challenges.js';
@@ -62,19 +62,59 @@ export function bindWorkoutCards(root, itemsFor) {
   });
 }
 
+
+const homeL = (en, he) => settings.lang === 'he' ? he : en;
+const stepGoal = (profile) => {
+  const n = Number(profile?.settings?.step_goal);
+  return Number.isInteger(n) && n > 0 && n <= 100000 ? n : 10000;
+};
+function journeyStrip(b, date, programLine) {
+  if (!b?.program) return '';
+  const weeks = Number(b.program.weeks);
+  if (!Number.isInteger(weeks) || weeks < 1 || weeks > 104) return '';
+  const elapsed = Math.max(0, Math.min(weeks*7, (Date.parse(date+'T00:00:00Z') - Date.parse(b.program.start_date+'T00:00:00Z'))/86400000));
+  const phases = b.phases || [];
+  const active = phaseOf(phases, weekOf(b.program, date));
+  return `<a class="card" href="#progress" style="display:block;text-decoration:none;color:inherit">
+    <div class="section-head"><b dir="ltr">MY JOURNEY</b><span class="small muted">${esc(programLine)}</span></div>
+    <div dir="ltr" role="progressbar" aria-label="${esc(homeL('Program time elapsed','זמן שחלף בתוכנית'))}" aria-valuemin="0" aria-valuemax="${weeks*7}" aria-valuenow="${elapsed}" style="display:flex;gap:4px;margin:12px 0">
+      ${Array.from({length:weeks},(_,i)=>`<span style="flex:1;height:18px;border-radius:3px;background:#dde3dc;overflow:hidden;${phases.some(p=>p.week_start===i+1&&i>0)?'margin-left:5px':''}"><span style="display:block;height:100%;width:${Math.max(0,Math.min(100,(elapsed-i*7)/7*100))}%;background:#206b58"></span></span>`).join('')}
+    </div>
+    <div dir="ltr" style="display:flex;gap:6px;text-align:center">${phases.map(p=>`<span class="small muted" style="flex:${p.week_end-p.week_start+1};${active?.id===p.id?'color:#206b58;font-weight:700':''}">${esc(p.name)}</span>`).join('')}</div>
+  </a>`;
+}
+// Only source-verified entries are enabled. The remaining approved candidates await attribution review.
+const DAILY_QUOTES = [
+  ['Well done is better than well said.','Benjamin Franklin'],
+  ['If there is no struggle, there is no progress.','Frederick Douglass']
+];
+function greetingHtml(date) {
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const raw = (ctx.profile?.display_name || '').trim().split(/\s+/)[0] || '';
+  const first = /^(itay|itai|איתי)$/i.test(raw) ? 'Itai' : raw;
+  const day = Math.floor(Date.parse(date+'T00:00:00Z')/86400000);
+  const q = DAILY_QUOTES[((day % DAILY_QUOTES.length)+DAILY_QUOTES.length)%DAILY_QUOTES.length];
+  return `<header class="page-head" dir="ltr" style="text-align:left">
+    <p class="muted small">${esc(new Date(date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))}</p>
+    <h1>${esc(greeting+(first?', '+first:'')+'.')}</h1>
+    <p style="font-style:italic">“${esc(q[0])}”</p><p class="small muted">— ${esc(q[1])}</p>
+  </header>`;
+}
+
 export async function renderToday() {
   const date = isoDate();
   const b = ctx.bundle;
   const uid = data.userId();
-  const weekStart = addDays(date, -new Date(`${date}T12:00:00`).getDay());
-  const [items, meals, water, targets, weights, metrics, checkins] = await Promise.all([
-    itemsByDate(b, weekStart, addDays(weekStart, 6)),
+  const [items, meals, water, targets, weights, metrics, checkins, integrations] = await Promise.all([
+    itemsByDate(b, date, date),
     data.list('meal_logs', { athlete_id: uid, date }),
     data.list('hydration_logs', { athlete_id: uid, date }),
     targetsOn(date),
     data.list('measurements', { athlete_id: uid, kind: 'weight' }, '-date'),
     data.list('daily_metrics', { athlete_id: uid, date: { gte: addDays(date, -6), lte: date } }),
     data.list('weekly_checkins', { athlete_id: uid }, '-coach_reviewed_at'),
+    data.list('integrations', { athlete_id: uid, provider: 'garmin' }),
   ]);
   // The coach answered a check-in in the last week: show it to the athlete (not on the coach's own view).
   const feedback = !ctx.coach && checkins.find((c) => c.coach_feedback && c.coach_reviewed_at && c.coach_reviewed_at.slice(0, 10) >= addDays(date, -7));
@@ -97,33 +137,16 @@ export async function renderToday() {
   }
 
   main().innerHTML = `
-    <header class="page-head">
-      <p class="eyebrow">${esc(programLine)}</p>
-      <h1>${esc(t('greeting', ctx.profile?.display_name || ''))}</h1>
-      <p class="muted">${esc(fmtDate(date))}</p>
-    </header>
-
-    ${b ? weekStrip(items, weekStart, date) : ''}
-
-    ${feedback ? `<a class="card coach-feedback-card" href="#checkin?w=${feedback.week_start}">
-      <h2 class="card-title"><span class="title-icon">${icon('coach')}</span>${esc(t('newCoachFeedback'))}</h2>
-      <p dir="auto">${esc(feedback.coach_feedback.length > 220 ? feedback.coach_feedback.slice(0, 220) + '…' : feedback.coach_feedback)}</p></a>` : ''}
-
-    ${dueWeek ? `<a class="card nudge-card checkin-due" href="#checkin?w=${dueWeek}">
-      <span class="nudge-icon">${icon('coach')}</span>
-      <span class="grow"><b>${esc(t('checkinDueTitle'))}</b><span class="small muted">${esc(t('checkinDueText'))}</span></span>
-      ${icon(document.dir === 'rtl' ? 'chevronL' : 'chevronR')}</a>` : ''}
-
-    <section class="card after-workout" id="after-workout" hidden></section>
+    ${greetingHtml(date)}
+    ${journeyStrip(b, date, programLine)}
 
     <section class="card today-workout">
       <h2 class="card-title"><span class="title-icon">${icon('training')}</span>${esc(t('todayWorkout'))}</h2>
       ${todays.length ? todays.map((i, n) => workoutCard(i, { hero: n === 0 })).join('') : `<div class="empty-state">${icon('leaf')}<p class="muted">${esc(t('noWorkoutToday'))}</p></div>`}
     </section>
 
-    ${watchCard(metrics, date)}
+    ${watchCard(metrics, date, integrations[0], stepGoal(ctx.profile))}
 
-    <section class="card" id="habits"></section>
 
     <section class="card">
       <div class="section-head"><h2 class="card-title"><span class="title-icon nutrition">${icon('nutrition')}</span>${esc(t('nutrition'))}</h2><a class="small" href="#nutrition">${esc(t('details'))}</a></div>
@@ -140,17 +163,28 @@ export async function renderToday() {
 
     <section class="card">
       <h2 class="card-title"><span class="title-icon bolt">${icon('bolt')}</span>${esc(t('quickActions'))}</h2>
-      <div class="quick-grid">
+      <div class="quick-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
         <a class="quick q-meal" href="#nutrition?add=1">${icon('camera')}<span>${esc(t('logMeal'))}</span></a>
         <a class="quick q-week" href="#training">${icon('training')}<span>${esc(t('viewWeek'))}</span></a>
         <button class="quick q-weight" id="q-weight">${icon('scale')}<span>${esc(weighedToday ? t('weighedToday', fmt(lastWeight.value)) : t('recordWeight'))}</span></button>
-        <button class="quick q-water add-water" data-ml="250">${icon('water')}<span>${esc(t('addWater'))}</span></button>
       </div>
       <form id="weight-form" class="inline-form" hidden>
         <input name="w" type="number" inputmode="decimal" step="0.1" min="30" max="300" required placeholder="${esc(t('weightKg'))}" value="${lastWeight ? esc(lastWeight.value) : ''}">
         <button class="btn primary" type="submit">${esc(t('save'))}</button>
       </form>
-    </section>`;
+    </section>
+        ${feedback ? `<a class="card coach-feedback-card" href="#checkin?w=${feedback.week_start}">
+      <h2 class="card-title"><span class="title-icon">${icon('coach')}</span>${esc(t('newCoachFeedback'))}</h2>
+      <p dir="auto">${esc(feedback.coach_feedback.length > 220 ? feedback.coach_feedback.slice(0, 220) + '…' : feedback.coach_feedback)}</p></a>` : ''}
+
+    ${dueWeek ? `<a class="card nudge-card checkin-due" href="#checkin?w=${dueWeek}">
+      <span class="nudge-icon">${icon('coach')}</span>
+      <span class="grow"><b>${esc(t('checkinDueTitle'))}</b><span class="small muted">${esc(t('checkinDueText'))}</span></span>
+      ${icon(document.dir === 'rtl' ? 'chevronL' : 'chevronR')}</a>` : ''}
+
+    <section class="card after-workout" id="after-workout" hidden></section>
+
+    <section class="card" id="habits"></section>`;
 
   bindWorkoutCards(main(), (d) => items.get(d) || []);
   renderHabitsCard(document.getElementById('habits'));
@@ -177,46 +211,30 @@ export async function renderToday() {
   });
 }
 
-/** Sun–Sat strip: one dot per day, coloured by the planned workout's kind; a tick once done. */
-function weekStrip(items, weekStart, today) {
-  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-  return `<div class="week-strip" aria-hidden="true">${days
-    .map((d) => {
-      const list = items.get(d) || [];
-      const first = list[0];
-      const done = list.length && list.every((i) => ['completed', 'skipped'].includes(itemStatus(i))) && list.some((i) => itemStatus(i) === 'completed');
-      const kind = first?.template?.kind || '';
-      return `<div class="wd${d === today ? ' today' : ''}${d < today ? ' past' : ''}">
-          <span class="wd-name">${esc(fmtDate(d, { weekday: 'narrow' }))}</span>
-          <span class="wd-num">${esc(String(+d.slice(8)))}</span>
-          <span class="wd-dot ${kind ? `kind-${esc(kind)}` : 'rest'}${done ? ' done' : ''}">${done ? icon('check') : kind ? icon(KIND_ICON[kind] || 'training') : ''}</span>
-        </div>`;
-    })
-    .join('')}</div>`;
-}
-
 /** Today's watch numbers (latest day that has each) with a 7-day spark. Nothing typed by the athlete. */
-function watchCard(metrics, today) {
+function watchCard(metrics, today, garmin, goal) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
   const rows = [
-    ['steps', 'steps', 'run', (v) => Math.round(v).toLocaleString()],
-    ['resting_hr', 'restingHr', 'watch', (v) => Math.round(v)],
-    ['body_battery', 'bodyBattery', 'bolt', (v) => Math.round(v)],
-  ].map(([metric, label, ic, f]) => {
-    const by = new Map(metrics.filter((m) => m.metric === metric && m.value != null).map((m) => [m.date, Number(m.value)]));
-    const last = [...days].reverse().find((d) => by.has(d));
-    return last ? { metric, label, ic, value: f(by.get(last)), stale: last !== today, spark: sparkBars(days.map((d) => by.get(d)), metric) } : null;
-  }).filter(Boolean);
-  if (!rows.length) return '';
+    ['steps', 'steps'], ['resting_hr', 'restingHr'], ['body_battery', 'bodyBattery']
+  ].map(([metric,label]) => {
+    const by = new Map(metrics.filter(m=>m.metric===metric && m.source==='garmin' && m.value!=null && Number.isFinite(Number(m.value))).map(m=>[m.date,Number(m.value)]));
+    const last = metric==='steps' ? today : [...days].reverse().find(d=>by.has(d));
+    const value = by.get(last);
+    return {metric,label,last,value,spark:sparkBars(days.map(d=>by.get(d)),metric)};
+  });
   return `<section class="card watch-today">
-      <h2 class="card-title"><span class="title-icon run">${icon('watch')}</span>${esc(t('fromWatch'))}</h2>
-      <div class="watch-tiles">${rows.map((r) => `<div class="watch-tile ${r.metric}">
-          <span class="small muted">${esc(t(r.label))}</span>
-          <b>${ltr(esc(String(r.value)))}</b>
-          ${r.spark}
-        </div>`).join('')}</div>
-      <p class="small muted">${esc(t('last7Days'))}</p>
-    </section>`;
+    <h2 class="card-title"><span class="title-icon run">${icon('watch')}</span>${esc(t('fromWatch'))}</h2>
+    <div class="watch-tiles">${rows.map(r=> {
+      const limit = r.metric==='steps'?goal:r.metric==='body_battery'?100:null;
+      const val = r.value==null?'–':Math.round(r.value).toLocaleString('en-US');
+      return `<div class="watch-tile ${r.metric}"><span class="small muted">${esc(t(r.label))}</span>
+      <b>${ltr(esc(val+(limit?' / '+limit.toLocaleString('en-US'): ' BPM')))}</b>
+      ${limit && r.value!=null?`<div style="height:6px;background:#dde3dc;border-radius:5px;overflow:hidden"><span style="display:block;height:100%;background:#206b58;width:${Math.max(0,Math.min(100,r.value/limit*100))}%"></span></div>`:r.metric==='resting_hr'?r.spark:''}
+      ${r.last && r.last!==today?`<span class="small muted">${esc(fmtDate(r.last,{day:'numeric',month:'short'}))}</span>`:''}
+      </div>`;
+    }).join('')}</div>
+    <p class="small muted">Garmin · ${garmin?.last_sync_at?esc(t('lastSync',new Date(garmin.last_sync_at).toLocaleString())):esc(t('noData'))}</p>
+  </section>`;
 }
 
 /** Water as glasses of 250 ml (decorative — the litres are printed above). */
