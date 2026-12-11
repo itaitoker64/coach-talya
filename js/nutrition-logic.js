@@ -33,6 +33,43 @@ export function recipeNutrition(recipe, servings = 1) {
   return { values, pending: false };
 }
 
+// ---------- personal adaptation of a recipe (Stage 08) ----------
+
+/**
+ * A recipe with some ingredient amounts changed by the athlete, for `servings` servings.
+ * `amounts` maps ingredient index → amount for the recipe's own number of servings (recipe.servings).
+ * Nutrition starts from the coach-verified per-serving values and adds the difference of each changed
+ * ingredient from its verified ingredient record; if the base or a changed ingredient has no verified
+ * values, the result is pending — nothing is guessed. The original recipe object is not modified.
+ */
+export function customizeRecipe(recipe, amounts, ingDb) {
+  const per = recipe.servings || 1;
+  const base = recipeNutrition(recipe, 1);
+  let pending = base.pending;
+  const delta = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+  const ingredients = (recipe.ingredients || []).map((ing, i) => {
+    const amt = amounts?.[i];
+    if (amt == null || amt === ing.amount) return { ...ing };
+    const entry = ingDb?.get(ing.ingredient);
+    const unitOk = ing.unit === 'g'; // per_100g is per gram weight; ml or pieces need a verified conversion we do not have
+    const before = unitOk ? ingredientNutrition(entry, (ing.amount || 0) / per, ing.state) : null;
+    const after = unitOk ? ingredientNutrition(entry, amt / per, ing.state) : null;
+    if (!before || !after) pending = true;
+    else for (const k of MACROS) delta[k] += after[k] - before[k];
+    return { ...ing, amount: amt, original: ing.amount };
+  });
+  const changed = ingredients.some((x) => 'original' in x);
+  if (!changed) return { recipe, changed: false, pending: base.pending };
+  const perServing = !pending && base.values
+    ? Object.fromEntries(MACROS.map((k) => [k, Math.max(0, round(base.values[k] + delta[k], 1))]))
+    : null;
+  return {
+    recipe: { ...recipe, ingredients, per_serving: perServing ? { ...perServing, fiber: null } : Object.fromEntries([...MACROS, 'fiber'].map((k) => [k, null])), nutrition_status: perServing ? 'verified' : 'pending' },
+    changed,
+    pending: !perServing,
+  };
+}
+
 // ---------- ingredients: raw / cooked, macros ----------
 
 const valuesFor = (entry, state) => {

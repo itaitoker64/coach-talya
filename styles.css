@@ -931,3 +931,52 @@ input, select, textarea { background: var(--card); }
 .focus-card .eyebrow { color: var(--sage-ink); }
 .focus-card .focus-en { font-size: 18px; margin: 4px 0; }
 .focus-card .focus-he { color: var(--sage-ink); margin: 0; }
+
+/* ---------- Stage 08: Recipes ---------- */
+.rc-title { margin: 0; }
+html[dir="rtl"] .rc-title { text-align: right; }
+.rc-filters { margin: 10px 0 14px; }
+.rc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 330px) { .rc-grid { grid-template-columns: 1fr; } }
+@media (min-width: 700px) { .rc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.rc-card { position: relative; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 8px 8px 12px; }
+.rc-link { display: flex; flex-direction: column; gap: 4px; color: var(--text); text-decoration: none; }
+.rc-name { font-size: 15px; line-height: 1.25; }
+.rc-meta { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+.rc-meta .icon { width: 14px; height: 14px; }
+.rc-ph { display: grid; place-items: center; background: var(--sage); color: var(--sage-ink); border-radius: 12px; }
+.rc-ph .icon { width: 34px; height: 34px; opacity: .7; }
+.rc-ph.thumb { aspect-ratio: 5 / 4; margin-bottom: 4px; }
+.rc-ph.hero { height: 180px; margin-bottom: 12px; }
+.rc-ph.hero .icon { width: 52px; height: 52px; }
+.icon-btn.bm .icon { fill: none; }
+.icon-btn.bm.on { color: var(--accent); }
+.icon-btn.bm.on .icon { fill: currentColor; }
+.rc-card .bm { position: absolute; top: 14px; inset-inline-end: 14px; background: rgba(255, 255, 255, .9); }
+.rc-top { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; }
+.rc-top .icon-btn { background: var(--card); box-shadow: var(--shadow); }
+.rc-head h1 { margin-bottom: 4px; }
+.rc-sub { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rc-sub .icon { width: 15px; height: 15px; }
+.rc-desc { margin: 6px 0 0; }
+.rc-serv { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.rc-facts { background: var(--forest); color: #fff; }
+.rc-facts h2, .rc-facts small, .rc-facts .rc-total, .rc-facts .rc-facts-note { color: #fff; }
+.rc-facts .rc-total { margin: 0 0 10px; opacity: .9; }
+.rc-fact-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.rc-fact { display: flex; flex-direction: column; gap: 1px; background: rgba(255, 255, 255, .1); border-radius: 12px; padding: 10px 4px; }
+.rc-fact b { font-size: 20px; }
+.rc-fact b small { font-size: 13px; font-weight: 600; }
+.rc-fact .rc-per { font-size: 11px; opacity: .85; margin-top: 4px; }
+.rc-facts-note { margin: 10px 0 0; opacity: .95; }
+.rc-ings li { align-items: center; }
+.rc-ings .rc-tick { width: 20px; height: 20px; accent-color: var(--accent); }
+.rc-ings li:has(.rc-tick:checked) .grow { text-decoration: line-through; color: var(--muted); }
+.rc-adj { display: inline-flex; align-items: center; gap: 6px; }
+.rc-adj .icon-btn { width: 32px; height: 32px; background: var(--card-2); }
+.rc-amt { width: 72px; text-align: center; }
+.rc-was { display: block; }
+.actions-card .btn.block + .btn.block, .actions-card #rc-log + .btn.block { margin-top: 10px; }
+.rc-log { margin: 12px 0; padding: 12px; background: var(--card-2); border-radius: 12px; }
+.rc-log h3 { margin: 0; }
+.rc-more { margin-top: 12px; }

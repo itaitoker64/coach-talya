@@ -263,12 +263,12 @@ const REPLIES = {
   check(true, '4 breakfast recipes');
   await page.click('.chip[href="#recipes?f=all"]');
   await page.locator('.recipe-row a', { hasText: 'Israeli Breakfast' }).first().click();
-  await page.locator('#log-it').waitFor();
+  await page.locator('#rc-facts').waitFor();
   check((await page.locator('.pending', { hasText: 'Ingredients coming from the coach' }).count()) === 1, 'recipe without content says ingredients are coming, nothing invented');
-  check((await text('main')).includes('Nutrition pending coach approval'), 'missing nutrition marked pending coach approval');
+  check((await text('main')).includes('pending coach approval'), 'missing nutrition marked pending coach approval');
   await page.goto(base + '/#recipes');
   await page.locator('.recipe-row a', { hasText: 'TEST chicken' }).click();
-  await page.locator('#log-it').waitFor();
+  await page.locator('#rc-facts').waitFor();
   check((await text('.ing-list')).includes('880 g'), 'test recipe shows 880 g chicken for 4 servings');
   await page.click('#sv-plus'); await page.click('#sv-plus');
   await waitText('.ing-list', '1320 g');
@@ -278,7 +278,8 @@ const REPLIES = {
   await page.locator('#fav.on').waitFor();
   check(true, 'recipe marked favorite');
   await page.click('#to-shop');
-  await page.click('#log-it');
+  await page.click('#rc-add-meals'); // Stage 08: amount, meal and date are confirmed first (1 serving, lunch, today)
+  await page.click('#rl-confirm');
   await page.waitForTimeout(200);
   await shot('20-recipe');
 
@@ -546,7 +547,7 @@ const REPLIES = {
   await page.locator('.recipe-row a').first().waitFor();
   check((await text('.recipe-row a')).match(/[\u0590-\u05FF]/) != null, 'recipe names in Hebrew');
   await page.locator('.recipe-row a', { hasText: 'בדיקה' }).click();
-  await page.locator('#log-it').waitFor();
+  await page.locator('#rc-facts').waitFor();
   check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), 'no horizontal overflow (recipe card)');
   await shot('20b-recipe-he');
   await page.goto(base + '/#training?wk=1');

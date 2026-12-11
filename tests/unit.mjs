@@ -654,6 +654,27 @@ test('nutrition label: kJ only is converted, an unreadable value keeps the label
   assert.equal(F.labelValues({ basis: 'per pack', energy_kcal: 1, protein_g: 1, carbs_total_g: 1, fat_total_g: 1 }).complete, false, 'unknown basis is incomplete');
 });
 
+test('customize a recipe: verified records only, original untouched, nothing changed returns the recipe itself', () => {
+  const db = new Map([
+    ['chicken-breast', { key: 'chicken-breast', status: 'verified', per_100g: { raw: { calories: 120, protein: 22.5, carbs: 0, fat: 2.62 } } }],
+    ['mystery', { key: 'mystery', status: 'pending', per_100g: { raw: { calories: 100, protein: 1, carbs: 1, fat: 1 } } }],
+  ]);
+  const r = { servings: 4, nutrition_status: 'verified', per_serving: { calories: 600, protein: 55, carbs: 85, fat: 8, fiber: 2 },
+    ingredients: [{ ingredient: 'chicken-breast', amount: 880, unit: 'g', state: 'raw' }, { ingredient: 'mystery', amount: 100, unit: 'g', state: 'raw' },
+      { ingredient: 'chicken-breast', amount: 2, unit: 'tbsp', state: 'raw' }] };
+  const same = N.customizeRecipe(r, {}, db);
+  assert.equal(same.recipe, r); assert.equal(same.changed, false);
+  const c = N.customizeRecipe(r, { 0: 1040 }, db); // +160 g for 4 servings = +40 g a serving
+  assert.equal(c.changed, true); assert.equal(c.pending, false);
+  assert.equal(c.recipe.per_serving.calories, 648); assert.equal(c.recipe.per_serving.protein, 64);
+  assert.equal(c.recipe.ingredients[0].original, 880);
+  assert.equal(r.ingredients[0].amount, 880); assert.equal(r.per_serving.calories, 600);
+  assert.equal(N.customizeRecipe(r, { 1: 150 }, db).pending, true, 'an unverified ingredient record → pending');
+  assert.equal(N.customizeRecipe(r, { 2: 3 }, db).pending, true, 'tbsp has no verified conversion → pending');
+  const pend = N.customizeRecipe({ ...r, nutrition_status: 'pending' }, { 0: 1040 }, db);
+  assert.equal(pend.pending, true); assert.equal(pend.recipe.per_serving.calories, null);
+});
+
 test('weekly nutrition focus: approved order by program week, nothing when the week is unknown', () => {
   const lines = Array.from({ length: 12 }, (_, i) => F.focusFor(i + 1).en);
   assert.deepEqual(lines.slice(0, 3), ['Better awareness. Better choices. Lasting habits.', "Today's awareness is tomorrow's independence.", 'Track to understand, not to restrict.']);

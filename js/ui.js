@@ -181,6 +181,8 @@ const ICONS = {
   'chevron-right': '<path d="M9 18l6-6-6-6"/>',
   undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
   leaf: '<path d="M5 21c0-9 5-15 15-16-1 10-7 15-15 16zM5 21l7-7"/>',
+  bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  minus: '<path d="M5 12h14"/>',
 };
 export const icon = (name) =>
   `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;

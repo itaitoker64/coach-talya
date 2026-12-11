@@ -4,20 +4,14 @@ import { ctx } from '../ctx.js';
 import { isoDate } from '../state.js';
 import { t } from '../i18n.js';
 import { main, esc, icon, toast, num, numOrNull, statusChip, ltr } from '../ui.js';
-import { syncRecipes, loadIngredients, loadImageCredits, lx } from '../content.js';
-import { scaleRecipe, recipeNutrition, shoppingAdds, mergeShopping } from '../nutrition-logic.js';
+import { canEditProgram } from '../ctx.js';
+import * as F from '../food-log.js';
+import { syncRecipes, loadIngredients, lx } from '../content.js';
+import { recipeNutrition, shoppingAdds, mergeShopping, customizeRecipe, roundAmount } from '../nutrition-logic.js';
 import { subNav, SLOTS } from './nutrition.js';
 
 export const CATEGORIES = ['breakfast', 'lunch', 'dinner', 'snack', 'performance_fuel'];
 export const STATES = ['raw', 'cooked', 'dry', 'as_sold'];
-
-/** Attribution for a reference photo from the content file (recipes.json `image_credit`), matched by the image URL,
- *  so a photo the athlete replaced never carries someone else's credit. */
-const photoCredit = (credits, r) => {
-  const p = credits.get(r.image);
-  return p ? `<small class="muted photo-credit">${esc(t('photoCredit'))}: <a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">${esc(p.author)}</a> · <a href="${esc(p.license)}" target="_blank" rel="noopener noreferrer">${esc(p.label)}</a></small>` : '';
-};
-const pendingChip = () => `<span class="status-chip pending">${esc(t('nutritionPending'))}</span>`;
 
 /** "650 kcal · P 55 · C 70 · F 15" or the pending label. */
 export function nutritionLine(n) {
@@ -56,135 +50,241 @@ export async function addToShopping(entries) {
   return adds.length;
 }
 
-// ---------- list ----------
+// ---------- list (Stage 08: Recipe Library) ----------
+
+/** Library filters → recipe categories. Performance fuel sits under Snacks; "All" shows everything. */
+export const FILTERS = { all: null, breakfast: ['breakfast'], main: ['lunch', 'dinner'], snacks: ['snack', 'performance_fuel'] };
+const placeholder = (r, cls) => `<div class="rc-ph ${cls}" role="img" aria-label="${esc(t('rc').placeholder)}">${icon('nutrition')}</div>`;
+const isVersion = (r) => !!r.variant_of;
 
 export async function renderRecipes(params) {
+  const rc = t('rc');
   const recipes = await loadRecipes();
-  const filter = params.get('f') || 'all';
-  const q = (params.get('q') || '').toLowerCase();
+  const filter = FILTERS[params.get('f')] !== undefined ? params.get('f') : 'all';
+  const q = (params.get('q') || '').trim().toLowerCase();
   const shown = recipes
-    .filter((r) => filter === 'all' || (filter === 'fav' ? r.favorite : r.category === filter))
+    .filter((r) => !FILTERS[filter] || FILTERS[filter].includes(r.category))
     .filter((r) => !q || `${r.name} ${r.name_he}`.toLowerCase().includes(q))
     .sort((a, b) => Number(b.favorite) - Number(a.favorite) || CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) || lx(a, 'name').localeCompare(lx(b, 'name')));
 
   main().innerHTML = `
     ${subNav('recipes')}
-    <header class="page-head row-head"><h1>${esc(t('recipes'))}</h1>
-      <a class="btn small secondary" href="#recipe-edit?id=new">${icon('plus')} ${esc(t('newRecipe'))}</a></header>
-    <div class="chips scroll-x">${['all', 'fav', ...CATEGORIES].map((f) => `<a class="chip ${f === filter ? 'on' : ''}" href="#recipes?f=${f}">${
-      f === 'fav' ? icon('star') + ' ' : ''}${esc(f === 'all' ? t('all') : f === 'fav' ? t('favorites') : t('categories')[f])}</a>`).join('')}</div>
-    <input class="search" id="r-search" type="search" placeholder="${esc(t('searchRecipes'))}" value="${esc(params.get('q') || '')}">
-    <div class="recipe-list">${shown.map((r) => {
+    <header class="page-head"><h1 dir="ltr" class="rc-title">${esc(rc.library)}</h1></header>
+    <input class="search" id="r-search" type="search" placeholder="${esc(rc.search)}" value="${esc(params.get('q') || '')}">
+    <div class="chips scroll-x rc-filters">${Object.keys(FILTERS).map((f) => `<a class="chip ${f === filter ? 'on' : ''}" data-f="${f}" href="#recipes?f=${f}${q ? `&q=${encodeURIComponent(q)}` : ''}">${esc(rc.filters[f])}</a>`).join('')}</div>
+    <div class="rc-grid">${shown.map((r) => {
       const n = recipeNutrition(r, 1);
-      return `<div class="recipe-row" data-id="${r.id}">
-        <a class="grow" href="#recipe?id=${r.id}">
-          ${r.image ? `<img class="recipe-thumb" src="${esc(r.image)}" alt="${esc(lx(r, 'name'))}" loading="lazy" onerror="this.hidden=true">` : ''}
-          <b>${esc(lx(r, 'name'))}</b>
-          <div class="small muted">${esc(t('categories')[r.category])}${r.meal_prep && r.category !== 'lunch' ? ` · ${esc(t('mealPrepOk'))}` : ''}${r.prep_min ? ` · <bdi>${esc(t('minN', r.prep_min))}</bdi>` : ''}</div>
-          <div class="small">${n.pending ? pendingChip() : nutritionLine(n)} ${r.ingredients.length ? '' : `<span class="status-chip missing">${esc(t('ingredientsComing'))}</span>`}</div>
+      return `<div class="rc-card recipe-row" data-id="${r.id}">
+        <a class="rc-link" href="#recipe?id=${r.id}">
+          ${placeholder(r, 'thumb')}
+          <b class="rc-name">${esc(lx(r, 'name'))}</b>
+          ${isVersion(r) ? `<span class="state-chip">${esc(rc.myVersion)}</span>` : ''}
+          <span class="rc-meta small">${r.prep_min != null ? `${icon('clock')} ${ltr(r.prep_min)} ${esc(rc.min('').trim())}` : `${icon('clock')} –`}</span>
+          <span class="rc-meta small rc-macros">${n.values
+            ? `${ltr(Math.round(n.values.calories))} ${esc(rc.kcal)} · ${ltr(Math.round(n.values.protein))} ${esc(t('rc').g)} ${esc(rc.protein)}`
+            : `<span class="status-chip pending">${esc(rc.pending)}</span>`}</span>
         </a>
-        <button class="icon-btn fav ${r.favorite ? 'on' : ''}" aria-label="${esc(t('favorite'))}" aria-pressed="${r.favorite}">${icon('star')}</button>
+        <button class="icon-btn bm fav ${r.favorite ? 'on' : ''}" aria-label="${esc(rc.bookmark)}" aria-pressed="${r.favorite}">${icon('bookmark')}</button>
       </div>`;
-    }).join('') || `<p class="muted">${esc(t('noRecipes'))}</p>`}</div>`;
+    }).join('') || `<p class="muted">${esc(rc.none)}</p>`}</div>`;
 
-  document.getElementById('r-search').addEventListener('change', (e) => {
-    location.hash = `#recipes?f=${filter}&q=${encodeURIComponent(e.target.value.trim())}`;
+  const search = document.getElementById('r-search');
+  search.addEventListener('change', () => {
+    location.hash = `#recipes?f=${filter}&q=${encodeURIComponent(search.value.trim())}`;
   });
-  main().querySelectorAll('.recipe-row .fav').forEach((b) =>
+  main().querySelectorAll('.rc-card .bm').forEach((b) =>
     b.addEventListener('click', async () => {
-      const r = recipes.find((x) => x.id === b.closest('.recipe-row').dataset.id);
+      const r = recipes.find((x) => x.id === b.closest('.rc-card').dataset.id);
       await data.save('recipes', { ...r, favorite: !r.favorite });
       ctx.rerender();
     }),
   );
 }
 
-// ---------- recipe card ----------
+// ---------- recipe detail ----------
+
+/** Nutrition Facts card body: total for the chosen servings and per serving. */
+function factsCard(n, per, servings, note) {
+  const rc = t('rc');
+  const cell = (k, label, unit) => `<div class="rc-fact"><small>${esc(label)}</small><b>${n.values ? ltr(Math.round(n.values[k])) : '–'}${unit && n.values ? ` <small>${esc(unit)}</small>` : ''}</b>
+    <small class="rc-per">${per.values ? `${ltr(Math.round(per.values[k]))} ${esc(unit || rc.kcal)} ${esc(rc.perServing)}` : ''}</small></div>`;
+  return `<section class="card rc-facts" id="rc-facts">
+    <h2 dir="ltr">${esc(rc.facts)}</h2>
+    <p class="small rc-total">${esc(rc.totalFor(servings))}</p>
+    <div class="rc-fact-grid">${cell('calories', rc.calories, '')}${cell('protein', rc.proteinL, t('rc').g)}${cell('carbs', rc.carbs, t('rc').g)}${cell('fat', rc.fats, t('rc').g)}</div>
+    ${note ? `<p class="small rc-facts-note">${esc(note)}</p>` : ''}
+  </section>`;
+}
+
+const unitLabel = (unit) => ({ g: t('rc').g, ml: t('rc').ml })[unit] || unit || '';
+const fmtAmount = (amount, unit) => (amount == null ? '' : `${roundAmount(amount, unit)}${unit ? ' ' + unitLabel(unit) : ''}`);
+/** Number kept left-to-right, unit outside it so a Hebrew unit is not reversed. */
+const amountHtml = (amount, unit) => (amount == null ? '' : `${ltr(roundAmount(amount, unit))}${unit ? ' ' + esc(unitLabel(unit)) : ''}`);
 
 export async function renderRecipe(params) {
-  const [r, credits] = await Promise.all([data.get('recipes', params.get('id')), loadImageCredits().catch(() => new Map())]);
-  if (!r) return void (location.hash = '#recipes');
-  let servings = num(params.get('n')) || r.servings;
+  const rc = t('rc');
+  const [orig, { db }] = await Promise.all([data.get('recipes', params.get('id')), loadIngredients()]);
+  if (!orig) return void (location.hash = '#recipes');
+  let r = orig;
+  let servings = num(params.get('n')) || orig.servings || 1;
+  let editing = false;
+  let amounts = {}; // ingredient index → amount for orig.servings (the recipe's own servings)
+  const ticked = new Set(); // ingredient checklist, this visit only
   const stateLabel = (s) => (s ? t('states')[s] || s : '');
+  const scaleTo = (amt) => (amt == null ? null : (amt * servings) / (orig.servings || 1));
+  const stepFor = (unit) => (unit === 'g' || unit === 'ml' ? 10 : 0.5);
 
   const draw = () => {
-    const ings = scaleRecipe(r, servings);
-    const n = recipeNutrition(r, servings);
-    const per = recipeNutrition(r, 1);
-    const steps = lx(r, 'steps');
+    const custom = customizeRecipe(orig, amounts, db);
+    const cur = custom.recipe;
+    const n = recipeNutrition(cur, servings);
+    const per = recipeNutrition(cur, 1);
+    const note = custom.changed ? (custom.pending && !recipeNutrition(orig, 1).pending ? rc.factsChanged : n.pending ? rc.factsPending : rc.customizedNote) : (n.pending ? rc.factsPending : '');
+    const steps = lx(orig, 'steps');
+    const ings = cur.ingredients || [];
+    const desc = orig.description_he || orig.description;
     main().innerHTML = `
       ${subNav('recipes')}
-      <header class="page-head">
-        <a class="back" href="#recipes">${icon(document.dir === 'rtl' ? 'chevronR' : 'chevronL')} ${esc(t('recipes'))}</a>
-        <p class="eyebrow">${esc(t('categories')[r.category])}</p>
-        <div class="row-head"><h1>${esc(lx(r, 'name'))} ${statusChip(r.status)}</h1>
-          <button class="icon-btn fav ${r.favorite ? 'on' : ''}" id="fav" aria-label="${esc(t('favorite'))}" aria-pressed="${r.favorite}">${icon('star')}</button></div>
-        ${lx(r, 'description') ? `<p class="muted">${esc(lx(r, 'description'))}</p>` : ''}
+      <div class="rc-top">
+        <a class="icon-btn rc-back" href="#recipes" aria-label="${esc(rc.back)}">${icon(document.dir === 'rtl' ? 'chevronR' : 'chevronL')}</a>
+        <button class="icon-btn bm ${orig.favorite ? 'on' : ''}" id="fav" aria-label="${esc(rc.bookmark)}" aria-pressed="${orig.favorite}">${icon('bookmark')}</button>
+      </div>
+      ${placeholder(orig, 'hero')}
+      <header class="page-head rc-head">
+        <h1>${esc(lx(orig, 'name'))} ${statusChip(orig.status)}</h1>
+        <p class="small muted rc-sub">${icon('clock')} ${orig.prep_min != null ? `${ltr(orig.prep_min)} ${esc(rc.min('').trim())}` : '–'}${orig.difficulty ? ` · ${esc(rc.difficulty)}: ${esc(orig.difficulty)}` : ''}${isVersion(orig) ? ` · <span class="state-chip">${esc(rc.myVersion)}</span>` : ''}</p>
+        ${desc ? `<p class="rc-desc" dir="${orig.description_he ? 'rtl' : 'auto'}">${esc(desc)}</p>` : ''}
       </header>
-      ${r.image ? `<img class="recipe-img" src="${esc(r.image)}" alt="${esc(lx(r, 'name'))}" onerror="this.hidden=true">${photoCredit(credits, r)}` : ''}
+      <section class="card rc-serv">
+        <span>${esc(rc.servings)}</span>
+        <div class="stepper"><button class="icon-btn" id="sv-minus" aria-label="−">${icon('minus')}</button>
+          <b id="sv-n">${ltr(servings)}</b>
+          <button class="icon-btn" id="sv-plus" aria-label="+">${icon('plus')}</button></div>
+      </section>
+      ${factsCard(n, per, servings, note)}
       <section class="card">
-        <div class="meta-grid">
-          <div>${icon('clock')}<small>${esc(t('activePrep'))}</small><b>${r.prep_min != null ? esc(t('minN', r.prep_min)) : '–'}</b></div>
-          <div>${icon('clock')}<small>${esc(t('totalCook'))}</small><b>${r.cook_min != null ? esc(t('minN', r.cook_min)) : '–'}</b></div>
-          <div>${icon('box')}<small>${esc(t('mealPrep'))}</small><b>${esc(r.meal_prep == null ? '–' : r.meal_prep ? t('yes') : t('no'))}</b></div>
-          <div>${icon('box')}<small>${esc(t('freezer'))}</small><b>${esc(r.freezer_ok == null ? '–' : r.freezer_ok ? (r.freezer_months ? t('upToMonths', r.freezer_months) : t('yes')) : t('no'))}</b></div>
-        </div>
+        <div class="section-head"><h2>${esc(rc.ingredients)}</h2>
+          ${ings.length ? `<button class="btn small ${editing ? 'primary' : 'secondary'}" id="rc-customize">${esc(editing ? rc.done : rc.customize)}</button>` : ''}</div>
+        ${editing ? `<p class="small muted">${esc(rc.customHint)}</p>` : ''}
+        ${ings.length ? `<ul class="ing-list rc-ings">${ings.map((ing, i) => {
+          const shown = scaleTo(ing.amount);
+          const was = 'original' in ing ? fmtAmount(scaleTo(ing.original), ing.unit) : '';
+          return `<li class="${'original' in ing ? 'adjusted' : ''}" data-i="${i}">
+            ${editing ? '' : `<input type="checkbox" class="rc-tick" aria-label="${esc(lx(ing, 'name'))}" ${ticked.has(i) ? 'checked' : ''}>`}
+            <span class="grow">${esc(lx(ing, 'name'))}${ing.state ? ` <span class="state-chip">${esc(stateLabel(ing.state))}</span>` : ''}
+              ${was ? `<small class="muted rc-was">${esc(rc.was(was))}</small>` : ''}</span>
+            ${editing && ing.amount != null ? `<span class="rc-adj">
+                <button class="icon-btn rc-dec" aria-label="−">${icon('minus')}</button>
+                <input class="rc-amt" type="number" inputmode="decimal" min="0" step="any" value="${esc(roundAmount(shown, ing.unit))}" aria-label="${esc(lx(ing, 'name'))}">
+                <span class="small">${esc(unitLabel(ing.unit))}</span>
+                <button class="icon-btn rc-inc" aria-label="+">${icon('plus')}</button></span>`
+              : `<b>${amountHtml(shown, ing.unit)}</b>`}
+          </li>`;
+        }).join('')}</ul>
+        ${editing ? `<div class="row-actions"><button class="btn secondary" id="rc-reset" ${custom.changed ? '' : 'disabled'}>${icon('undo')} ${esc(rc.reset)}</button></div>` : ''}`
+          : `<p class="pending">${esc(rc.ingredientsPending)}</p>`}
       </section>
       <section class="card">
-        <div class="section-head"><h2>${esc(t('ingredients'))}</h2>
-          <div class="stepper"><button class="icon-btn" id="sv-minus" aria-label="−">−</button>
-            <span>${ltr(servings)} ${esc(t('servingsWord'))}</span>
-            <button class="icon-btn" id="sv-plus" aria-label="+">+</button></div></div>
-        ${servings !== r.servings ? `<p class="small muted">${esc(t('scaledFrom', r.servings))}</p>` : ''}
-        ${ings.length ? `<ul class="ing-list">${ings.map((ing) => `<li>
-            <span class="grow">${esc(lx(ing, 'name'))}${ing.state ? ` <span class="state-chip">${esc(stateLabel(ing.state))}</span>` : ''}${ing.carb_portion ? ` <span class="state-chip carb">${esc(t('carbPortion'))}</span>` : ''}
-            ${(ing.substitutes || []).length ? `<small class="muted subs">${esc(t('orSub'))} ${ing.substitutes.map((s) => esc(`${lx(s, 'name')}${s.amount != null ? ` ${s.amount} ${s.unit || ''}` : ''}`)).join(', ')}</small>` : ''}</span>
-            <b>${ltr(esc(amountText(ing)))}</b></li>`).join('')}</ul>`
-          : `<p class="pending">${esc(t('ingredientsComing'))}</p>`}
-      </section>
-      <section class="card">
-        <h2>${esc(t('nutrition'))} ${n.pending ? pendingChip() : ''}</h2>
-        ${n.pending ? `<p class="muted small">${esc(t('nutritionPendingNote'))}</p>` : `
-          <p><b>${esc(t('perServing'))}:</b> ${nutritionLine(per)}</p>
-          <p><b>${esc(t('totalFor', servings))}:</b> ${nutritionLine(n)}</p>`}
-      </section>
-      <section class="card">
-        <h2>${esc(t('preparation'))}</h2>
-        ${steps.length ? `<ol class="steps">${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : `<p class="pending">${esc(t('stepsComing'))}</p>`}
-        ${lx(r, 'storage') ? `<p><b>${esc(t('storage'))}:</b> ${esc(lx(r, 'storage'))}</p>` : ''}
-        ${r.fridge_days ? `<p class="small">${esc(t('fridgeDays', r.fridge_days))}</p>` : ''}
-        ${lx(r, 'freezing') ? `<p><b>${esc(t('freezing'))}:</b> ${esc(lx(r, 'freezing'))}</p>` : ''}
+        <h2>${esc(rc.preparation)}</h2>
+        ${steps.length ? `<ol class="steps">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : `<p class="pending">${esc(rc.stepsPending)}</p>`}
+        ${lx(orig, 'storage') ? `<p><b>${esc(rc.storage)}:</b> ${esc(lx(orig, 'storage'))}</p>` : ''}
+        ${orig.fridge_days ? `<p class="small">${esc(t('fridgeDays', orig.fridge_days))}</p>` : ''}
+        ${lx(orig, 'freezing') ? `<p><b>${esc(t('freezing'))}:</b> ${esc(lx(orig, 'freezing'))}</p>` : ''}
       </section>
       <section class="card actions-card">
-        <div class="inline-form">
-          <select id="log-slot">${SLOTS.map((s) => `<option value="${s}" ${s === slotFor(r.category) ? 'selected' : ''}>${esc(t('slots')[s])}</option>`).join('')}</select>
-          <button class="btn primary" id="log-it">${icon('plus')} ${esc(t('addToToday'))}</button>
+        <button class="btn primary block" id="rc-add-meals">${icon('plus')} ${esc(rc.addMeals)}</button>
+        <div id="rc-log" hidden></div>
+        <button class="btn secondary block" id="to-shop" ${ings.length ? '' : 'disabled'}>${icon('cart')} ${esc(rc.addShopping)}</button>
+        ${custom.changed ? `<button class="btn secondary block" id="rc-save-version">${icon('check')} ${esc(rc.saveVersion)}</button>` : ''}
+        <div class="row-actions rc-more">
+          <a class="btn small secondary" href="#meal-prep?r=${orig.id}&n=${servings}">${icon('box')} ${esc(rc.mealPrep)}</a>
+          ${ings.some((i) => i.carb_portion) ? `<a class="btn small secondary" href="#tools?t=adjust&r=${orig.id}">${icon('bolt')} ${esc(rc.fuelAdjust)}</a>` : ''}
+          ${canEditProgram() && !isVersion(orig) ? `<a class="btn small secondary" id="rc-edit" href="#recipe-edit?id=${orig.id}">${icon('edit')} ${esc(rc.edit)}</a>` : ''}
         </div>
-        <p class="small muted">${esc(t('logsOneServing'))}</p>
-        <div class="row-actions">
-          <button class="btn secondary" id="to-shop" ${ings.length ? '' : 'disabled'}>${icon('cart')} ${esc(t('addToShopping'))}</button>
-          <a class="btn secondary" href="#meal-prep?r=${r.id}&n=${servings}">${icon('box')} ${esc(t('mealPrep'))}</a>
-          ${ings.some((i) => i.carb_portion) ? `<a class="btn secondary" href="#tools?t=adjust&r=${r.id}">${icon('bolt')} ${esc(t('fuelAdjust'))}</a>` : ''}
-          <a class="btn secondary" href="#recipe-edit?id=${r.id}">${icon('edit')} ${esc(t('edit'))}</a>
-        </div>
-        ${r.template_key && r.edited ? `<p class="small muted">${esc(t('editedNote'))}</p>` : ''}
+        ${orig.template_key && orig.edited ? `<p class="small muted">${esc(t('editedNote'))}</p>` : ''}
       </section>`;
 
-    document.getElementById('sv-minus').addEventListener('click', () => { servings = Math.max(1, servings - 1); draw(); });
-    document.getElementById('sv-plus').addEventListener('click', () => { servings += 1; draw(); });
-    document.getElementById('fav').addEventListener('click', async () => {
-      Object.assign(r, await data.save('recipes', { ...r, favorite: !r.favorite }));
+    r = cur;
+    const $ = (id) => document.getElementById(id);
+    $('sv-minus').addEventListener('click', () => { servings = Math.max(1, servings - 1); draw(); });
+    $('sv-plus').addEventListener('click', () => { servings += 1; draw(); });
+    $('fav').addEventListener('click', async () => {
+      Object.assign(orig, await data.save('recipes', { ...orig, favorite: !orig.favorite }));
       draw();
     });
-    document.getElementById('log-it').addEventListener('click', async () => {
-      await logRecipe(r, 1, document.getElementById('log-slot').value);
-      toast(t('loggedToToday'));
+    $('rc-customize')?.addEventListener('click', () => { editing = !editing; draw(); });
+    $('rc-reset')?.addEventListener('click', () => { amounts = {}; draw(); });
+    main().querySelectorAll('.rc-tick').forEach((c) => c.addEventListener('change', () => {
+      const i = +c.closest('li').dataset.i;
+      if (c.checked) ticked.add(i); else ticked.delete(i);
+    }));
+    const setShown = (i, shownAmt) => {
+      const ing = orig.ingredients[i];
+      const v = Math.max(0, shownAmt) * (orig.servings || 1) / servings;
+      if (Math.abs(v - ing.amount) < 1e-9) delete amounts[i]; else amounts[i] = v;
+      draw();
+    };
+    main().querySelectorAll('.rc-ings li').forEach((li) => {
+      const i = +li.dataset.i;
+      const ing = cur.ingredients[i];
+      li.querySelector('.rc-dec')?.addEventListener('click', () => setShown(i, scaleTo(ing.amount) - stepFor(ing.unit)));
+      li.querySelector('.rc-inc')?.addEventListener('click', () => setShown(i, scaleTo(ing.amount) + stepFor(ing.unit)));
+      li.querySelector('.rc-amt')?.addEventListener('change', (e) => {
+        const v = F.parseValue(e.target.value);
+        if (v == null) return void draw();
+        setShown(i, v);
+      });
     });
-    document.getElementById('to-shop').addEventListener('click', async () => {
-      await addToShopping([{ recipe: r, servings }]);
-      toast(t('addedToShopping'));
+    $('to-shop').addEventListener('click', async () => {
+      await addToShopping([{ recipe: cur, servings }]);
+      toast(rc.addedShopping);
+    });
+    $('rc-add-meals').addEventListener('click', () => openLog(cur));
+    $('rc-save-version')?.addEventListener('click', async () => {
+      const copy = {
+        ...cur, id: data.newId(), template_key: '', content_version: '', edited: true, variant_of: orig.id, favorite: false, archived: false,
+        status: 'provisional', name: (orig.name || '') + ' (my version)', name_he: orig.name_he ? orig.name_he + ' (הגרסה שלי)' : '',
+        ingredients: cur.ingredients.map(({ original, ...ing }) => ing),
+      };
+      delete copy.created_at; delete copy.updated_at;
+      const saved = await data.save('recipes', copy);
+      toast(rc.versionSaved);
+      location.hash = `#recipe?id=${saved.id}`;
     });
   };
+
+  /** Asks amount, meal and date before anything is logged. */
+  function openLog(recipe) {
+    const box = document.getElementById('rc-log');
+    const today = isoDate();
+    box.hidden = false;
+    box.innerHTML = `<form id="rc-log-form" class="stack rc-log">
+      <h3>${esc(rc.logTitle)}</h3>
+      <label class="field"><span>${esc(rc.logAmount)}</span><input id="rl-amount" type="number" inputmode="decimal" min="0" step="0.25" value="1"></label>
+      <label class="field"><span>${esc(rc.logMeal)}</span><select id="rl-meal">${SLOTS.map((x) => `<option value="${x}" ${x === slotFor(recipe.category) ? 'selected' : ''}>${esc(t('nt').rows[x])}</option>`).join('')}</select></label>
+      <label class="field"><span>${esc(rc.logDate)}</span><input id="rl-date" type="date" value="${today}" max="${today}"></label>
+      <p class="small muted" id="rl-sum"></p>
+      <div class="row-actions"><button type="button" class="btn secondary" id="rl-cancel">${esc(rc.cancel)}</button>
+        <button class="btn primary" id="rl-confirm">${esc(rc.logConfirm)}</button></div>
+    </form>`;
+    const sum = () => {
+      const a = F.parseValue(document.getElementById('rl-amount').value);
+      const n = a ? recipeNutrition(recipe, a) : null;
+      document.getElementById('rl-sum').innerHTML = n?.values ? `${ltr(Math.round(n.values.calories))} ${esc(rc.kcal)} · ${ltr(Math.round(n.values.protein))} ${esc(t('rc').g)} ${esc(rc.protein)}` : n ? esc(rc.pending) : '';
+    };
+    sum();
+    document.getElementById('rl-amount').addEventListener('input', sum);
+    document.getElementById('rl-cancel').addEventListener('click', () => { box.hidden = true; box.innerHTML = ''; });
+    document.getElementById('rc-log-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const a = F.parseValue(document.getElementById('rl-amount').value);
+      const date = document.getElementById('rl-date').value || today;
+      if (!a) return void toast(rc.badAmount);
+      await logRecipe(recipe, a, document.getElementById('rl-meal').value, date);
+      box.hidden = true; box.innerHTML = '';
+      toast(rc.logged);
+    });
+  }
   draw();
 }
 
@@ -194,6 +294,8 @@ const slotFor = (cat) => ({ breakfast: 'breakfast', lunch: 'lunch', dinner: 'din
 
 export async function renderRecipeEdit(params) {
   const id = params.get('id');
+  // Stage 08: no recipe-from-scratch in the pilot, and only whoever edits the program edits a recipe.
+  if (id === 'new' || !canEditProgram()) return void (location.hash = id && id !== 'new' ? `#recipe?id=${id}` : '#recipes');
   const { db } = await loadIngredients();
   const r = id === 'new'
     ? { id: data.newId(), template_key: '', content_version: '', edited: true, category: 'lunch', name: '', name_he: '', description: '', description_he: '',

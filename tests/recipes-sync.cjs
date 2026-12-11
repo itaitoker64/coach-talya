@@ -90,13 +90,15 @@ function serve() {
   const st = await page.evaluate(async () => (await import('/js/ctx.js')).ctx.profile.settings.content.recipes);
   check(st === NEW.version, 'the profile remembers the synced version, so the next open does not sync again');
 
-  // 4) on screen: the starred recipe with its photo credit, the edited one with the "you edited this" note
+  // 4) on screen (Stage 08): no reference photos are shown — they are unverified, a neutral placeholder stands in —
+  // the starred recipe is bookmarked and the edited one keeps the "you edited this" note
   await page.goto(base + `/#recipe?id=${now(favKey).id}`);
-  await page.locator('.photo-credit').waitFor();
-  check((await page.locator('.photo-credit').textContent()).includes(file(favKey).image_credit.author), 'the photo credit names the photographer from the content file');
+  await page.locator('#rc-facts').waitFor();
+  check((await page.locator('main img').count()) === 0 && (await page.locator('.rc-ph.hero').count()) === 1, 'the photo from the content file is kept in the data but not shown (unverified)');
+  check((await page.locator('#fav.on').count()) === 1, 'the starred recipe shows as bookmarked');
   await page.goto(base + `/#recipe?id=${ed.id}`);
-  await page.locator('h1, h2', { hasText: 'My own version' }).first().waitFor();
-  check((await page.locator('.photo-credit').count()) === 0, 'the edited recipe shows no photo or credit it never had');
+  await page.locator('h1', { hasText: 'My own version' }).first().waitFor();
+  check((await page.locator('.actions-card', { hasText: 'You edited this recipe' }).count()) === 1, "the edited recipe keeps the 'you edited this' note");
 
   check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   console.log(`\n${passed} recipe-sync checks passed`);
