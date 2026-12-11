@@ -231,6 +231,20 @@ for (const [i, o] of (v.overrides || []).entries()) {
   }
 }
 
+// fuel-learn.json (Stage 10): every reference used exists and is https; only approved topics have guides; no supplement
+// content in Fuel Strategy (spec §7).
+const flDoc = load('fuel-learn.json');
+header('fuel-learn.json', flDoc, 'coach-talya/fuel-learn@1');
+uniqueKeys('fuel-learn.json', flDoc.fuel_strategy.types);
+for (const [k, r] of Object.entries(flDoc.references)) if (!/^https:\/\//.test(r.url || '')) bad('fuel-learn.json', `reference ${k} has no https link`);
+const flRefs = [...flDoc.fuel_strategy.types.flatMap((x) => x.refs), ...Object.values(flDoc.knowledge.guides).flatMap((g) => g.refs)];
+for (const k of flRefs) if (!flDoc.references[k]) bad('fuel-learn.json', `reference "${k}" is used but not defined`);
+for (const k of Object.keys(flDoc.knowledge.guides)) {
+  const topic = flDoc.knowledge.topics.find((x) => x.key === k);
+  if (!topic || topic.status !== 'approved') bad('fuel-learn.json', `guide "${k}" is not an approved topic`);
+}
+if (/supplement|creatine|caffeine|תוסף|קריאטין|קפאין/i.test(JSON.stringify(flDoc.fuel_strategy))) bad('fuel-learn.json', 'Fuel Strategy mentions supplements');
+
 // supabase/setup_all.sql must contain every migration, verbatim and in order (it is what the user pastes).
 {
   const { readdirSync } = await import('node:fs');

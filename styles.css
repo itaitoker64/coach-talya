@@ -1016,3 +1016,62 @@ html[dir="rtl"] .rc-title { text-align: right; }
 .list-card .section-head > a { text-decoration: none; color: inherit; }
 .list-card .l-title { color: var(--accent); }
 #shop-add input:first-child { flex: 2; min-width: 0; }
+
+/* ---------- Stage 10: Fuel & Learn ---------- */
+:root { --butter: #F0E6AC; --butter-ink: #605A36; }
+.fl-area { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+.fl-area h2 { margin: 0 0 2px; }
+.fl-area p { margin: 0; }
+.fl-area > svg:last-child { flex: none; width: 20px; height: 20px; color: var(--muted); }
+.fl-head { background: var(--forest); color: #fff; }
+.fl-head .eyebrow { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.fl-head h2 { margin: 6px 0 2px; font-size: 22px; color: #fff; }
+.fl-head .fl-he-name, .fl-head p { margin: 0; color: rgba(255, 255, 255, 0.9); }
+.fl-focus, .fl-take { background: var(--butter); color: var(--butter-ink); }
+.fl-focus .eyebrow, .fl-take .eyebrow { background: rgba(96, 90, 54, 0.12); color: var(--butter-ink); }
+.fl-focus h2 { margin: 6px 0; font-size: 20px; color: var(--butter-ink); }
+.fl-why { background: var(--sage); color: var(--deep-ink); }
+.fl-why h2 { color: var(--sage-ink); }
+.fl-list, .fl-check { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
+.fl-check { list-style: none; padding: 0; }
+.fl-check li { position: relative; padding-inline-start: 26px; }
+.fl-check li::before { content: '✓'; position: absolute; inset-inline-start: 0; color: var(--accent); font-weight: 800; }
+.fl-ideas { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.fl-ideas b { display: block; font-size: 12px; letter-spacing: 0.04em; color: var(--accent); margin-bottom: 2px; }
+.fl-science summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.fl-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.fl-table th, .fl-table td { text-align: start; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.fl-table th { font-size: 13px; color: var(--muted); }
+.fl-table td:first-child { white-space: nowrap; font-weight: 700; }
+.fl-closing { margin: 12px 0 0; }
+.fl-refs { padding-inline-start: 20px; font-size: 13px; display: grid; gap: 6px; text-align: left; }
+.fl-refs a { overflow-wrap: anywhere; }
+.fl-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.fl-topic { display: flex; flex-direction: column; gap: 4px; margin: 0; text-decoration: none; color: inherit; min-height: 110px; }
+.fl-topic.off { opacity: 0.6; }
+.fl-topic .eyebrow { align-self: flex-start; }
+.fl-guide-head h1 { margin: 6px 0 2px; }
+.fl-guide-head p { margin: 0; }
+.fl-fig { margin: 12px 0; text-align: center; color: var(--deep-ink); }
+.fl-fig svg { width: 100%; max-width: 280px; height: auto; }
+.fl-fig figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.fl-scale-labels { display: flex; justify-content: space-between; max-width: 280px; margin: 0 auto; font-size: 13px; }
+.fl-scale-labels span { display: flex; flex-direction: column; align-items: center; }
+.fl-defs { margin: 0; display: grid; gap: 8px; }
+.fl-defs div { display: flex; gap: 10px; align-items: baseline; }
+.fl-defs dt { font-weight: 800; color: var(--accent); min-width: 48px; }
+.fl-defs dd { margin: 0; }
+.fl-state { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.fl-state:last-of-type { border-bottom: 0; }
+.fl-bars { display: grid; gap: 4px; margin: 6px 0; direction: ltr; }
+.fl-bars div { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.fl-bars span { width: 28px; }
+.fl-bars i { display: block; height: 10px; border-radius: 999px; background: var(--accent); }
+.fl-bars i.out { background: var(--hydra-ink); }
+.fl-proc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.fl-proc > div { border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+.fl-mps { background: var(--sage); color: var(--deep-ink); }
+.fl-mpb { background: var(--hydra); color: var(--hydra-ink); }
+.fl-links { display: grid; }
+.fl-links .row-link { display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line); text-decoration: none; color: inherit; font-weight: 600; }
+.fl-links .row-link:last-child { border-bottom: 0; }

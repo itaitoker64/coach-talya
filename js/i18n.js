@@ -133,6 +133,20 @@ const en = {
   errNetwork: 'No connection. Check the internet and try again.',
   errServer: 'The AI service failed',
   // ---- Stage 07: Nutrition Today ----
+  fl: {
+    fuelStrategy: 'Fuel Strategy', knowledge: 'Nutrition Knowledge', tools: 'Practical Tools', back: 'Back', today: 'today',
+    todayIs: (n) => `Today: ${n}`, browseTypes: 'Food-first guidance for each type of training.',
+    guidesReady: (n) => `${n} guides ready · more on the way`, toolsSub: 'Fuel selector, calculators and field guides',
+    toolsNote: 'The existing tools, unchanged. Their redesign is not approved yet.',
+    noWorkoutToday: 'No workout scheduled today — choose a training type to read about it.',
+    noProgram: 'No active program — choose a training type to read about it.',
+    todaysWorkout: "Today's workout", trainingType: 'Training type', weekN: (n) => `Week ${n}`,
+    fuelFocus: 'Fuel Focus', makePractical: 'Make it practical', science: 'The Science Behind It',
+    theScience: 'The Science', whyMatters: 'Why It Matters', references: 'Scientific References',
+    refsNote: (d) => `Sources checked on ${d}.`, schematic: 'Schematic only — not measured values.',
+    readMin: (n) => `${n} min read`, awaitingApproval: 'Written · awaiting approval', inPreparation: 'In preparation',
+    notAdvice: 'General education, not individual medical or dietetic advice. Your targets come from your coach.',
+  },
   mp: {
     title: 'Meal Planning', planAhead: 'PLAN AHEAD', prepTitle: 'Meal Prep', prepText: 'Choose the meals you want to prepare ahead and fit them to your week.',
     planMeals: 'Plan Your Meals', listsTitle: 'Shopping Lists', viewLists: 'View Shopping Lists', noLists: 'No shopping list yet.',
@@ -553,6 +567,20 @@ const he = {
   errNetwork: 'אין חיבור. בדקו את האינטרנט ונסו שוב.',
   errServer: 'שירות ה-AI נכשל',
   // ---- Stage 07: Nutrition Today ----
+  fl: {
+    fuelStrategy: 'אסטרטגיית תדלוק', knowledge: 'ידע תזונתי', tools: 'כלים מעשיים', back: 'חזרה', today: 'היום',
+    todayIs: (n) => `היום: ${n}`, browseTypes: 'הנחיות מבוססות מזון לכל סוג אימון.',
+    guidesReady: (n) => `${n} מדריכים מוכנים · עוד בדרך`, toolsSub: 'בחירת תדלוק, מחשבונים ומדריכי שטח',
+    toolsNote: 'הכלים הקיימים, ללא שינוי. העיצוב החדש שלהם עוד לא אושר.',
+    noWorkoutToday: 'אין אימון מתוכנן היום — בחר סוג אימון כדי לקרוא עליו.',
+    noProgram: 'אין תוכנית פעילה — בחר סוג אימון כדי לקרוא עליו.',
+    todaysWorkout: 'האימון של היום', trainingType: 'סוג אימון', weekN: (n) => `שבוע ${n}`,
+    fuelFocus: 'Fuel Focus', makePractical: 'Make it practical', science: 'The Science Behind It',
+    theScience: 'The Science', whyMatters: 'Why It Matters', references: 'Scientific References',
+    refsNote: (d) => `המקורות נבדקו ב-${d}.`, schematic: 'תרשים סכמטי בלבד — לא ערכים מדודים.',
+    readMin: (n) => `${n} דקות קריאה`, awaitingApproval: 'נכתב · ממתין לאישור', inPreparation: 'בהכנה',
+    notAdvice: 'מידע כללי לשם למידה, לא ייעוץ רפואי או תזונתי אישי. היעדים שלך נקבעים על ידי המאמנת.',
+  },
   mp: {
     title: 'Meal Planning', planAhead: 'PLAN AHEAD', prepTitle: 'Meal Prep', prepText: 'בחר את המנות שתרצה להכין מראש והתאם אותן לשגרת השבוע שלך.',
     planMeals: 'Plan Your Meals', listsTitle: 'Shopping Lists', viewLists: 'View Shopping Lists', noLists: 'עדיין אין רשימת קניות.',

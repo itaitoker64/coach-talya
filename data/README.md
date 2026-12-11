@@ -8,6 +8,7 @@ the change up on its next load. Run `node tests/content.mjs` before pushing — 
 | `program-hybrid-12wk.json` | 12-week program: phases, workouts, exercises, prescriptions, nutrition targets |
 | `recipes.json` | Recipe library |
 | `ingredients.json` | Ingredient reference: nutrition per 100 g, raw→cooked yield, shopping aisle |
+| `fuel-learn.json` | Fuel & Learn: Fuel Strategy per training type, Timing Your Fuel, Nutrition Knowledge topics and guides, references |
 | `nutrition-guides.json` | Fuel adjustment table, Performance Fuel Selector, base & field guide, hand portions, emergency checklist, pre/post workout, hydration |
 | `supplements.json` | Supplement protocols (creatine) |
 | `assessments.json` | Mobility tests: name, sides, unit, protocol, test weeks (`checkpoints.weeks` = 1, 4, 8, 12, set by the coach) — protocols, units and testing conditions pending |
@@ -112,6 +113,15 @@ For dry foods (rice, pasta, oats) put the dry values under `raw`.
 - `base_field_guide.sections[].body` — `{ "en": …, "he": … }`, or `null` while missing.
 - `hand_portions.items[].per_meal` — number of portions per meal, or `null`.
 - `pre_post.pre` / `pre_post.post` — list of `{ "title": {en,he}, "body": {en,he} }`.
+
+## fuel-learn.json
+
+- `fuel_strategy.types[]`: one per training type (`strength`, `speed`, `aerobic`, `hybrid`, `recovery`): `headline`,
+  `focus_he`, `practical_he[]`, `ideas_label` + `ideas_he`, `science_he[]`, `refs[]` (keys into `references`).
+  No supplements here.
+- `knowledge.topics[]`: `key`, `no`, `title`, `status` — `approved` opens; `pending_approval` and `not_written` are
+  listed but closed. A guide in `knowledge.guides` needs an `approved` topic.
+- `references`: `authors`, `title`, `journal`, `year`, `url` (https). Update `reviewed` when the links are checked again.
 
 ## supplements.json
 

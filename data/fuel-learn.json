@@ -1,0 +1,144 @@
+{
+  "schema": "coach-talya/fuel-learn@1",
+  "version": "2026-12-11",
+  "reviewed": "2026-12-11",
+  "note": "Fuel & Learn content (master spec §7–8). Hebrew bodies are the approved text, copied exactly. A topic is shown only when status is 'approved'. References were checked against PubMed/PMC on the reviewed date (title, first author, journal, year, link).",
+  "fuel_strategy": {
+    "status": "approved",
+    "types": [
+      {
+        "key": "strength", "name": "Strength Training", "name_he": "אימוני כוח",
+        "headline": "Build on consistency.",
+        "focus_he": "אם אכלת מספיק לאורך היום, אין צורך באכילה מיוחדת לפני אימון הכוח.",
+        "practical_he": ["באימון בוקר לאחר צום הלילה, אפשר לשלב נשנוש עשיר בפחמימות.", "באימון ארוך או בעל נפח עבודה גבוה, הקפד להגיע עם זמינות אנרגטית מספקת."],
+        "ideas_label": "QUICK FUEL IDEAS", "ideas_he": "בננה, פרוסת לחם עם ריבה או קערית דייסת שיבולת שועל.",
+        "science_he": ["התפתחות הכוח ומסת השריר תלויה בגירוי האימוני, בהתאוששות ובצריכת אנרגיה וחלבון מספקת לאורך זמן."],
+        "refs": ["henselmans2022", "king2022"]
+      },
+      {
+        "key": "speed", "name": "Speed & Anaerobic", "name_he": "אימון אינטרוולים",
+        "headline": "Fuel the intensity.",
+        "focus_he": "במאמצים עצימים הגוף משתמש בפחמימות בקצב גבוה. הקפד לשלב פחמימות בארוחות לאורך היום.",
+        "practical_he": ["אם אכלת ארוחות מספקות, אין צורך בנשנוש נוסף לפני האימון.", "אם עבר זמן רב מהארוחה האחרונה, אפשר לשלב פחמימה קלה לעיכול.", "הימנע מארוחה גדולה סמוך לריצה, בהתאם לרגישות האישית שלך."],
+        "ideas_label": "QUICK FUEL IDEAS", "ideas_he": "בננה, 2–3 תמרים או פרוסת לחם עם דבש.",
+        "science_he": ["במאמצים עצימים קצב הפקת האנרגיה מפחמימות עולה. גליקוגן השריר משמש מקור אנרגיה משמעותי במאמצים החוזרים."],
+        "refs": ["acsm2016", "kerksick2017"]
+      },
+      {
+        "key": "aerobic", "name": "Aerobic Endurance", "name_he": "ריצה אירובית",
+        "headline": "Fuel for the distance.",
+        "focus_he": "ההכנה התזונתית לריצות ממושכות מתחילה בארוחות שקדמו לריצה, ולא רק בדקות שלפניה.",
+        "practical_he": ["לקראת ריצה ארוכה, תן מקום משמעותי לפחמימות בארוחות הקודמות.", "בריצה קצרה ומתונה אין צורך בתדלוק מיוחד אם אכלת מספיק.", "לקראת ריצת בוקר ממושכת, התייחס גם לארוחת הערב ביום הקודם ולזמן שחלף מאז שאכלת."],
+        "ideas_label": "FUEL IDEAS", "ideas_he": "אורז, פסטה, תפוחי אדמה, לחם ושיבולת שועל כחלק מהארוחות הקודמות.",
+        "science_he": ["המערכת האירובית משתמשת בפחמימות ובשומנים. ככל שהמאמץ מתארך או מתעצם, זמינות הגליקוגן עשויה להשפיע על היכולת לשמור על הביצועים."],
+        "refs": ["rothschild2020", "burdon2017", "acsm2016"]
+      },
+      {
+        "key": "hybrid", "name": "Hybrid Training", "name_he": "כוח ותנועה מתפרצת",
+        "headline": "Fuel every movement.",
+        "focus_he": "התאם את צריכת הפחמימות לנפח ולעצימות האימון, ולא רק למשך הזמן שלו.",
+        "practical_he": ["שלב מקורות פחמימה בארוחות לאורך היום.", "אם אתה מגיע לאימון לאחר שעות רבות ללא אכילה, שקול נשנוש קטן.", "אין צורך בארוחה נוספת רק משום שהאימון משלב מספר סוגי מאמץ."],
+        "ideas_label": "QUICK FUEL IDEAS", "ideas_he": "פרוסת לחם עם דבש, פרי או מספר קרקרים.",
+        "science_he": ["מאמצים מתפרצים ומאמצי כוח חוזרים מערבים מספר מסלולים אנרגטיים, ובהם שימוש בגליקוגן השריר."],
+        "science_note": "Hybrid guidance is extrapolated from resistance and endurance research; it has not been tested as a trial in this program.",
+        "science_note_he": "ההמלצות לאימון היברידי נגזרות ממחקרים על אימוני התנגדות וסיבולת, ולא נבדקו במחקר ייעודי לתוכנית זו.",
+        "refs": ["henselmans2022", "acsm2016"]
+      },
+      {
+        "key": "recovery", "name": "Recovery Day", "name_he": "התאוששות",
+        "headline": "Recovery is part of progress.",
+        "focus_he": "הגוף ממשיך להתאושש ולהסתגל גם בימים ללא אימון עצים.",
+        "practical_he": ["שמור על שגרת אכילה מספקת ומגוונת.", "אין צורך בתדלוק מיוחד לפני הליכה או תרגול מוביליות קל.", "התייחס גם לדרישות האימון המתוכנן למחר."],
+        "ideas_label": "", "ideas_he": "",
+        "science_he": ["תהליכי תיקון הרקמות, חידוש מאגרי האנרגיה וההסתגלות לאימון נמשכים גם בימי מנוחה."],
+        "refs": ["acsm2016"]
+      }
+    ],
+    "timing": {
+      "title": "Timing Your Fuel",
+      "head_he": ["הזמן שנותר לאימון", "אפשרויות אכילה"],
+      "rows_he": [
+        ["2–4 שעות", "ארוחה רגילה הכוללת מקור פחמימה"],
+        ["1–2 שעות", "ארוחה קטנה או נשנוש, למשל דייסה או כריך"],
+        ["30–60 דקות", "נשנוש קל לעיכול, למשל בננה או תמרים"],
+        ["דקות ספורות", "אין צורך לאכול בכוח. בהתאם לתחושה ולסבילות האישית"]
+      ],
+      "note_he": "הזמנים הם קווים מנחים מעשיים, לא חלונות אכילה מחייבים.",
+      "closing": "Fuel with intention, not by obligation.",
+      "closing_he": "הזן את הגוף מתוך הבנת הצרכים שלו, ולא מתוך תחושת חובה."
+    }
+  },
+  "knowledge": {
+    "topics": [
+      { "key": "energy_balance", "no": "01", "title": "Energy Balance", "status": "approved" },
+      { "key": "protein", "no": "02", "title": "Protein", "status": "approved" },
+      { "key": "carbohydrates", "no": "03", "title": "Carbohydrates", "status": "pending_approval" },
+      { "key": "fats", "no": "04", "title": "Dietary Fats", "status": "not_written" },
+      { "key": "food_quality", "no": "05", "title": "Food Quality", "status": "not_written" },
+      { "key": "hydration", "no": "06", "title": "Hydration", "status": "not_written" },
+      { "key": "hunger_satiety", "no": "07", "title": "Hunger & Satiety", "status": "not_written" },
+      { "key": "habits", "no": "08", "title": "Sustainable Habits", "status": "not_written" }
+    ],
+    "guides": {
+      "energy_balance": {
+        "subtitle": "Understanding how your body uses energy.", "read_min": 3,
+        "science_he": ["הגוף משתמש באנרגיה בכל רגע, גם במנוחה. מאזן אנרגטי מתאר את היחס בין האנרגיה שאנחנו צורכים מהמזון לבין האנרגיה שהגוף מוציא."],
+        "diagram": "balance",
+        "where_title": "Where does your energy go?",
+        "where": [
+          ["RMR", "אנרגיה הדרושה לתפקוד הגוף במנוחה."],
+          ["NEAT", "תנועה יומיומית שאינה אימון מתוכנן."],
+          ["EAT", "הוצאה אנרגטית במהלך אימונים."],
+          ["TEF", "אנרגיה המשמשת לעיכול ולעיבוד המזון."]
+        ],
+        "states_title": "Three Energy States",
+        "states": [
+          { "key": "deficit", "name": "Energy Deficit", "name_he": "גירעון אנרגטי", "text_he": "צריכת אנרגיה נמוכה מההוצאה. לאורך זמן הגוף משתמש במאגרי האנרגיה שלו.", "in": 2, "out": 3 },
+          { "key": "balance", "name": "Energy Balance", "name_he": "מאזן ניטרלי", "text_he": "צריכת האנרגיה וההוצאה דומות בממוצע לאורך זמן.", "in": 3, "out": 3 },
+          { "key": "surplus", "name": "Energy Surplus", "name_he": "עודף אנרגטי", "text_he": "צריכת אנרגיה גבוהה מההוצאה. לאורך זמן הגוף אוגר אנרגיה.", "in": 3, "out": 2 }
+        ],
+        "why_he": "שינויים בהרכב הגוף מושפעים מהתנהלות מצטברת לאורך זמן. צריכת אנרגיה מספקת חשובה גם לאיכות האימונים, להתאוששות ולתפקוד התקין של מערכות הגוף.",
+        "practical_he": ["התייחס ליעד הקלורי שלך כנקודת ייחוס ולא כמספר שחייבים להגיע אליו בדיוק.", "בחן מגמות לאורך זמן ולא שינויים נקודתיים במשקל.", "אל תפחית אוטומטית את צריכת המזון בימי מנוחה.", "התייחס גם לרמות האנרגיה, להתאוששות ולאיכות הביצועים באימונים."],
+        "take": "Think in trends, not in single days.", "take_he": "הסתכל על המגמה לאורך זמן, ולא על יום בודד.",
+        "refs": ["hall2011", "mountjoy2023"]
+      },
+      "protein": {
+        "subtitle": "More than building muscle.", "read_min": 3,
+        "science_he": ["חלבונים מורכבים מחומצות אמינו (Amino Acids), המשמשות אבני בניין לרקמות הגוף. הם חיוניים לבניית שרירים, לייצור אנזימים והורמונים ולתפקוד מערכת החיסון."],
+        "diagram": "amino",
+        "science2_he": "במהלך העיכול, החלבונים מתפרקים לחומצות אמינו, נספגים ומשמשים את הגוף בהתאם לצרכיו.",
+        "eaa_title": "Essential Amino Acids — EAA",
+        "eaa_he": "מתוך חומצות האמינו המשמשות לבניית חלבונים בגוף, תשע מוגדרות חיוניות. הגוף אינו מסוגל לייצר אותן בכמות מספקת ולכן נדרש לקבל אותן מהמזון.",
+        "muscle_title": "Protein & Muscle",
+        "muscle_intro_he": "מסת השריר מושפעת משני תהליכים המתרחשים בגוף באופן מתמשך:",
+        "processes": [
+          { "key": "mps", "abbr": "MPS", "name": "Muscle Protein Synthesis", "name_he": "סינתזת חלבון בשריר" },
+          { "key": "mpb", "abbr": "MPB", "name": "Muscle Protein Breakdown", "name_he": "פירוק חלבון בשריר" }
+        ],
+        "muscle_he": "אימוני התנגדות וצריכת חלבון מספקת תומכים בסינתזת חלבון בשריר. כאשר מאזן חלבון השריר חיובי באופן מצטבר לאורך זמן, מתאפשרת עלייה במסת השריר.",
+        "sources_title": "Where to find it?",
+        "sources": [
+          { "name": "Animal sources", "text_he": "ביצים, עוף, דגים, בשר ומוצרי חלב." },
+          { "name": "Plant sources", "text_he": "קטניות, טופו, סויה ומוצריה." }
+        ],
+        "sources_note_he": "ניתן להגיע לצריכת חלבון מספקת גם באמצעות תזונה המבוססת על הצומח, תוך הקפדה על כמות ומגוון מקורות החלבון.",
+        "why_he": "חלבון תומך בבנייה ובשימור מסת השריר, בהתאוששות מאימונים ובתחושת שובע. צריכה יומית מספקת לאורך זמן חשובה יותר מהקפדה על שעת אכילה מדויקת ביחס לאימון.",
+        "practical_he": ["שלב מקור חלבון בארוחות העיקריות שלך.", "גוון בין מקורות החלבון לאורך השבוע.", "התמקד בצריכה היומית הכוללת, ופזר אותה לאורך היום בצורה שנוחה לך.", "הקפד על צריכת חלבון מספקת גם בימי מנוחה.", "אין חובה לצרוך שייק חלבון או לאכול מיד בסיום האימון."],
+        "take": "Muscle is built through consistency, not a single meal.", "take_he": "בניית שריר היא תוצאה של התמדה, ולא של ארוחה אחת.",
+        "refs": ["morton2018", "jager2017"]
+      }
+    }
+  },
+  "references": {
+    "henselmans2022": { "authors": "Henselmans M, et al.", "title": "The Effect of Carbohydrate Intake on Strength and Resistance Training Performance: A Systematic Review.", "journal": "Nutrients", "year": 2022, "url": "https://pubmed.ncbi.nlm.nih.gov/35215506/" },
+    "king2022": { "authors": "King A, et al.", "title": "The Ergogenic Effects of Acute Carbohydrate Feeding on Resistance Exercise Performance: A Systematic Review and Meta-analysis.", "journal": "Sports Medicine", "year": 2022, "url": "https://pubmed.ncbi.nlm.nih.gov/35809162/" },
+    "rothschild2020": { "authors": "Rothschild JA, et al.", "title": "What Should I Eat before Exercise? Pre-Exercise Nutrition and the Response to Endurance Exercise: Current Prospective and Future Directions.", "journal": "Nutrients", "year": 2020, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7696145/" },
+    "burdon2017": { "authors": "Burdon CA, et al.", "title": "Effect of Glycemic Index of a Pre-exercise Meal on Endurance Exercise Performance: A Systematic Review and Meta-analysis.", "journal": "Sports Medicine", "year": 2017, "url": "https://pubmed.ncbi.nlm.nih.gov/27677914/" },
+    "acsm2016": { "authors": "Academy of Nutrition and Dietetics, Dietitians of Canada, American College of Sports Medicine", "title": "Position of the Academy of Nutrition and Dietetics, Dietitians of Canada, and the American College of Sports Medicine: Nutrition and Athletic Performance.", "journal": "Can J Diet Pract Res", "year": 2016, "url": "https://pubmed.ncbi.nlm.nih.gov/26917108/" },
+    "kerksick2017": { "authors": "Kerksick CM, et al.", "title": "International society of sports nutrition position stand: nutrient timing.", "journal": "J Int Soc Sports Nutr", "year": 2017, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5596471/" },
+    "hall2011": { "authors": "Hall KD, et al.", "title": "Quantification of the effect of energy imbalance on bodyweight.", "journal": "The Lancet", "year": 2011, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3880593/" },
+    "mountjoy2023": { "authors": "Mountjoy M, et al.", "title": "2023 International Olympic Committee's (IOC) consensus statement on Relative Energy Deficiency in Sport (REDs).", "journal": "Br J Sports Med", "year": 2023, "url": "https://pubmed.ncbi.nlm.nih.gov/37752011/" },
+    "morton2018": { "authors": "Morton RW, et al.", "title": "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults.", "journal": "Br J Sports Med", "year": 2018, "url": "https://bjsm.bmj.com/content/52/6/376" },
+    "jager2017": { "authors": "Jäger R, et al.", "title": "International Society of Sports Nutrition Position Stand: protein and exercise.", "journal": "J Int Soc Sports Nutr", "year": 2017, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/" }
+  }
+}

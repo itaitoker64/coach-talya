@@ -5,6 +5,7 @@ import { t } from '../i18n.js';
 import { main, esc, statusChip } from '../ui.js';
 import { loadGuides, tx, saveProfileSetting } from '../content.js';
 import { subNav } from './nutrition.js';
+import { renderFuelLearn } from './fuel-learn.js';
 
 const GUIDES = ['base', 'emergency', 'prepost'];
 
@@ -20,6 +21,7 @@ const handSvg = (k) => `<svg viewBox="0 0 64 64" class="hand" fill="none" stroke
 const coming = () => `<p class="pending">${esc(t('comingFromCoach'))}</p>`;
 
 export async function renderGuides(params) {
+  if (!params.get('g')) return renderFuelLearn(); // Stage 10: #guides is the Fuel & Learn hub; the field guides stay at #guides?g=…
   const g = await loadGuides();
   const which = GUIDES.includes(params.get('g')) ? params.get('g') : 'base';
   main().innerHTML = `

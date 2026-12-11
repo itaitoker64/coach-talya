@@ -19,7 +19,7 @@ export const SLOTS = F.MEAL_ROWS;
 // Nutrition subnav: exactly Today / Recipes / Meal Planning / Fuel & Learn. Meal prep + Shopping and
 // Guides + Tools keep their existing screens, reached by a second row under their section.
 // The fourth item lists the pages under a tab; a second row of tabs shows only where the group has one (Fuel & Learn).
-const SUB = [['nutrition', 'Today'], ['meal-prep', 'Meal Planning', ['meal-prep', 'prep-plan', 'lists', 'shopping'], false], ['recipes', 'Recipes'], ['guides', 'Fuel & Learn', ['guides', 'tools'], true]];
+const SUB = [['nutrition', 'Today'], ['meal-prep', 'Meal Planning', ['meal-prep', 'prep-plan', 'lists', 'shopping'], false], ['recipes', 'Recipes'], ['guides', 'Fuel & Learn', ['guides', 'tools', 'fuel', 'learn', 'practical'], false]];
 const ORDER = ['nutrition', 'recipes', 'meal-prep', 'guides'];
 export const subNav = (active) => {
   const top = SUB.find(([r, , kids]) => r === active || kids?.includes(active));
