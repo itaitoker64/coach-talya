@@ -627,6 +627,42 @@
       "secondary_muscles": [],
       "counts_for_volume": false,
       "notes": "הושט יד נגדית לכף הרגל תוך שמירה על עצמות הישיבה על הרצפה."
+    },
+    {
+      "key": "ankle_mobility",
+      "name": "Ankle Mobility",
+      "name_he": "תנועתיות קרסול",
+      "notes": "העבר את הברך קדימה מעל כף הרגל תוך שמירה על העקב על הרצפה.",
+      "counts_for_volume": false,
+      "primary_muscles": [],
+      "secondary_muscles": []
+    },
+    {
+      "key": "supine_breathing",
+      "name": "Supine Breathing",
+      "name_he": "נשימה בשכיבה",
+      "notes": "שכב בנוחות ונשום בקצב רגוע.",
+      "counts_for_volume": false,
+      "primary_muscles": [],
+      "secondary_muscles": []
+    },
+    {
+      "key": "cat_cow",
+      "name": "Cat Cow",
+      "name_he": "חתול פרה",
+      "notes": "בעמידת שש, הנע את עמוד השדרה בכפיפה ובפשיטה בטווח נוח.",
+      "counts_for_volume": false,
+      "primary_muscles": [],
+      "secondary_muscles": []
+    },
+    {
+      "key": "down_dog_cobra",
+      "name": "Downward Dog to Cobra",
+      "name_he": "כלב מביט מטה לקוברה",
+      "notes": "עבור באיטיות בין התנוחות בטווח נוח, ללא דחיסה בגב.",
+      "counts_for_volume": false,
+      "primary_muscles": [],
+      "secondary_muscles": []
     }
   ],
   "workouts": [
@@ -689,10 +725,10 @@
             {
               "exercise": "bench",
               "sets": 3,
-              "reps": "12/8/4",
+              "reps": "",
               "rir": "",
               "rest_sec": null,
-              "notes": "3 gradual sets; optional fourth / 3 סטים מדורגים, רביעי לפי הצורך",
+              "notes": "3–4 gradual warm-up sets, exact reps pending coach approval.",
               "method": "straight",
               "superset_group": "",
               "status": "approved"
@@ -910,8 +946,88 @@
       "weekdays": [
         2
       ],
-      "status": "missing",
-      "blocks": []
+      "status": "approved",
+      "blocks": [
+        {
+          "kind": "main",
+          "name": "Restore — Lower Body Mobility",
+          "items": [
+            {
+              "exercise": "ankle_mobility",
+              "sets": 1,
+              "reps": "10/side",
+              "duration_sec": null,
+              "method": "mobility",
+              "status": "approved",
+              "rir": "",
+              "notes": "",
+              "rest_sec": null,
+              "superset_group": ""
+            },
+            {
+              "exercise": "hip_90_90",
+              "sets": 1,
+              "reps": "8/side",
+              "duration_sec": null,
+              "method": "mobility",
+              "status": "approved",
+              "rir": "",
+              "notes": "",
+              "rest_sec": null,
+              "superset_group": ""
+            },
+            {
+              "exercise": "adductor_rock",
+              "sets": 1,
+              "reps": "8/side",
+              "duration_sec": null,
+              "method": "mobility",
+              "status": "approved",
+              "rir": "",
+              "notes": "",
+              "rest_sec": null,
+              "superset_group": ""
+            },
+            {
+              "exercise": "dynamic_hip_flexor",
+              "sets": 1,
+              "reps": "8/side",
+              "duration_sec": null,
+              "method": "mobility",
+              "status": "approved",
+              "rir": "",
+              "notes": "",
+              "rest_sec": null,
+              "superset_group": ""
+            },
+            {
+              "exercise": "aslr",
+              "sets": 1,
+              "reps": "8/side",
+              "duration_sec": null,
+              "method": "mobility",
+              "status": "approved",
+              "rir": "",
+              "notes": "",
+              "rest_sec": null,
+              "superset_group": ""
+            },
+            {
+              "exercise": "supine_breathing",
+              "sets": 1,
+              "reps": "",
+              "duration_sec": 120,
+              "method": "mobility",
+              "status": "approved",
+              "rir": "",
+              "notes": "",
+              "rest_sec": null,
+              "superset_group": ""
+            }
+          ]
+        }
+      ],
+      "coach_notes": "Optional 10–15 min mobility; 20–40 min easy active recovery or full rest."
     },
     {
       "key": "lower",
@@ -1244,8 +1360,100 @@
       "weekdays": [
         5
       ],
-      "status": "missing",
-      "blocks": []
+      "status": "approved",
+      "blocks": [
+        {
+          "kind": "main",
+          "name": "Recharge — Full Body Mobility Flow",
+          "items": [
+            {
+              "exercise": "cat_cow",
+              "sets": 1,
+              "reps": "8",
+              "duration_sec": null,
+              "method": "mobility",
+              "status": "approved",
+              "rir": "",
+              "notes": "",
+              "rest_sec": null,
+              "superset_group": ""
+            },
+            {
+              "exercise": "shoulder_cars",
+              "sets": 1,
+              "reps": "3/direction/arm",
+              "duration_sec": null,
+              "method": "mobility",
+              "status": "approved",
+              "rir": "",
+              "notes": "",
+              "rest_sec": null,
+              "superset_group": ""
+            },
+            {
+              "exercise": "thread_needle",
+              "sets": 1,
+              "reps": "6/side",
+              "duration_sec": null,
+              "method": "mobility",
+              "status": "approved",
+              "rir": "",
+              "notes": "",
+              "rest_sec": null,
+              "superset_group": ""
+            },
+            {
+              "exercise": "down_dog_cobra",
+              "sets": 1,
+              "reps": "6",
+              "duration_sec": null,
+              "method": "mobility",
+              "status": "approved",
+              "rir": "",
+              "notes": "",
+              "rest_sec": null,
+              "superset_group": ""
+            },
+            {
+              "exercise": "deep_squat_rotation",
+              "sets": 1,
+              "reps": "6/side",
+              "duration_sec": null,
+              "method": "mobility",
+              "status": "approved",
+              "rir": "",
+              "notes": "",
+              "rest_sec": null,
+              "superset_group": ""
+            },
+            {
+              "exercise": "mermaid_rotation",
+              "sets": 1,
+              "reps": "5/side",
+              "duration_sec": null,
+              "method": "mobility",
+              "status": "approved",
+              "rir": "",
+              "notes": "",
+              "rest_sec": null,
+              "superset_group": ""
+            },
+            {
+              "exercise": "supine_breathing",
+              "sets": 1,
+              "reps": "",
+              "duration_sec": 120,
+              "method": "mobility",
+              "status": "approved",
+              "rir": "",
+              "notes": "",
+              "rest_sec": null,
+              "superset_group": ""
+            }
+          ]
+        }
+      ],
+      "coach_notes": "Optional 10–15 min mobility; 20–40 min easy active recovery or full rest."
     },
     {
       "key": "hybrid",
@@ -1449,5 +1657,5 @@
     "water_ml": 3000,
     "status": "provisional"
   },
-  "version": "2026-12-11.1"
+  "version": "2026-12-11.2"
 }
