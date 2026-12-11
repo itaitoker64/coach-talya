@@ -10,6 +10,7 @@ import { parseTcx, intervalStats } from '../wearables.js';
 import { KIND_ICON } from './today.js';
 
 export async function renderSession(params) {
+  guidedCleanup();
   const b = ctx.bundle;
   let item;
   if (params.get('s')) {
@@ -295,7 +296,7 @@ let guidedCleanup=()=>{};
 async function renderGuided(item){
  guidedCleanup();
  const kind=item.template.kind, recovery=kind==='recovery', intervals=kind==='run_intervals', plan=item.plan||item.template.run_plan||{};
- const log=item.session?.run_log||{}, b=ctx.bundle;
+ let log=item.session?.run_log||{}; const b=ctx.bundle;
  let active=false, finished=item.session?.status==='completed', index=0, end=0, left=0, paused=false, muted=false, timerId, gpsId, points=Array.isArray(log.phone_route)?log.phone_route:[], elapsed=0, begun=0, segmentsDone=[], mode=log.recovery_mode||'', saveBusy=false, lastCue='', gpsState='off';
  const linked=(await data.list('integrations',{athlete_id:data.userId(),provider:'garmin'}).catch(()=>[])).some(x=>x.status==='connected');
  const activity=item.session?(await data.list('activities',{athlete_id:data.userId(),matched_session_id:item.session.id},'-start_time').catch(()=>[]))[0]:null;
@@ -306,7 +307,7 @@ async function renderGuided(item){
  const work=intervals?Array.from({length:plan.intervals||0},(_,i)=>[seg('Run Fast '+(i+1)+' / '+plan.intervals,'קצב יעד: '+(plan.pace||'לפי התוכנית'),plan.work_sec,'work'),...(i+1<plan.intervals?[seg('Recover','האט את הקצב והסדר את הנשימה',plan.recovery_sec,'recovery')]:[])]).flat():[seg('Easy Run','שמור על קצב המאפשר שיחה; האט או עבור להליכה לפי הצורך',(plan.main_min||0)*60,'main')];
  let stages=[...prep,...work,...cool];
  const key=()=> 'movement-source:'+data.userId();
- let source=localStorage.getItem(key())||(linked?'garmin':'manual');
+ let source=localStorage.getItem(key())||(linked?'garmin':'manual');if(source==='garmin'&&!linked)source='manual';
  const speak=s=>{if(muted)return;try{const u=new SpeechSynthesisUtterance(s);u.lang='he-IL';speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}};
  const dist=(a,b)=>{const rad=Math.PI/180,d=(b.lat-a.lat)*rad,e=(b.lon-a.lon)*rad,h=Math.sin(d/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(e/2)**2;return 6371000*2*Math.asin(Math.min(1,Math.sqrt(h)))};
  const distance=()=>points.reduce((n,p,i)=>n+(i&&!p.break?dist(points[i-1],p):0),0);
@@ -339,8 +340,8 @@ async function renderGuided(item){
  }
  async function start(){if(saveBusy||active)return;saveBusy=true;try{await ensureSession(item);active=true;begun=Date.now();index=0;left=stages[0]?.sec||0;end=Date.now()+left*1000;draw();speak(stages[0]?.he||'');if(!recovery)startGps();timerId=setInterval(tick,250)}catch(e){toast(String(e.message||e),true)}finally{saveBusy=false}}
  function tick(){if(!document.getElementById('gd-active')){stop();return}if(paused||!active)return;const s=stages[index];if(s.sec){left=Math.max(0,Math.ceil((end-Date.now())/1000));document.getElementById('gd-clock').textContent=mmss(left);if(left===10&&lastCue!==index+':10'){lastCue=index+':10';speak('עוד עשר שניות')}if(!left){advance(true);return}if(s.phase==='main'&&left%300===0&&lastCue!==index+':'+left){lastCue=index+':'+left;speak('בדוק את הנשימה. האם אתה יכול לנהל שיחה בנוחות?')}}const live=document.getElementById('gd-live');if(live)live.textContent='Elapsed '+mmss(elapsed+(Date.now()-begun)/1000)+(source==='phone'?' · GPS '+gpsState+(points.length>1?' · '+(distance()/1000).toFixed(2)+' km':''):'')}
- function advance(complete){segmentsDone.push({phase:stages[index].phase,name:stages[index].name,complete,t:Date.now()});if(index+1>=stages.length){finish();return}index++;left=stages[index].sec||0;end=Date.now()+left*1000;paused=false;draw();speak(stages[index].he)}
- async function finish(){if(saveBusy||finished)return;saveBusy=true;stop();if(!paused&&begun)elapsed+=Math.max(0,(Date.now()-begun)/1000);try{await setStatus(item,'completed');item.session=await data.save('workout_sessions',{...item.session,run_log:{...(item.session.run_log||{}),source:source==='phone'?'phone':'manual',phone_route:points,segments:segmentsDone,workout_duration_sec:Math.round(elapsed),recovery_mode:mode}});finished=true;active=false;draw()}catch(e){toast(String(e.message||e),true)}finally{saveBusy=false}}
+ function advance(complete){if(paused){paused=false;begun=Date.now();if(!recovery)startGps()}segmentsDone.push({phase:stages[index].phase,name:stages[index].name,complete,t:Date.now()});if(index+1>=stages.length){finish();return}index++;left=stages[index].sec||0;end=Date.now()+left*1000;paused=false;draw();speak(stages[index].he)}
+ async function finish(){if(saveBusy||finished)return;saveBusy=true;stop();if(!paused&&begun)elapsed+=Math.max(0,(Date.now()-begun)/1000);try{await setStatus(item,'completed');item.session=await data.save('workout_sessions',{...item.session,run_log:{...(item.session.run_log||{}),source:source==='phone'?'phone':'manual',phone_route:points,segments:segmentsDone,workout_duration_sec:Math.round(elapsed),recovery_mode:mode}});log=item.session.run_log;finished=true;active=false;draw()}catch(e){toast(String(e.message||e),true)}finally{saveBusy=false}}
  draw();
 }
 
