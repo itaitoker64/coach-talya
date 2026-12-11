@@ -86,7 +86,6 @@ function journeyStrip(b, date, programLine) {
 // Only source-verified entries are enabled. The remaining approved candidates await attribution review.
 const DAILY_QUOTES = [
   ['Well done is better than well said.','Benjamin Franklin'],
-  ['Energy and persistence conquer all things.','Benjamin Franklin'],
   ['If there is no struggle, there is no progress.','Frederick Douglass']
 ];
 function greetingHtml(date) {
@@ -107,7 +106,6 @@ export async function renderToday() {
   const date = isoDate();
   const b = ctx.bundle;
   const uid = data.userId();
-  const weekStart = date;
   const [items, meals, water, targets, weights, metrics, checkins, integrations] = await Promise.all([
     itemsByDate(b, date, date),
     data.list('meal_logs', { athlete_id: uid, date }),
@@ -165,7 +163,7 @@ export async function renderToday() {
 
     <section class="card">
       <h2 class="card-title"><span class="title-icon bolt">${icon('bolt')}</span>${esc(t('quickActions'))}</h2>
-      <div class="quick-grid">
+      <div class="quick-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
         <a class="quick q-meal" href="#nutrition?add=1">${icon('camera')}<span>${esc(t('logMeal'))}</span></a>
         <a class="quick q-week" href="#training">${icon('training')}<span>${esc(t('viewWeek'))}</span></a>
         <button class="quick q-weight" id="q-weight">${icon('scale')}<span>${esc(weighedToday ? t('weighedToday', fmt(lastWeight.value)) : t('recordWeight'))}</span></button>
@@ -211,24 +209,6 @@ export async function renderToday() {
     toast(t('saved'));
     ctx.rerender();
   });
-}
-
-/** Sun–Sat strip: one dot per day, coloured by the planned workout's kind; a tick once done. */
-function weekStrip(items, weekStart, today) {
-  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-  return `<div class="week-strip" aria-hidden="true">${days
-    .map((d) => {
-      const list = items.get(d) || [];
-      const first = list[0];
-      const done = list.length && list.every((i) => ['completed', 'skipped'].includes(itemStatus(i))) && list.some((i) => itemStatus(i) === 'completed');
-      const kind = first?.template?.kind || '';
-      return `<div class="wd${d === today ? ' today' : ''}${d < today ? ' past' : ''}">
-          <span class="wd-name">${esc(fmtDate(d, { weekday: 'narrow' }))}</span>
-          <span class="wd-num">${esc(String(+d.slice(8)))}</span>
-          <span class="wd-dot ${kind ? `kind-${esc(kind)}` : 'rest'}${done ? ' done' : ''}">${done ? icon('check') : kind ? icon(KIND_ICON[kind] || 'training') : ''}</span>
-        </div>`;
-    })
-    .join('')}</div>`;
 }
 
 /** Today's watch numbers (latest day that has each) with a 7-day spark. Nothing typed by the athlete. */
