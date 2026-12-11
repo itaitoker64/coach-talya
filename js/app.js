@@ -8,7 +8,7 @@ import { renderTraining, renderPlanWorkout, renderExercises, renderExercise } fr
 import { renderSession } from './screens/session.js';
 import { renderNutrition } from './screens/nutrition.js';
 import { renderRecipes, renderRecipe, renderRecipeEdit } from './screens/recipes.js';
-import { renderMealPrep, renderShopping } from './screens/mealprep.js';
+import { renderMealPrep, renderShopping, renderPrepPlan, renderLists } from './screens/mealprep.js';
 import { renderTools } from './screens/tools.js';
 import { renderGuides } from './screens/guides.js';
 import { renderProgress, renderJourney } from './screens/progress.js';
@@ -33,6 +33,8 @@ const ROUTES = {
   'recipe-edit': renderRecipeEdit,
   'meal-prep': renderMealPrep,
   shopping: renderShopping,
+  'prep-plan': renderPrepPlan,
+  lists: renderLists,
   tools: renderTools,
   guides: renderGuides,
   progress: renderJourney,
@@ -55,7 +57,7 @@ const NAV = [
 ];
 const TAB_OF = {
   'plan-workout': 'training', exercises: 'training', exercise: 'training', workout: 'training',
-  recipes: 'nutrition', recipe: 'nutrition', 'recipe-edit': 'nutrition', 'meal-prep': 'nutrition', shopping: 'nutrition', tools: 'nutrition', guides: 'nutrition',
+  recipes: 'nutrition', recipe: 'nutrition', 'recipe-edit': 'nutrition', 'meal-prep': 'nutrition', 'prep-plan': 'nutrition', lists: 'nutrition', shopping: 'nutrition', tools: 'nutrition', guides: 'nutrition',
   'progress-details': 'progress', 'progress-training': 'progress', 'progress-running': 'progress', mobility: 'progress', challenges: 'progress', 'challenge-edit': 'progress', checkin: 'progress',
 };
 

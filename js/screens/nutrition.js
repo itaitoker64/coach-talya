@@ -18,12 +18,13 @@ export const SLOTS = F.MEAL_ROWS;
 
 // Nutrition subnav: exactly Today / Recipes / Meal Planning / Fuel & Learn. Meal prep + Shopping and
 // Guides + Tools keep their existing screens, reached by a second row under their section.
-const SUB = [['nutrition', 'Today'], ['meal-prep', 'Meal Planning', ['meal-prep', 'shopping']], ['recipes', 'Recipes'], ['guides', 'Fuel & Learn', ['guides', 'tools']]];
+// The fourth item lists the pages under a tab; a second row of tabs shows only where the group has one (Fuel & Learn).
+const SUB = [['nutrition', 'Today'], ['meal-prep', 'Meal Planning', ['meal-prep', 'prep-plan', 'lists', 'shopping'], false], ['recipes', 'Recipes'], ['guides', 'Fuel & Learn', ['guides', 'tools'], true]];
 const ORDER = ['nutrition', 'recipes', 'meal-prep', 'guides'];
 export const subNav = (active) => {
   const top = SUB.find(([r, , kids]) => r === active || kids?.includes(active));
   const tabs = ORDER.map((r) => SUB.find((x) => x[0] === r));
-  const second = top?.[2]
+  const second = top?.[3]
     ? `<nav class="subnav sub2" aria-label="${esc(top[1])}">${top[2].map((r) =>
       `<a href="#${r}" class="${r === active ? 'on' : ''}" ${r === active ? 'aria-current="page"' : ''}>${esc(t('nutTabs')[r])}</a>`).join('')}</nav>`
     : '';

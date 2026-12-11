@@ -6,6 +6,7 @@ import * as A from '../js/analytics.js';
 import * as P from '../js/program.js';
 import * as U from '../js/program-update.js';
 import * as F from '../js/food-log.js';
+import * as SH from '../js/shopping.js';
 import { readFileSync } from 'node:fs';
 
 let passed = 0;
@@ -416,6 +417,15 @@ test('measure challenge: progress from baseline toward target', () => {
   assert.deepEqual([p.latest, p.baseline, p.target, p.fraction, p.met], [7, 4, 10, 0.5, false]);
 });
 
+test('shopping: spec example 1.5 tsp × 4 servings + 2 tsp × 3 = 12 tsp = 4 tbsp; unknown conversions not merged', () => {
+  const a = { servings: 1, ingredients: [{ ingredient: '', name: 'Cumin', amount: 1.5, unit: 'tsp', state: 'as_sold' }, { ingredient: '', name: 'Garlic', amount: 1, unit: 'clove', state: 'raw' }] };
+  const b = { servings: 1, ingredients: [{ ingredient: '', name: 'Cumin', amount: 2, unit: 'tsp', state: 'as_sold' }, { ingredient: '', name: 'Garlic', amount: 10, unit: 'g', state: 'raw' }] };
+  const items = SH.generateItems([{ recipe: a, servings: 4 }, { recipe: b, servings: 3 }], new Map());
+  const cumin = items.filter((x) => x.name === 'Cumin');
+  assert.equal(cumin.length, 1); assert.equal(cumin[0].unit, 'tbsp'); assert.ok(Math.abs(cumin[0].amount - 4) < 1e-9);
+  assert.equal(items.filter((x) => x.name === 'Garlic').length, 2, 'cloves and grams stay separate lines');
+});
+
 test('check-in reminder: this week from Friday, last week on Sunday, never once sent', () => {
   const none = new Set();
   // 2026-12-06 is a Sunday.
@@ -673,6 +683,67 @@ test('customize a recipe: verified records only, original untouched, nothing cha
   assert.equal(N.customizeRecipe(r, { 2: 3 }, db).pending, true, 'tbsp has no verified conversion → pending');
   const pend = N.customizeRecipe({ ...r, nutrition_status: 'pending' }, { 0: 1040 }, db);
   assert.equal(pend.pending, true); assert.equal(pend.recipe.per_serving.calories, null);
+});
+
+test('shopping: one combined list, servings applied once, compatible units summed, raw and cooked apart', () => {
+  const db = new Map([['rice', { key: 'rice', status: 'verified', aisle: 'grains', per_100g: { raw: { calories: 365, protein: 7, carbs: 80, fat: 1 } } }],
+    ['oil', { key: 'oil', status: 'pending', aisle: 'pantry' }]]);
+  const a = { id: 'a', name: 'A', servings: 4, ingredients: [
+    { ingredient: 'rice', name: 'Rice', amount: 440, unit: 'g', state: 'dry' },
+    { ingredient: 'oil', name: 'Olive oil', amount: 2, unit: 'tbsp', state: 'as_sold' },
+    { ingredient: 'rice', name: 'Rice', amount: 300, unit: 'g', state: 'cooked' }] };
+  const b = { id: 'b', name: 'B', servings: 1, ingredients: [
+    { ingredient: 'rice', name: 'Rice', amount: 100, unit: 'g', state: 'dry' },
+    { ingredient: 'oil', name: 'Olive oil', amount: 1, unit: 'tsp', state: 'as_sold' }] };
+  const items = SH.generateItems([{ recipe: a, servings: 6 }, { recipe: b, servings: 3 }], db);
+  const dry = items.find((x) => x.gen_key === 'rice|dry|mass');
+  assert.equal(dry.amount, 660 + 300, 'rice dry: 440×6/4 + 100×3');
+  assert.equal(dry.sources.length, 2);
+  assert.ok(items.find((x) => x.gen_key === 'rice|cooked|mass'), 'cooked rice is its own line (no unverified yield conversion)');
+  const oil = items.find((x) => x.gen_key === 'oil|as_sold|volume');
+  assert.equal(oil.unit, 'tbsp'); assert.equal(oil.amount, 3 + 1, '2 tbsp×6/4 = 3 tbsp, + 3 tsp = 1 tbsp');
+  assert.equal(items.length, 3);
+  // customized amounts per entry: the same recipe twice stays two separate selections, summed once each
+  const twice = SH.generateItems([{ recipe: b, servings: 1 }, { recipe: b, servings: 1, amounts: { 0: 150 } }], db);
+  assert.equal(twice.find((x) => x.gen_key === 'rice|dry|mass').amount, 250);
+});
+
+test('shopping: regenerating keeps ticks, manual items and edited amounts; removes only untouched lines', () => {
+  const gen = (k, amount) => ({ gen_key: k, name: k, amount, unit: 'g', plan_amount: amount, checked: false, manual: false, edited: false, sources: [] });
+  const existing = [
+    { id: 1, ...gen('rice|dry|mass', 960) },
+    { id: 2, ...gen('chicken|raw|mass', 880), checked: true },
+    { id: 3, ...gen('oats|raw|mass', 200), amount: 250, edited: true },
+    { id: 4, name: 'Coffee', manual: true, gen_key: '', amount: null, checked: false },
+    { id: 5, ...gen('beans|raw|mass', 100) },
+    { id: 6, ...gen('salt|as_sold|mass', 5), checked: true },
+  ];
+  const next = [gen('rice|dry|mass', 1100), gen('chicken|raw|mass', 1320), gen('oats|raw|mass', 300), gen('eggs|raw|unit:', 6)];
+  const r = SH.reconcile(existing, next);
+  const by = (id) => r.keep.find((x) => x.id === id);
+  assert.equal(by(1).amount, 1100);
+  assert.equal(by(2).checked, true); assert.equal(by(2).amount, 1320);
+  assert.equal(by(3).amount, 250, 'edited amount kept'); assert.equal(by(3).plan_amount, 300, 'and the new plan shown beside it');
+  assert.equal(r.keep.some((x) => x.id === 4), false, 'manual items are not touched at all (not in keep, not removed)');
+  assert.deepEqual(r.remove, [5], 'only the untouched line the plan no longer needs is removed');
+  assert.ok(by(6), 'a ticked line the plan no longer needs stays');
+  assert.equal(r.added, 1); assert.equal(r.kept, 2);
+});
+
+test('shopping: duplicate is independent and unticked; copy text and practical amounts; PLAN AHEAD by program week', () => {
+  const its = [{ id: 1, list_id: 'L', name: 'Rice', amount: 960, unit: 'g', aisle: 'grains', checked: true, created_at: 'x' },
+    { id: 2, list_id: 'L', name: 'Oil', amount: 1.5, unit: 'tbsp', aisle: 'pantry', checked: false }];
+  const d = SH.duplicateItems(its, 'M');
+  assert.ok(d.every((x) => !('id' in x) && x.list_id === 'M' && x.checked === false && !('created_at' in x)));
+  assert.equal(its[0].checked, true, 'the source list is not changed');
+  assert.equal(SH.practical(1.5, 'tbsp'), '1½'); assert.equal(SH.practical(0.25, 'cup'), '¼'); assert.equal(SH.practical(959.6, 'g'), '960');
+  const txt = SH.listText('Week', its, (k) => k, (x) => x.name);
+  assert.equal(txt, 'Week\n\n*grains_pantry*\n✓ Rice — 960 g\n☐ Oil — 1½ tbsp');
+  assert.equal(SH.departmentOf('produce'), 'produce'); assert.equal(SH.departmentOf('pantry'), 'grains_pantry'); assert.equal(SH.departmentOf('x'), 'other');
+  assert.equal(SH.planAheadFor(1)[0], 'Plan with intention. Live with flexibility.');
+  assert.equal(SH.planAheadFor(7)[0], SH.planAheadFor(1)[0]);
+  assert.equal(SH.planAheadFor(12)[0], 'Small preparations. Sustainable habits.');
+  assert.equal(SH.planAheadFor(null), null); assert.equal(SH.planAheadFor(0), null);
 });
 
 test('weekly nutrition focus: approved order by program week, nothing when the week is unknown', () => {

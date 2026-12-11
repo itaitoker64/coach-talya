@@ -43,9 +43,9 @@ export async function logRecipe(recipe, servings, slot, date = isoDate(), batch 
 /** Adds recipes × servings to the shopping list, merged with what is already on it. */
 export async function addToShopping(entries) {
   const { db } = await loadIngredients();
-  const existing = await data.list('shopping_list_items', { athlete_id: data.userId() });
+  const { list, items: existing } = await (await import('./mealprep.js')).listForAdding(); // Stage 09: the active list only
   const adds = entries.flatMap(({ recipe, servings }) => shoppingAdds(recipe, servings, db));
-  const rows = mergeShopping(existing, adds);
+  const rows = mergeShopping(existing, adds).map((x) => ({ ...x, list_id: list.id }));
   await data.save('shopping_list_items', rows);
   return adds.length;
 }

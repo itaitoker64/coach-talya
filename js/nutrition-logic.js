@@ -14,12 +14,13 @@ export const roundAmount = (amount, unit) => (unit === 'g' || unit === 'ml' ? Ma
 // ---------- recipes ----------
 
 /** Ingredients of `recipe` scaled to `servings` (amounts in the recipe are for recipe.servings). */
-export function scaleRecipe(recipe, servings) {
+export function scaleRecipe(recipe, servings, { exact = false } = {}) {
   const f = servings / (recipe.servings || 1);
+  const r = exact ? (x) => x : roundAmount;
   return (recipe.ingredients || []).map((ing) => ({
     ...ing,
-    amount: ing.amount == null ? null : roundAmount(ing.amount * f, ing.unit),
-    substitutes: (ing.substitutes || []).map((s) => ({ ...s, amount: s.amount == null ? null : roundAmount(s.amount * f, s.unit) })),
+    amount: ing.amount == null ? null : r(ing.amount * f, ing.unit),
+    substitutes: (ing.substitutes || []).map((s) => ({ ...s, amount: s.amount == null ? null : r(s.amount * f, s.unit) })),
   }));
 }
 
@@ -155,8 +156,8 @@ export function fuelAdjust(recipe, dayType, fuelTable, ingDb) {
 const itemKey = (x) => `${(x.ingredient_key || x.name || '').toLowerCase()}|${x.unit || ''}|${x.state || ''}`;
 
 /** Shopping lines for `servings` of a recipe. */
-export function shoppingAdds(recipe, servings, ingDb) {
-  return scaleRecipe(recipe, servings)
+export function shoppingAdds(recipe, servings, ingDb, opts) {
+  return scaleRecipe(recipe, servings, opts)
     .filter((ing) => ing.name)
     .map((ing) => ({
       ingredient_key: ing.ingredient || '',

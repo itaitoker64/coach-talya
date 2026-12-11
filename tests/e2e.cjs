@@ -283,13 +283,18 @@ const REPLIES = {
   await page.waitForTimeout(200);
   await shot('20-recipe');
 
-  // --- meal prep: 4 more servings of the same recipe, then a prepared batch
-  await page.goto(base + '/#meal-prep');
-  await page.locator('#prep-totals').waitFor();
-  check((await text('#prep-totals')).includes('880 g'), 'meal prep consolidates ingredients for 4 servings');
-  await page.click('#p-shop');
-  await page.waitForTimeout(200);
+  // --- recipe "Add to Shopping List" (6 servings) went to a list; Stage 09 meal prep: 4 servings of the same recipe
+  await page.goto(base + '/#lists');
+  await page.locator('.list-card').first().waitFor();
+  check((await page.locator('.list-card').count()) === 1, 'recipe added to a shopping list (one list created)');
+  await page.goto(base + '/#prep-plan');
+  await page.click('#add-more');
+  await page.locator('#picker .pick-row', { hasText: 'TEST chicken' }).locator('.pick-add').click();
+  await page.click('#pick-close');
+  check(/1 recipes? · 4 servings/.test(await text('#prep-summary')), 'meal prep: the recipe at its 4 servings');
+  await page.click('.prep-done summary');
   await page.click('#p-prepared');
+  await page.goto(base + '/#meal-prep');
   await page.locator('.batch').first().waitFor();
   check((await text('.batch')).includes('4 / 4'), 'prepared batch with 4 portions');
   await page.click('.batch .b-eat');
@@ -297,18 +302,21 @@ const REPLIES = {
   check(true, 'eating a portion logs it and leaves 3');
   await shot('21-meal-prep');
 
-  // --- shopping list consolidation (6 + 4 servings → one line per ingredient)
-  await page.click('.subnav a[href="#shopping"]');
+  // --- generated shopping list: one line per ingredient, by department
+  await page.goto(base + '/#prep-plan');
+  await page.locator('.prep-entry').first().waitFor();
+  await page.click('#gen-list');
   await page.locator('.shop-item').first().waitFor();
-  check((await page.locator('.shop-item', { hasText: 'Chicken breast' }).count()) === 1, 'same ingredient merged into one shopping line');
-  check((await page.locator('.shop-item', { hasText: 'Chicken breast' }).textContent()).includes('2200 g'), 'chicken 1320 + 880 = 2200 g');
-  check((await page.locator('.shop-group').count()) >= 2, 'shopping list grouped by aisle');
-  const riceLine = page.locator('.shop-item', { hasText: '1100 g' });
-  check((await riceLine.count()) === 1 && (await riceLine.textContent()).includes('Rice'), 'rice 660 + 440 = 1100 g dry on one line');
-  await riceLine.locator('input').check();
-  await page.locator('.shop-item.done').waitFor();
+  check((await page.locator('.shop-item', { hasText: 'Chicken breast' }).count()) === 1, 'same ingredient on one shopping line');
+  check((await page.locator('.shop-item', { hasText: 'Chicken breast' }).textContent()).includes('880 g'), 'chicken 880 g for 4 servings');
+  check((await page.locator('.shop-group').count()) >= 2, 'shopping list grouped by department');
+  const riceLine = page.locator('.shop-item', { hasText: 'Rice' });
+  check((await riceLine.count()) === 1 && (await riceLine.textContent()).includes('440 g'), 'rice 440 g dry on one line');
+  await riceLine.locator('.s-check').check();
+  await page.locator('#save-status', { hasText: 'Saved' }).waitFor();
   check(true, 'item ticked as purchased');
   await shot('22-shopping');
+  check((await page.evaluate(async () => (await (await import('/js/data.js')).list('shopping_lists', {})).length)) === 2, 'the recipe list is kept beside the new one');
 
   // --- logged recipe meals count against targets
   await page.click('.subnav a[href="#nutrition"]');
@@ -536,7 +544,7 @@ const REPLIES = {
     check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), `no horizontal overflow (${route})`);
     await shot(name);
   }
-  for (const [hash, name] of [['#recipes', '14-recipes-he'], ['#meal-prep', '15-meal-prep-he'], ['#shopping', '16-shopping-he'], ['#tools?t=fuel', '17-fuel-he'],
+  for (const [hash, name] of [['#recipes', '14-recipes-he'], ['#meal-prep', '15-meal-prep-he'], ['#lists', '16-shopping-he'], ['#tools?t=fuel', '17-fuel-he'],
     ['#tools?t=adjust', '18-adjust-he'], ['#guides', '19-guides-he'], ['#nutrition', '11b-nutrition-he']]) {
     await page.goto(base + '/' + hash);
     await page.waitForTimeout(400);

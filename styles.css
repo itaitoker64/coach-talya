@@ -980,3 +980,39 @@ html[dir="rtl"] .rc-title { text-align: right; }
 .rc-log { margin: 12px 0; padding: 12px; background: var(--card-2); border-radius: 12px; }
 .rc-log h3 { margin: 0; }
 .rc-more { margin-top: 12px; }
+
+/* ---------- Stage 09: Meal Planning and shopping lists ---------- */
+.d-block { display: block; }
+.mp-card-head { display: flex; align-items: center; gap: 10px; }
+.mp-card-head h2 { margin: 0; }
+.mp-card .btn.block { margin-top: 10px; }
+.mp-active { display: flex; flex-direction: column; gap: 4px; color: var(--text); text-decoration: none; padding: 10px 12px; border-radius: 14px; background: var(--card-2); }
+.mp-thumb { width: 56px; height: 56px; flex: none; border-radius: 12px; }
+.mp-thumb .icon { width: 24px; height: 24px; }
+.prep-head { display: flex; align-items: center; gap: 12px; }
+.prep-row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; font-weight: 600; }
+.prep-entry .e-cust { margin-top: 4px; }
+.prep-entry .e-ings { margin-top: 8px; }
+.prep-entry .e-amt { width: 64px; }
+.pick-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.regen-box { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: var(--card-2); }
+.prep-done summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.choices { display: grid; gap: 8px; margin-top: 10px; }
+.list-card.active { border: 2px solid var(--accent); }
+.list-card .row-actions { margin-top: 10px; }
+.overflow { position: relative; }
+.overflow > summary { list-style: none; cursor: pointer; font-size: 20px; line-height: 1; display: grid; place-items: center; }
+.overflow > summary::-webkit-details-marker { display: none; }
+.overflow .menu { position: absolute; inset-inline-end: 0; top: 40px; z-index: 5; display: grid; min-width: 150px; background: var(--card); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; }
+.overflow .menu button { background: none; border: 0; text-align: start; padding: 10px; font: inherit; color: var(--text); cursor: pointer; border-radius: 8px; }
+.overflow .menu button:hover { background: var(--card-2); }
+.shop-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.shop-item:first-of-type { border-top: 0; }
+.shop-item .s-check { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+.shop-item.done .grow { text-decoration: line-through; color: var(--muted); }
+.shop-item .s-edit { color: var(--text); padding: 4px 6px; border-radius: 8px; background: var(--card-2); text-decoration: none; }
+.shop-item .s-amt { width: 76px; }
+#shop-add .short { max-width: 80px; }
+.list-card .section-head > a { text-decoration: none; color: inherit; }
+.list-card .l-title { color: var(--accent); }
+#shop-add input:first-child { flex: 2; min-width: 0; }
