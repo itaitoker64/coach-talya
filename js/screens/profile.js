@@ -86,6 +86,7 @@ export async function renderProfile(params) {
     ${ctx.coach && !ctx.coach.current ? '' : `<form class="card" id="profile-form">
       <h2>${esc(t('athleteProfile'))}</h2>
       ${profileFields(p)}
+      ${ctx.coach?.current ? `<label class="field"><span>${settings.lang === 'he' ? 'יעד צעדים יומי' : 'Daily step goal'}</span><input name="step_goal" type="number" min="1" max="100000" step="1" required value="${esc(p.settings?.step_goal ?? 10000)}"></label>` : ''}
       <button class="btn primary" type="submit">${esc(t('save'))}</button>
     </form>`}
 
@@ -136,7 +137,13 @@ export async function renderProfile(params) {
   document.getElementById('reminder-off')?.addEventListener('click',()=>{localStorage.setItem(reminderKey,JSON.stringify({...reminder,enabled:false,requested:false}));toast('התזכורות כבויות')});
   document.getElementById('profile-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    ctx.profile = await data.save('profiles', readProfile(e.target, p));
+    const patch = readProfile(e.target, p);
+    if (ctx.coach?.current && e.target.elements.step_goal) {
+      const goal = Number(e.target.elements.step_goal.value);
+      if (!Number.isInteger(goal) || goal < 1 || goal > 100000) return;
+      patch.settings = { ...(p.settings || {}), step_goal: goal };
+    }
+    ctx.profile = await data.save('profiles', patch);
     if (ctx.coach?.current) ctx.coach.current = ctx.profile;
     toast(t('saved'));
   });
