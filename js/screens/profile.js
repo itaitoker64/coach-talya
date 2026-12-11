@@ -151,7 +151,8 @@ export async function renderProfile(params) {
     b.addEventListener('click', async () => {
       setLang(b.dataset.lang);
       // The language is the signed-in person's own (a coach's choice does not change the athlete's app).
-      const me = await data.save('profiles', { ...(ctx.me || ctx.profile), lang: b.dataset.lang });
+      // An athlete's own profile is ctx.profile (the latest copy: Welcome and Profile save there); ctx.me can be older.
+      const me = await data.save('profiles', { ...(ctx.coach ? (ctx.me || ctx.profile) : (ctx.profile || ctx.me)), lang: b.dataset.lang });
       if (ctx.coach) ctx.me = me; else ctx.profile = ctx.me = me;
       ctx.renderShell();
       ctx.rerender();

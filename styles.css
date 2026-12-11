@@ -851,3 +851,9 @@ input, select, textarea { background: var(--card); }
 .week-row b[dir="ltr"] { text-align: start; }
 .week-row > .icon { flex: none; color: var(--muted); width: 18px; height: 18px; }
 .week-row.status-completed .kind-icon { box-shadow: inset 0 0 0 2px var(--forest); }
+/* Stage 03 — strength workout: hero tiles readable on the green header; mobility rows keep the name full width. */
+.st-hero .stat-row > div { background: rgb(255 255 255 / 0.14); color: inherit; }
+.st-hero .stat-row small { color: inherit; opacity: 0.85; }
+.st-mob-row { align-items: flex-start; }
+.st-mob-row .grow { min-width: 0; }
+.st-mob-row .row-actions { flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
