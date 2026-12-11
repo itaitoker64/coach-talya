@@ -3,6 +3,7 @@
 // A logged food keeps what was actually known: a value the athlete left empty stays null, never 0.
 // Totals add up the known values and say when something is missing, so a partial day is never
 // shown as a complete one, and a real 0 (water, black coffee) stays distinct from "not known".
+import { WEEKLY, weeklyLine } from './inspiration.js';
 
 export const CORE = ['calories', 'protein', 'carbs', 'fat'];
 export const BASES = ['100g', '100ml', 'serving'];
@@ -148,15 +149,10 @@ export function labelValues(raw) {
 
 // ---------- Weekly Nutrition Focus (approved copy, approved order) ----------
 
-export const NUTRITION_FOCUS = [
-  { en: 'Better awareness. Better choices. Lasting habits.', he: 'מודעות טובה יותר, בחירות טובות יותר, הרגלים שנשארים.' },
-  { en: "Today's awareness is tomorrow's independence.", he: 'המודעות של היום היא העצמאות של מחר.' },
-  { en: 'Track to understand, not to restrict.', he: 'תעד כדי להבין, לא כדי להגביל.' },
-];
+export const NUTRITION_FOCUS = WEEKLY.nutrition_focus.map(([en, he]) => ({ en, he })); // from the shared registry
 
 /** The line for a program week, (week − 1) % 3. null when the week is not known: nothing is invented. */
 export function focusFor(week) {
-  const w = Number(week);
-  if (!Number.isInteger(w) || w < 1) return null;
-  return NUTRITION_FOCUS[(w - 1) % NUTRITION_FOCUS.length];
+  const line = weeklyLine('nutrition_focus', week);
+  return line ? { en: line[0], he: line[1] } : null;
 }

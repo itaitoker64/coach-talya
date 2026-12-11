@@ -426,6 +426,24 @@ test('shopping: spec example 1.5 tsp × 4 servings + 2 tsp × 3 = 12 tsp = 4 tbs
   assert.equal(items.filter((x) => x.name === 'Garlic').length, 2, 'cloves and grams stay separate lines');
 });
 
+test('inspiration registry: weeks 1–12, both weekly contexts switch on the same program-week boundary, nothing outside the program', async () => {
+  const I = await import('../js/inspiration.js');
+  const program = { start_date: '2026-12-06', weeks: 12 }; // Sunday
+  for (let w = 1; w <= 12; w++) {
+    assert.deepEqual(I.weeklyLine('nutrition_focus', w), I.WEEKLY.nutrition_focus[(w - 1) % 3]);
+    assert.deepEqual(I.weeklyLine('plan_ahead', w), I.WEEKLY.plan_ahead[(w - 1) % 6]);
+  }
+  assert.equal(I.programWeek(program, '2026-12-12'), 1, 'Saturday is still week 1');
+  assert.equal(I.programWeek(program, '2026-12-13'), 2, 'Sunday starts week 2 for every context');
+  assert.equal(I.programWeek(program, '2027-02-27'), 12);
+  assert.equal(I.programWeek(program, '2027-02-28'), null, 'after the program: no line');
+  assert.equal(I.programWeek(program, '2026-12-05'), null, 'before the program: no line');
+  assert.equal(I.programWeek(null, '2026-12-10'), null);
+  assert.equal(I.weeklyLine('unknown', 1), null);
+  assert.equal(F.focusFor(2).en, I.WEEKLY.nutrition_focus[1][0], 'Nutrition Today reads the registry');
+  assert.equal(SH.planAheadFor(2), I.WEEKLY.plan_ahead[1], 'Meal Planning reads the registry');
+});
+
 test('check-in reminder: this week from Friday, last week on Sunday, never once sent', () => {
   const none = new Set();
   // 2026-12-06 is a Sunday.

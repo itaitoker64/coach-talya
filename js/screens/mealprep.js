@@ -9,7 +9,7 @@ import { loadIngredients, lx, saveProfileSetting } from '../content.js';
 import { recipeNutrition, customizeRecipe, useByDate, roundAmount } from '../nutrition-logic.js';
 import * as S from '../shopping.js';
 import * as F from '../food-log.js';
-import { weekOf } from '../program.js';
+import { programWeek } from '../inspiration.js';
 import { subNav, SLOTS } from './nutrition.js';
 import { loadRecipes, logRecipe } from './recipes.js';
 
@@ -63,8 +63,7 @@ export async function renderMealPrep() {
     loadRecipes(),
   ]);
   const m = mp();
-  const week = ctx.bundle?.program ? weekOf(ctx.bundle.program, isoDate()) : null;
-  const ahead = week && week <= (ctx.bundle.program.weeks || 12) ? S.planAheadFor(week) : null;
+  const ahead = S.planAheadFor(programWeek(ctx.bundle?.program, isoDate()));
   const active = activeOf(lists);
   const ai = active ? items.filter((x) => x.list_id === active.id) : [];
   const pr = S.progress(ai);

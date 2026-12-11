@@ -2,6 +2,7 @@
 // Rules: one combined list for all chosen recipes; the same ingredient in the same state and a compatible unit is summed
 // (teaspoons, tablespoons, cups and ml through their defined volumes; g and kg); raw and cooked stay separate lines;
 // nothing is rounded until it is shown; regenerating never silently drops a manual item, an edited amount or a tick.
+import { WEEKLY, weeklyLine } from './inspiration.js';
 import { customizeRecipe, shoppingAdds, roundAmount } from './nutrition-logic.js';
 
 /** Departments shown on a list, in order, and the ingredient aisles that belong to each. */
@@ -125,12 +126,5 @@ export function listText(title, items, deptName, nameOf, unitOf = (u) => u) {
 }
 
 /** Weekly PLAN AHEAD line by program week: (week − 1) % 6; null when the week is unknown (nothing invented). */
-export const PLAN_AHEAD = [
-  ['Plan with intention. Live with flexibility.', 'תכנן מתוך מחשבה, התנהל מתוך גמישות.'],
-  ["Today's preparation is tomorrow's freedom.", 'ההכנה של היום היא החופש של מחר.'],
-  ['Make healthy choices easier, not harder.', 'הפוך את הבחירות הבריאות לפשוטות יותר.'],
-  ['Consistency begins before the moment of choice.', 'התמדה מתחילה עוד לפני רגע הבחירה.'],
-  ['Build an environment that supports your goals.', 'צור לעצמך סביבה שתומכת במטרות שלך.'],
-  ['Small preparations. Sustainable habits.', 'צעדים קטנים של הכנה, הרגלים שנשארים לאורך זמן.'],
-];
-export const planAheadFor = (week) => (Number.isInteger(week) && week >= 1 ? PLAN_AHEAD[(week - 1) % PLAN_AHEAD.length] : null);
+export const PLAN_AHEAD = WEEKLY.plan_ahead; // from the shared registry
+export const planAheadFor = (week) => weeklyLine('plan_ahead', week);

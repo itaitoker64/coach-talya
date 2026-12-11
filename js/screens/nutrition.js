@@ -8,7 +8,7 @@ import { isoDate, addDays, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, num, numOrNull, ring, blobToB64, blobUrl, downscale, busy, ltr, statusChip } from '../ui.js';
 import { loadGuides, loadIngredients, lx, saveProfileSetting } from '../content.js';
-import { weekOf } from '../program.js';
+import { programWeek } from '../inspiration.js';
 import { loadRecipes, logRecipe } from './recipes.js';
 import { recipeNutrition } from '../nutrition-logic.js';
 import * as F from '../food-log.js';
@@ -68,8 +68,7 @@ export async function renderNutrition(params) {
   meals.sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
   const day = F.totals(meals);
   const ml = water.reduce((a, w) => a + num(w.ml), 0);
-  const week = ctx.bundle?.program ? weekOf(ctx.bundle.program, date) : null;
-  const focus = week && week <= (ctx.bundle.program.weeks || 12) ? F.focusFor(week) : null;
+  const focus = F.focusFor(programWeek(ctx.bundle?.program, date));
   const bottles = ctx.profile?.settings?.bottles?.length ? ctx.profile.settings.bottles : guides.hydration.bottle_sizes_ml;
   // Only an active supplement with both confirmations, started on or before this day and not stopped.
   const activeSupps = supps.filter((s) => s.active && s.coach_confirmed_at && s.medical_cleared_at && s.start_date && s.start_date <= date && (!s.stopped_on || s.stopped_on > date));
