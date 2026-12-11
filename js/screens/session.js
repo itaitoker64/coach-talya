@@ -175,7 +175,7 @@ async function renderStrengthScreen(item) {
  const b=ctx.bundle, tree=workoutTree(b,item.template.id);
  const work=tree.filter(x=>x.kind==='main').flatMap(x=>x.items);
  const warm=tree.filter(x=>x.kind==='warmup').flatMap(x=>x.items);
- const mobility=kind=>tree.filter(x=>x.kind===kind).flatMap(x=>x.items);
+ const mobility=kind=>tree.filter(x=>x.kind===kind||kind==='prep'&&x.kind==='warmup').flatMap(x=>x.items).filter(p=>p.method==='mobility');
  const logs=item.session?await data.list('set_logs',{session_id:item.session.id}):[];
  const by=new Map(logs.map(l=>[l.prescription_id+':'+l.set_index,l]));
  const ex=p=>b.exerciseById.get(item.session?.overrides?.[p.id]||p.exercise_id)||p.exercise;
@@ -189,6 +189,7 @@ async function renderStrengthScreen(item) {
   const g=p.method==='superset'&&p.superset_group?groups.find(g=>g[0].method==='superset'&&g[0].superset_group===p.superset_group):null;
   if(g)g.push(p);else groups.push([p]);
  }
+ const warmExtras={};
  let selected=-1, saving=Promise.resolve(), restEnd=0, restPaused=0, restDuration=0, restKey='';
  let started=item.session?.status==='in_progress', finished=item.session?.status==='completed';
  let pausedAt=0, pausedTotal=0;
@@ -205,13 +206,13 @@ async function renderStrengthScreen(item) {
   }).catch(e=>{toast(String(e.message||e),true);throw e});
   return saving;
  };
- const elapsed=()=>item.session?.started_at?Math.max(0,Math.floor(((finished?Date.parse(item.session.completed_at):pausedAt||Date.now())-Date.parse(item.session.started_at)-pausedTotal)/1000)):0;
+ const elapsed=()=>finished&&Number.isFinite(item.session?.run_log?.workout_duration_sec)?item.session.run_log.workout_duration_sec:item.session?.started_at?Math.max(0,Math.floor(((finished?Date.parse(item.session.completed_at):pausedAt||Date.now())-Date.parse(item.session.started_at)-pausedTotal)/1000)):0;
  const timeText=()=>mmss(Math.max(0,3600-elapsed()))+(elapsed()>3600?' +'+mmss(elapsed()-3600):'');
  const labels=()=>`<div dir="ltr" style="display:grid;grid-template-columns:1fr 1fr 1fr 48px;gap:8px;text-align:center;font-size:12px"><span>${L('סט','Set')}</span><span>${L('ק״ג','kg')}</span><span>${L('חזרות','Reps')}</span><span>${L('בוצע','Done')}</span></div>`;
  const rest=(sec,key,label='')=>sec?`<div class="row-actions" style="justify-content:space-between"><span class="small">${esc(label||L('מנוחה','Rest'))}: ${esc(mmss(sec))}</span><button class="btn small secondary st-rest" data-sec="${sec}" data-key="${esc(key)}">${icon('watch')} <span data-rest-display="${esc(key)}"></span></button></div>`:'';
  const row=(p,i,target,warmup=false,hint='')=>{
   const l=logged(p,i), historical=prev.get(ex(p)?.id)||[];
-  const weight=l.weight??(!warmup?(historical[i]?.weight??p.weight??''):'');
+  const weight=l.weight??(!warmup?(historical[i]?.weight??(p.method==='top_backoff'&&i>0?'':p.weight??'')):'');
   return `<div class="st-row" data-p="${p.id}" data-i="${i}" data-warm="${warmup?1:0}" dir="ltr" style="display:grid;grid-template-columns:1fr 1fr 1fr 48px;gap:8px;align-items:center;margin:8px 0"><span style="text-align:center;color:${warmup?'#ae792a':'#206b58'}"><b>${warmup?'W':''}${i+1}</b><small style="display:block" dir="auto">${esc(hint)}</small></span><input aria-label="kg" class="st-w" type="number" min="0" step="any" value="${esc(weight)}" placeholder="–" ${!started||finished?'disabled':''}><input aria-label="reps" class="st-r" type="number" min="0" step="1" value="${esc(l.reps??(/^\d+$/.test(target)?target:''))}" placeholder="${esc(target)}" ${!started||finished?'disabled':''}><button class="set-check ${l.done?'on':''}" aria-label="Done" aria-pressed="${!!l.done}" ${!started||finished?'disabled':''}>${icon('check')}</button></div>`;
  };
  const mob=p=>{
@@ -219,22 +220,23 @@ async function renderStrengthScreen(item) {
   return `<div class="list-row"><button class="set-check st-mob" data-p="${p.id}" aria-pressed="${completed(p,0)}" ${!started||finished?'disabled':''}>${icon('check')}</button><details class="grow"><summary><b dir="ltr">${esc(ex(p)?.name||'')}</b> <span class="small muted">${esc(label)}</span></summary><p class="small" dir="auto">${esc(p.notes||ex(p)?.notes||'')}</p></details>${p.duration_sec?rest(p.duration_sec,'mob-'+p.id):''}</div>`;
  };
  const warmRows=p=>{
-  const wp=warm.find(w=>w.exercise_id===p.exercise_id);
+  const wp=warm.find(w=>w.exercise_id===p.exercise_id&&w.method!=='mobility');
   if(!wp)return '';
   const squat=/squat/i.test(ex(p)?.name||'')&&p.method==='pyramid';
-  const n=squat?2:Math.max(wp.sets||(/bench/i.test(ex(p)?.name||'')?3:1),logs.filter(l=>l.prescription_id===wp.id).reduce((m,l)=>Math.max(m,l.set_index+1),0));
+  const n=Math.max(squat?2:wp.sets||(/bench/i.test(ex(p)?.name||'')?3:1),[...by.values()].filter(l=>l.prescription_id===wp.id).reduce((m,l)=>Math.max(m,l.set_index+1),0),warmExtras[wp.id]||0);
   const reps=squat?['10','5']:String(wp.reps||'').split('/');
-  return `<h3 style="color:#ae792a" dir="ltr">Warm-up Sets | ${n}</h3><b>${L('חימום מדורג לקראת עומס העבודה.','Gradual preparation for working loads.')}</b><p class="small">${L('התחל במשקל קל והעלה אותו בהדרגה, ללא עייפות משמעותית.','Begin light and increase gradually without significant fatigue.')}</p>${labels()}${Array.from({length:n},(_,i)=>row(wp,i,reps[i]||reps[0]||'',true,i?L('↑ העלה משקל','↑ Increase'):L('משקל קל','Light'))).join('')}`;
+  if(/bench/i.test(ex(p)?.name||'')&&!wp.reps)reps.splice(0,reps.length,'12','8','4');
+  return `<h3 style="color:#ae792a" dir="ltr">Warm-up Sets | ${n}</h3><b>${L('חימום מדורג לקראת עומס העבודה.','Gradual preparation for working loads.')}</b><p class="small">${L('התחל במשקל קל והעלה אותו בהדרגה, ללא עייפות משמעותית.','Begin light and increase gradually without significant fatigue.')}</p>${labels()}${Array.from({length:n},(_,i)=>row(wp,i,reps[i]||reps[0]||'',true,i?L('↑ העלה משקל','↑ Increase'):L('משקל קל','Light'))).join('')} ${started&&!finished?`<button class="btn small secondary st-add-warm" data-p="${wp.id}" data-n="${n}">${L('הוספת סט חימום','Add warm-up set')}</button>`:''}`;
  };
  const instructions=(method)=>{const g=guide[method]||guide.straight;return `<b>${esc(L(g[0],g[2]))}</b><p class="small">${esc(L(g[1],g[3]))}</p>`;};
  const exerciseDetail=g=>{
   const p=g[0], target=targets(p);
-  const title=g.map(q=>`<h2 dir="ltr" style="text-align:left">${esc(ex(q)?.name||'')}</h2><p class="small muted">${esc(ex(q)?.name_he||'')}</p>`).join('');
-  if(g.length>1)return title+`<h3 dir="ltr" style="color:#206b58">Superset</h3>`+instructions('superset')+Array.from({length:Math.max(...g.map(count))},(_,i)=>`<section style="background:var(--surface,#f3f4f0);padding:12px;border-radius:10px;margin:12px 0"><b>${L('סבב','Round')} ${i+1}</b>${g.filter(q=>i<count(q)).map(q=>`<h4 dir="ltr">${esc(ex(q)?.name||'')}</h4>${labels()}${row(q,i,targets(q)[i])}`).join('')}${rest(g.at(-1).rest_sec,'pair-'+i)}</section>`).join('');
+  const title=g.map(q=>`<h2 dir="ltr" style="text-align:left">${esc(ex(q)?.name||'')}</h2><p class="small muted">${esc(ex(q)?.name_he||'')}</p>${String(q.reps).includes('/side')?`<p class="small">${L('חזרות לכל צד; סמן ביצוע לאחר שני הצדדים.','Reps per side; mark done after both sides.')}</p>`:''}`).join('');
+  if(g.length>1)return title+g.map(warmRows).join('')+`<h3 dir="ltr" style="color:#206b58">Superset</h3>`+instructions('superset')+Array.from({length:Math.max(...g.map(count))},(_,i)=>`<section style="background:var(--surface,#f3f4f0);padding:12px;border-radius:10px;margin:12px 0"><b>${L('סבב','Round')} ${i+1}</b>${g.filter(q=>i<count(q)).map(q=>`<h4 dir="ltr">${esc(ex(q)?.name||'')}</h4>${labels()}${row(q,i,targets(q)[i])}`).join('')}${rest(g.at(-1).rest_sec,'pair-'+i)}</section>`).join('');
   let content=title+warmRows(p);
   if(p.method==='top_backoff'){
    const top=logged(p,0).weight;
-   content+=`<h3 dir="ltr" style="color:#206b58">Top Set | 1 × ${esc(target[0])}</h3><b>${L('סט עבודה כבד בטווח חזרות נמוך.','Heavy working set at low reps.')}</b><p class="small">${L('בחר משקל מאתגר המאפשר השלמת החזרות בטכניקה נכונה ובשליטה, ללא הגעה לכשל.','Choose a challenging load with good technique and control, without failure.')}</p>${rest(p.rest_sec,'top')}${labels()}${row(p,0,target[0],false,L('סט כבד','Heavy'))}<h3 dir="ltr" style="color:#206b58">Back-off Sets | ${target.length-1} × ${esc(target[1]||'')}</h3><b>${L('הפחתת העומס והגדלת מספר החזרות לאחר הסט הכבד.','Reduce load and increase reps after the top set.')}</b><p class="small">${L('הפחת 10%–15% ממשקל הסט הכבד והשלם את הסטים בטכניקה נכונה.','Reduce the top-set load by 10–15% and complete the sets with good technique.')}</p><p id="st-backoff" class="small">${top>0?esc((top*.85).toFixed(1)+'–'+(top*.9).toFixed(1)+' kg'):''}</p>${rest(120,'backoff',L('מנוחה 2–3 דקות','Rest 2–3 min'))}${labels()}${target.slice(1).map((r,i)=>row(p,i+1,r,false,i?L('שמור או התאם','Maintain or adjust'):L('↓ הפחת 10–15%','↓ Reduce 10–15%'))).join('')}`;
+   content+=`<h3 dir="ltr" style="color:#206b58">Top Set | 1 × ${esc(target[0])}</h3><b>${L('סט עבודה כבד בטווח חזרות נמוך.','Heavy working set at low reps.')}</b><p class="small">${L('בחר משקל מאתגר המאפשר השלמת החזרות בטכניקה נכונה ובשליטה, ללא הגעה לכשל.','Choose a challenging load with good technique and control, without failure.')}</p>${rest(p.rest_sec,'top')}${labels()}${row(p,0,target[0],false,L('סט כבד','Heavy'))}<h3 dir="ltr" style="color:#206b58">Back-off Sets | ${target.length-1} × ${esc(target[1]||'')}</h3><b>${L('הפחתת העומס והגדלת מספר החזרות לאחר הסט הכבד.','Reduce load and increase reps after the top set.')}</b><p class="small">${L('הפחת 10%–15% ממשקל הסט הכבד והשלם את הסטים בטכניקה נכונה.','Reduce the top-set load by 10–15% and complete the sets with good technique.')}</p><p id="st-backoff" class="small">${top>0?esc((top*.85).toFixed(1)+'–'+(top*.9).toFixed(1)+' kg'):''}</p>${rest(180,'backoff',L('מנוחה 2–3 דקות','Rest 2–3 min'))}${labels()}${target.slice(1).map((r,i)=>row(p,i+1,r,false,i?L('שמור או התאם','Maintain or adjust'):L('↓ הפחת 10–15%','↓ Reduce 10–15%'))).join('')}`;
   }else{
    content+=`<h3 dir="ltr" style="color:#206b58">${esc(methodNames[p.method]||'Straight Sets')} | ${esc(setsText(p))}</h3>${instructions(p.method)}${rest(p.rest_sec,'work')}${labels()}${target.map((r,i)=>row(p,i,r,false,p.method==='pyramid'?(i?L('↑ העלה משקל','↑ Increase'):L('משקל התחלתי','Initial load')):'')).join('')}`;
   }
@@ -251,23 +253,24 @@ async function renderStrengthScreen(item) {
  const find=id=>tree.flatMap(bl=>bl.items).find(p=>p.id===id);
  const on=(id,fn)=>document.getElementById(id)?.addEventListener('click',fn);
  function bind(){
-  on('st-start',async()=>{await ensureSession(item);started=true;draw()});
+  on('st-start',async e=>{e.currentTarget.disabled=true;try{if(item.session?.status==='skipped'){item.session=await data.save('workout_sessions',{...item.session,status:'in_progress',started_at:new Date().toISOString(),completed_at:null})}else await ensureSession(item);started=true;draw()}catch(err){toast(String(err.message||err),true);e.currentTarget.disabled=false}});
   on('st-pause',()=>{if(pausedAt){pausedTotal+=Date.now()-pausedAt;pausedAt=0}else pausedAt=Date.now();draw()});
   on('st-back',async()=>{await saving;selected=-1;draw()});
   on('st-prev',async()=>{await saving;selected--;draw()});
   on('st-next',async()=>{await saving;selected++;draw()});
   main().querySelectorAll('.st-open').forEach(el=>el.onclick=()=>{selected=+el.dataset.g;draw()});
+  main().querySelectorAll('.st-add-warm').forEach(el=>el.onclick=async()=>{await saving;warmExtras[el.dataset.p]=+el.dataset.n+1;draw()});
   main().querySelectorAll('.st-row').forEach(el=>{
    const p=find(el.dataset.p),i=+el.dataset.i,w=el.querySelector('.st-w'),r=el.querySelector('.st-r'),btn=el.querySelector('button');
    const values=()=>({weight:numOrNull(w.value),reps:numOrNull(r.value)});
    const write=()=>save(p,i,values(),el.dataset.warm==='1');
    w.onchange=()=>{write();if(p.method==='top_backoff'&&i===0){const d=document.getElementById('st-backoff');if(d)d.textContent=+w.value>0?(+w.value*.85).toFixed(1)+'–'+(+w.value*.9).toFixed(1)+' kg':''}};
    r.onchange=write;
-   btn.onclick=async()=>{const d=btn.getAttribute('aria-pressed')!=='true';if(d&&r.value===''){toast(L('הזן חזרות שבוצעו','Enter actual reps'),true);return}await save(p,i,{...values(),done:d},el.dataset.warm==='1');btn.setAttribute('aria-pressed',String(d));btn.classList.toggle('on',d);const bar=document.getElementById('st-bar'),txt=document.getElementById('st-count');if(bar)bar.style.width=(total?done()/total*100:0)+'%';if(txt)txt.textContent=done()+'/'+total+' '+L('סטים עיקריים','working sets')};
+   btn.onclick=async()=>{const d=btn.getAttribute('aria-pressed')!=='true';if(d&&(r.value===''||!r.checkValidity()||!w.checkValidity())){toast(L('הזן חזרות שבוצעו','Enter actual reps'),true);return}await save(p,i,{...values(),done:d},el.dataset.warm==='1');btn.setAttribute('aria-pressed',String(d));btn.classList.toggle('on',d);const bar=document.getElementById('st-bar'),txt=document.getElementById('st-count');if(bar)bar.style.width=(total?done()/total*100:0)+'%';if(txt)txt.textContent=done()+'/'+total+' '+L('סטים עיקריים','working sets')};
   });
   main().querySelectorAll('.st-mob').forEach(el=>el.onclick=async()=>{const d=el.getAttribute('aria-pressed')!=='true';await save(find(el.dataset.p),0,{done:d},true);el.setAttribute('aria-pressed',String(d))});
   main().querySelectorAll('.st-rest').forEach(el=>el.onclick=()=>{if(restKey===el.dataset.key&&restEnd){restPaused=Math.max(0,restEnd-Date.now());restEnd=0}else if(restKey===el.dataset.key&&restPaused){restEnd=Date.now()+restPaused;restPaused=0}else{restKey=el.dataset.key;restDuration=+el.dataset.sec;restEnd=Date.now()+restDuration*1000;restPaused=0}tick()});
-  on('st-finish',async()=>{await saving;await setStatus(item,'completed');finished=true;started=false;restEnd=0;draw()});
+  on('st-finish',async e=>{e.currentTarget.disabled=true;try{await saving;const duration=elapsed();await setStatus(item,'completed');item.session=await data.save('workout_sessions',{...item.session,run_log:{...(item.session.run_log||{}),workout_duration_sec:duration}});finished=true;started=false;restEnd=0;draw()}catch(err){toast(String(err.message||err),true);e.currentTarget.disabled=false}});
   on('st-save-ref',async()=>{const reflection={};for(const [k] of reflectionQuestions){const el=main().querySelector('input[name="'+k+'"]:checked');if(el)reflection[k]=+el.value}item.session=await data.save('workout_sessions',{...item.session,notes:document.getElementById('st-note').value,run_log:{...(item.session.run_log||{}),reflection}});toast(t('saved'));location.hash='#training'});
   on('st-share',()=>{const el=document.getElementById('st-share-panel');el.hidden=!el.hidden;if(!el.hidden&&!el.children.length)renderShare(el,{name:item.template.name,stats:[['Duration',mmss(elapsed())],['Exercises',String(doneEx())],['Sets',String(done())]]})});
  }
