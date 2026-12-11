@@ -217,7 +217,7 @@ const avg = (xs) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.
  */
 export function weeklyReport(w) {
   const today = w.today;
-  const due = w.items.filter((i) => i.date <= today && !(i.template?.kind === 'recovery' && i.template?.status === 'missing'));
+  const due = w.items.filter((i) => i.date <= today && i.template?.kind !== 'recovery');
   const status = (i) => i.session?.status || 'planned';
   const completed = due.filter((i) => status(i) === 'completed').length;
   const skipped = due.filter((i) => status(i) === 'skipped').length;
