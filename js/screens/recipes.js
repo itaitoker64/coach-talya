@@ -188,7 +188,7 @@ export async function renderRecipe(params) {
   draw();
 }
 
-const slotFor = (cat) => ({ breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', performance_fuel: 'preworkout' })[cat] || 'snack';
+const slotFor = (cat) => ({ breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner' })[cat] || 'snack';
 
 // ---------- editor ----------
 

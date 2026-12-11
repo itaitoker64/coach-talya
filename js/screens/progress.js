@@ -9,6 +9,7 @@ import { loadTemplate } from '../program.js';
 const SAME_PHOTO_DIFF = 3; // mean grey difference below which front and side are the same picture
 import { saveWeight } from './today.js';
 import { aiErrorText } from './nutrition.js';
+import { renderSupplements } from './supplements.js';
 import { loadSupplementContent, loadAnalytics, tx, lx } from '../content.js';
 import * as A from '../analytics.js';
 import { supplementAdherence } from '../nutrition-logic.js';
@@ -194,6 +195,8 @@ export async function renderProgress(params) {
       <p class="small muted">${esc(t('phaseCompareNote'))}</p>
     </section>` : ''}
 
+    <section class="card" id="supplements"></section>
+
     ${started.length ? `<section class="card" id="supp-adherence">
       <h2>${esc(t('supplements'))}</h2>
       ${started.map((s) => {
@@ -232,6 +235,7 @@ export async function renderProgress(params) {
   main().querySelectorAll('details.scan').forEach((d) => d.addEventListener('toggle', () => d.open && d.querySelectorAll('img[data-photo]').forEach(loadImg)));
   if (photos.length >= 2) renderCompare(photos, 0, photos.length - 1, loadImg);
 
+  renderSupplements(document.getElementById('supplements'));
   document.getElementById('w-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     await saveWeight(e.target.d.value || today, num(e.target.v.value));

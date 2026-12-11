@@ -5,6 +5,7 @@ import * as W from '../js/wearables.js';
 import * as A from '../js/analytics.js';
 import * as P from '../js/program.js';
 import * as U from '../js/program-update.js';
+import * as F from '../js/food-log.js';
 import { readFileSync } from 'node:fs';
 
 let passed = 0;
@@ -588,6 +589,79 @@ test('rep targets: top set + back-off sets, pyramids, everything else unchanged'
   assert.equal(P.repTargets({ reps: '8/side', sets: 2, method: 'straight' }), null);
   assert.equal(P.repTargets({ reps: '3/direction/arm', sets: 1, method: 'mobility' }), null);
   assert.equal(P.repTargets({ reps: '5–7', sets: 3, method: 'straight' }), null);
+});
+
+// ---------- Stage 07: food logging ----------
+
+test('food log: values scale once by basis; empty stays null, a real 0 stays 0', () => {
+  assert.deepEqual(F.scale({ calories: 120, protein: 10, carbs: '', fat: 0 }, '100g', 150), { calories: 180, protein: 15, carbs: null, fat: 0 });
+  assert.deepEqual(F.scale({ calories: 250, protein: 20, carbs: 30, fat: 5 }, 'serving', 1.5), { calories: 375, protein: 30, carbs: 45, fat: 7.5 });
+  assert.deepEqual(F.scale({ calories: 42, protein: 3.4, carbs: 4.8, fat: 1 }, '100ml', '250'), { calories: 105, protein: 8.5, carbs: 12, fat: 2.5 });
+  assert.equal(F.factor('100g', 0), null, 'no amount, nothing eaten');
+  assert.equal(F.factor('100g', -5), null);
+  assert.equal(F.parseValue('12,5'), 12.5, 'decimal comma');
+  assert.equal(F.parseValue('-1'), null, 'negative rejected');
+  assert.equal(F.parseValue('abc'), null);
+  assert.equal(F.parseValue('0'), 0);
+});
+
+test('food log: a day with a missing value is partial, not zero', () => {
+  const a = F.makeItem({ name: 'Yogurt', basis: '100g', amount: 200, per: { calories: 60, protein: 10, carbs: 4, fat: 0 } });
+  const b = F.makeItem({ name: 'Bread', basis: 'serving', amount: 2, per: { calories: 80, protein: '', carbs: 15, fat: 1 } });
+  const day = F.totals([{ items: [a] }, { items: [b] }]);
+  assert.deepEqual(day.values, { calories: 280, protein: 20, carbs: 38, fat: 2 });
+  assert.equal(day.missing, true);
+  assert.deepEqual(F.columnsFor([b]), { calories: 160, protein: 0, carbs: 30, fat: 2, nutrition_pending: true }, 'columns hold the known sums');
+  const full = F.totals([{ items: [a] }]);
+  assert.equal(full.missing, false);
+  const nothing = F.totals([{ items: [F.makeItem({ name: 'Apple', basis: 'serving', amount: 1, per: {} })] }]);
+  assert.deepEqual(nothing.values, { calories: null, protein: null, carbs: null, fat: null }, 'only unknown foods: unknown, not 0');
+  assert.deepEqual(F.totals([]).values, { calories: 0, protein: 0, carbs: 0, fat: 0 }, 'nothing eaten is a real 0');
+  assert.equal(nothing.missing, true, 'food logged without values is flagged');
+});
+
+test('food log: older meals keep their columns; a pending recipe counts as unknown', () => {
+  assert.deepEqual(F.mealMacros({ items: [{ name: 'x', calories: 5 }], calories: 655, protein: 68, carbs: 50, fat: 20 }).values, { calories: 655, protein: 68, carbs: 50, fat: 20 });
+  const pend = F.mealMacros({ items: [], nutrition_pending: true, calories: 0, protein: 0, carbs: 0, fat: 0 });
+  assert.equal(pend.missing, true);
+  assert.equal(pend.values.calories, null);
+  assert.equal(F.rowOf('preworkout'), 'snack', 'pre-workout entries show under Snacks');
+  assert.equal(F.rowOf('dinner'), 'dinner');
+});
+
+test('food log: bars clamp at 100 %, no target → no bar', () => {
+  assert.equal(F.barPct(3400, 2800), 100);
+  assert.equal(F.barPct(1400, 2800), 50);
+  assert.equal(F.barPct(10, null), null);
+  assert.equal(F.barPct(10, 0), null);
+});
+
+test('saved products: reuse an identical product, keep a changed formulation as a new version', () => {
+  const saved = [{ id: 's1', name: 'Protein Yogurt', basis: '100g', calories: 60, protein: 10, carbs: 4, fat: 0 }];
+  assert.equal(F.findSaved(saved, { name: ' protein  yogurt', basis: '100g', calories: 60, protein: 10, carbs: 4, fat: 0 })?.id, 's1');
+  assert.equal(F.findSaved(saved, { name: 'Protein Yogurt', basis: '100g', calories: 65, protein: 10, carbs: 4, fat: 0 }), null);
+  assert.equal(F.findSaved(saved, { name: 'Protein Yogurt', basis: 'serving', calories: 60, protein: 10, carbs: 4, fat: 0 }), null);
+  assert.equal(F.searchByName([{ name: 'Oats', name_he: 'שיבולת שועל' }, { name: 'Rice' }], 'שועל').length, 1);
+});
+
+test('nutrition label: kJ only is converted, an unreadable value keeps the label incomplete', () => {
+  const v = F.labelValues({ name: 'Bar', basis: '100g', energy_kcal: null, energy_kj: 1674, protein_g: 20, carbs_total_g: 40, fat_total_g: 15 });
+  assert.equal(v.per.calories, 400);
+  assert.equal(v.complete, true);
+  const u = F.labelValues({ name: 'Milk', basis: '100ml', energy_kcal: 64, protein_g: null, carbs_total_g: 4.8, fat_total_g: 3 });
+  assert.equal(u.complete, false);
+  assert.equal(u.per.protein, null, 'never guessed');
+  assert.equal(F.labelValues({ basis: 'per pack', energy_kcal: 1, protein_g: 1, carbs_total_g: 1, fat_total_g: 1 }).complete, false, 'unknown basis is incomplete');
+});
+
+test('weekly nutrition focus: approved order by program week, nothing when the week is unknown', () => {
+  const lines = Array.from({ length: 12 }, (_, i) => F.focusFor(i + 1).en);
+  assert.deepEqual(lines.slice(0, 3), ['Better awareness. Better choices. Lasting habits.', "Today's awareness is tomorrow's independence.", 'Track to understand, not to restrict.']);
+  for (const w of [1, 4, 7, 10]) assert.equal(F.focusFor(w).he, 'מודעות טובה יותר, בחירות טובות יותר, הרגלים שנשארים.');
+  for (const w of [2, 5, 8, 11]) assert.equal(F.focusFor(w).en, "Today's awareness is tomorrow's independence.");
+  for (const w of [3, 6, 9, 12]) assert.equal(F.focusFor(w).he, 'תעד כדי להבין, לא כדי להגביל.');
+  assert.equal(F.focusFor(null), null);
+  assert.equal(F.focusFor(0), null);
 });
 
 console.log(`\n${passed} unit tests passed`);

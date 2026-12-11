@@ -16,11 +16,13 @@ export const TABLES = [
   'assessments', 'challenges', 'habit_logs', 'weekly_checkins',
   // Phase 4 (0005_garmin_sync.sql) — written by the server only
   'sync_runs',
+  // Stage 07 (0008_saved_foods.sql)
+  'saved_foods',
 ];
 
 // Columns that only some tables have (an unknown column makes the database reject the row).
 const HAS_UPDATED_AT = new Set(['profiles', 'exercises', 'programs', 'workout_sessions', 'set_logs', 'recipes', 'meal_prep_batches',
-  'shopping_list_items', 'supplements', 'integrations', 'activities', 'assessments', 'challenges', 'weekly_checkins']);
+  'shopping_list_items', 'supplements', 'integrations', 'activities', 'assessments', 'challenges', 'weekly_checkins', 'saved_foods']);
 const NO_CREATED_AT = new Set(['program_phases', 'workout_templates', 'workout_blocks', 'exercise_prescriptions']);
 
 export const mode = SUPABASE_URL && SUPABASE_ANON_KEY ? 'supabase' : 'local';
@@ -162,7 +164,7 @@ let idb;
 function openLocal() {
   if (!idb) {
     idb = new Promise((resolve, reject) => {
-      const req = indexedDB.open(mode === 'local' ? 'coach-talya-local' : 'coach-talya-mirror', 5); // bump when TABLES grows
+      const req = indexedDB.open(mode === 'local' ? 'coach-talya-local' : 'coach-talya-mirror', 6); // bump when TABLES grows
       req.onupgradeneeded = () => {
         const db = req.result;
         for (const t of TABLES) if (!db.objectStoreNames.contains(t)) db.createObjectStore(t, { keyPath: 'id' });

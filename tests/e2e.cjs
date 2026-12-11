@@ -232,17 +232,18 @@ const REPLIES = {
 
   // --- Nutrition
   await page.click('a[data-route=nutrition]');
-  await page.locator('.slot').first().waitFor();
+  await page.locator('#todays-meals').waitFor();
   check((await page.locator('.status-chip.provisional').count()) >= 1, 'targets marked provisional');
-  await page.locator('.add-meal[data-slot=lunch]').click();
-  await page.locator('#meal-file').setInputFiles(photo);
-  await page.click('#m-analyze');
-  await page.locator('#m-save').waitFor();
-  check((await text('#m-totals')).includes('655'), 'AI meal estimate totals 655 kcal');
-  check((await text('#m-editor .notice')).includes('AI estimate'), 'AI estimate is labelled and editable');
-  await page.click('#m-save');
-  await page.locator('.slot[data-slot=lunch] .logged-meal').waitFor();
-  check((await page.locator('.slot[data-slot=lunch] .ai-chip').count()) === 1, 'saved meal keeps the AI-estimate label');
+  // Stage 07: no whole-meal photo entry on Nutrition Today; a manual entry stands in for the old AI meal.
+  await page.locator('.add-row[data-row=lunch]').click();
+  await page.click('#e-ways [data-way=manual]');
+  await page.fill('#mf-name', 'TEST lunch');
+  await page.selectOption('#mf-basis', 'serving');
+  for (const [k, v] of [['calories', '655'], ['protein', '68'], ['carbs', '50'], ['fat', '20']]) await page.fill(`#manual-form [name=${k}]`, v);
+  await page.fill('#mf-amount', '1');
+  await page.click('#mf-add');
+  await page.locator('.meal-row[data-row=lunch] .logged-meal').waitFor();
+  check((await text('.meal-row[data-row=lunch] .meal-toggle')).includes('655'), 'manual meal 655 kcal in the lunch row');
   check((await text('.macro.protein b')).includes('68 / 180'), 'protein counted against 180 g');
   await page.click('#edit-targets');
   await page.fill('#targets-form [name=protein]', '190');
@@ -310,11 +311,14 @@ const REPLIES = {
 
   // --- logged recipe meals count against targets
   await page.click('.subnav a[href="#nutrition"]');
-  await page.locator('.slot').first().waitFor();
+  await page.locator('#todays-meals').waitFor();
   check((await page.locator('.logged-meal', { hasText: 'TEST chicken' }).count()) === 2, 'recipe and prepared portion both logged to today');
   check((await text('.macro.protein b')).startsWith('178 '), 'recipe protein counted: 68 + 55 + 55 = 178 g');
 
-  // --- supplements: creatine needs coach + medical confirmation
+  // --- supplements: creatine needs coach + medical confirmation (managed on Measurements since Stage 07)
+  check((await page.locator('#supplements').count()) === 0, 'no supplements card on Nutrition Today while none is active');
+  await page.evaluate(() => (location.hash = '#progress-details'));
+  await page.locator('#supplements .supp').first().waitFor();
   check((await text('#supplements')).includes('Needs confirmation'), 'creatine starts inactive, awaiting confirmation');
   check((await page.locator('#supplements .s-taken').count()) === 0, 'no adherence tracking before confirmation');
   await page.locator('#supplements .s-coach').check();
@@ -332,7 +336,7 @@ const REPLIES = {
   await shot('23-supplements');
 
   // --- tools
-  await page.click('.subnav a[href="#tools"]');
+  await page.evaluate(() => (location.hash = '#tools'));
   await page.locator('#fuel-results').waitFor();
   check((await text('#fuel-results')).includes('full meal recently'), 'fuel selector: just ate a full meal → no extra food needed');
   await page.fill('#since', '5');
@@ -555,7 +559,7 @@ const REPLIES = {
   await shot('13-workout-he');
 
   check((await page.evaluate(async () => (await import('/js/i18n.js')).missingKeys())).length === 0, 'every text exists in English and Hebrew');
-  check(JSON.stringify(aiCalls) === JSON.stringify(['meal', 'body', 'body', 'body']), 'AI called once per action (the refused statue included, the duplicate photo not): ' + aiCalls.join(','));
+  check(JSON.stringify(aiCalls) === JSON.stringify(['body', 'body', 'body']), 'AI called once per action (the refused statue included, the duplicate photo not): ' + aiCalls.join(','));
   check(errors.length === 0, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 
   await browser.close();
