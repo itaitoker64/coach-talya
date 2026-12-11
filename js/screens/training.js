@@ -2,7 +2,7 @@ import * as data from '../data.js';
 import { ctx, nameOf, refreshBundle, blockSubtitle, canEditProgram } from '../ctx.js';
 import { itemsByDate, itemStatus, weekOf, phaseOf, startOfWeek, loadTemplate } from '../program.js';
 import { planProgramUpdate, hasUpdate, applyProgramUpdate } from '../program-update.js';
-import { isoDate, addDays } from '../state.js';
+import { isoDate, addDays, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, numOrNull, statusChip, busy, errorText } from '../ui.js';
 import { workoutCard, KIND_ICON } from './today.js';
@@ -35,7 +35,7 @@ export async function renderTraining(params) {
   const tpl = b && canEditProgram() ? await loadTemplate().catch(() => null) : null;
   const update = tpl ? planProgramUpdate(b, tpl) : null;
 
-  const counted = [...items.values()].flat().filter((i) => !(i.template?.kind === 'recovery' && i.template?.status === 'missing'));
+  const counted = [...items.values()].flat().filter((i) => i.template?.kind !== 'recovery');
   const doneN = counted.filter((i) => itemStatus(i) === 'completed').length;
   const days = [];
   for (let d = from; d <= to; d = addDays(d, 1)) {
@@ -47,18 +47,18 @@ export async function renderTraining(params) {
   }
 
   main().innerHTML = `
-    <header class="page-head"><h1>${esc(t('navTraining'))}</h1></header>
+    <header class="page-head"><h1>${esc(settings.lang === 'he' ? 'אימונים השבוע' : 'This Week’s Workouts')}</h1></header>
     <section class="card">
       <div class="week-nav">
         <a class="icon-btn" href="#training?wk=${offset - 1}" aria-label="${esc(t('prevWeek'))}">${icon(document.dir === 'rtl' ? 'chevronR' : 'chevronL')}</a>
         <div class="center"><b>${esc(inRange ? t('weekN', week, b.program.weeks) : fmtDate(from, { day: 'numeric', month: 'short' }) + ' – ' + fmtDate(to, { day: 'numeric', month: 'short' }))}</b>
-          ${phase && inRange ? `<div class="small muted">${esc(nameOf(phase))}</div>` : ''}</div>
+          ${phase && inRange ? `<div class="small muted">${esc(phase.name || nameOf(phase))}</div><div class="small muted">${esc(fmtDate(from,{day:'numeric',month:'short'}))} – ${esc(fmtDate(to,{day:'numeric',month:'short'}))}</div>` : ''}</div>
         <a class="icon-btn" href="#training?wk=${offset + 1}" aria-label="${esc(t('nextWeek'))}">${icon(document.dir === 'rtl' ? 'chevronL' : 'chevronR')}</a>
       </div>
       ${counted.length ? `<div class="week-progress"><div class="bar"><i style="width:${Math.round((doneN / counted.length) * 100)}%"></i></div>
         <span class="small muted">${esc(t('weekDoneOf', doneN, counted.length))}</span></div>` : ''}
-      ${days.join('')}
     </section>
+    <section class="card">${days.join('')}</section>
 
     ${update && hasUpdate(update) ? programUpdateCard(update) : ''}
 
