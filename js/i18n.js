@@ -38,7 +38,7 @@ const en = {
 
   // training
   prevWeek: 'Previous week', nextWeek: 'Next week',
-  restOrFree: 'Rest',
+  restOrFree: 'Rest', weekTitle: 'This Week’s Workouts', recoveryDay: 'Recovery Day',
   phases: 'Phases', weeksRange: (a, b) => `weeks ${a}–${b}`, coachNotes: 'Coach notes', focusLines: 'Focus (one per line)',
   weeklyWorkouts: 'Weekly workouts', unscheduled: 'Not scheduled', exerciseLibrary: 'Exercise library',
   nameEn: 'Name (English)', nameHe: 'Name (Hebrew)', days: 'Days',
@@ -389,7 +389,7 @@ const he = {
   kind: { strength: 'כוח', hybrid: 'היברידי', run_intervals: 'ריצת אינטרוולים', run_easy: 'ריצה קלה', recovery: 'התאוששות' },
 
   prevWeek: 'השבוע הקודם', nextWeek: 'השבוע הבא',
-  restOrFree: 'מנוחה',
+  restOrFree: 'מנוחה', weekTitle: 'אימונים השבוע', recoveryDay: 'Recovery Day',
   phases: 'שלבים', weeksRange: (a, b) => `שבועות \u2066${a}–${b}\u2069`, coachNotes: 'הערות המאמנת', focusLines: 'דגשים (שורה לכל דגש)',
   weeklyWorkouts: 'האימונים השבועיים', unscheduled: 'לא משובץ', exerciseLibrary: 'ספריית תרגילים',
   nameEn: 'שם (אנגלית)', nameHe: 'שם (עברית)', days: 'ימים',

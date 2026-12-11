@@ -189,10 +189,35 @@ export async function itemsByDate(bundle, from, to) {
       const tpl = tplById.get(s.workout_id) || null;
       items.push({ date: d, template: tpl, session: s, movedFrom: s.original_date !== d ? s.original_date : null, plan: planOf(bundle, tpl, s.original_date || d) });
     }
-    out.set(d, items);
+    // One item per planned workout and day: two session records for the same workout on the same day (two devices,
+    // a double start) show and count once — the most advanced one. Nothing is deleted.
+    out.set(d, dedupeItems(items));
   }
   return out;
 }
+
+const statusOf = (item) => item.session?.status || 'planned';
+const STATUS_RANK = { completed: 4, in_progress: 3, skipped: 2, planned: 1 };
+
+/** Items of one day, without a second row for the same workout (two session records for one planned workout). */
+function dedupeItems(list) {
+  const best = new Map();
+  const out = [];
+  for (const i of list) {
+    if (!i.template) { out.push(i); continue; }
+    const key = `${i.template.id}|${i.movedFrom || ''}`;
+    const prev = best.get(key);
+    const better = !prev
+      || STATUS_RANK[statusOf(i)] > STATUS_RANK[statusOf(prev)]
+      || (STATUS_RANK[statusOf(i)] === STATUS_RANK[statusOf(prev)] && (i.session?.updated_at || '') > (prev.session?.updated_at || ''));
+    if (better) {
+      if (prev) out[out.indexOf(prev)] = i; else out.push(i);
+      best.set(key, i);
+    }
+  }
+  return out;
+}
+
 
 export const itemStatus = (item) => item.session?.status || 'planned';
 

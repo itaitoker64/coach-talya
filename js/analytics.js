@@ -193,7 +193,8 @@ export function weeklyVolume(setLogs, sessionDate, exercisesById) {
 export function weeklyAdherence(items, today) {
   const m = new Map();
   for (const it of items) {
-    if (it.missing || it.date > today) continue;
+    // Recovery days are never counted (approved Training week); a day without coach content neither.
+    if (it.missing || it.kind === 'recovery' || it.date > today) continue;
     if (it.date === today && it.status !== 'completed') continue;
     const w = weekStart(it.date);
     const e = m.get(w) || { week: w, planned: 0, done: 0 };

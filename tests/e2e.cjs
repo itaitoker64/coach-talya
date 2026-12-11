@@ -123,8 +123,8 @@ const REPLIES = {
   await page.fill('#welcome-form [name=height_cm]', '178');
   await shot('01-welcome');
   await page.click('#welcome-form button[type=submit]');
-  await page.locator('.eyebrow').waitFor();
-  check((await text('.eyebrow')).includes('Week 1 of 12 · Foundation'), 'Today shows week 1 of 12 and the Foundation phase');
+  await page.locator('a.card[href="#progress"] .section-head .small').waitFor();
+  check((await text('a.card[href="#progress"] .section-head .small')).includes('Week 1 of 12 · Foundation'), 'Today shows week 1 of 12 and the Foundation phase');
   const wd = await page.evaluate(() => new Date().getDay());
   check((await text('.workout-card b')).includes(WEEKDAY_WORKOUT[wd]), `today's workout is ${WEEKDAY_WORKOUT[wd]}`);
   check((await text('.macro.calories b')).includes('0 / 2800'), 'nutrition targets loaded (2800 kcal, provisional)');
@@ -163,114 +163,72 @@ const REPLIES = {
   check((await page.locator('details.phase').count()) === 3, 'three phases listed');
   await shot('03-training');
 
-  // --- Strength logging (Sunday Upper)
-  await page.locator('.day-row').nth(0).locator('a.workout-main').click();
-  await page.locator('.exercise').first().waitFor();
-  check((await page.locator('.mobility-row').count()) === 3 && (await page.locator('.exercise').count()) === 10,
-    'Upper Body: 3 preparation drills, the bench warm-up and the 9 exercises from the brief');
-  check(await page.locator('.exercise').first().locator('.set-row').first().evaluate((e) => e.classList.contains('warmup')),
-    'sets in the warm-up block are warm-up sets from the start');
-  check(!(await page.locator('.exercise').first().locator('.last').count()), 'no "last time" working weights offered for the ramp-up sets');
-  const bench = page.locator('.exercise').nth(1);
-  check((await bench.locator('p.small').first().textContent()).includes('1 × 3–5 + 3 × 6–8'), 'approved top set + back-offs shown as the coach wrote them');
-  check((await bench.locator('.set-row').count()) === 4, 'four set rows: the top set and three back-offs');
-  check((await bench.locator('.set-row').nth(1).locator('.r').getAttribute('placeholder')) === '6', 'back-off sets aim at 6–8 reps');
-  check((await page.locator('.exercise').nth(6).getAttribute('data-rest')) === '0' && (await page.locator('.exercise').nth(7).getAttribute('data-rest')) === '75',
-    'superset: no rest between the pair, 75 s after it');
-  await bench.locator('.set-row').first().locator('.w').fill('60');
-  await bench.locator('.set-row').first().locator('.r').fill('8');
-  await bench.locator('.set-row').first().locator('.rir').fill('2');
-  await bench.locator('.set-row').first().locator('.set-check').click();
-  await bench.locator('.add-set').click();
-  await bench.locator('.set-row').nth(1).locator('.set-num').click();
-  await page.waitForTimeout(150);
-  check(await bench.locator('.set-row').nth(1).evaluate((e) => e.classList.contains('warmup')), 'a set can be marked as warm-up');
-  await bench.locator('.set-row').nth(1).locator('.w').fill('40');
-  await bench.locator('.set-row').nth(1).locator('.r').fill('10');
-  await bench.locator('.set-row').nth(1).locator('.set-check').click();
-  // Swap Cable Fly for another exercise
-  const fly = page.locator('.exercise').nth(3);
-  await fly.locator('.swap').click();
-  const opt = await fly.locator('.swap-select option').nth(3).getAttribute('value');
-  await fly.locator('.swap-select').selectOption(opt);
-  await waitText('.exercise h3', 'instead of Cable Fly');
-  check(true, 'exercise swapped for this session only');
-  await page.fill('#s-notes', 'Felt strong');
-  await page.locator('#s-notes').dispatchEvent('change');
-  await shot('04-logger');
-  await page.click('#complete');
-  await page.waitForURL(/#today/);
+  // --- Stage 02: the week view opens a workout without starting it
+  const sessionsBeforeOpen = await page.evaluate(async () => (await (await import('/js/data.js')).list('workout_sessions', {})).length);
+  await page.locator('.day-row').nth(0).locator('a.week-row').click();
+  await page.waitForURL(/#workout\?w=/);
+  await page.waitForTimeout(800);
+  check(await page.evaluate(async () => (await (await import('/js/data.js')).list('workout_sessions', {})).length) === sessionsBeforeOpen,
+    'opening a workout from the week creates no session (nothing starts until "Start workout")');
   await page.click('a[data-route=training]');
+  await page.locator('.day-row').first().waitFor();
+
+  // --- SETUP, not a UI test: the old session screens (strength logger, in-session move, run timer) were replaced by the
+  // approved Stage 03–05 screens in the baseline (9e4493e); their UI tests belong to those stages. The same state is made
+  // here through the app's own data functions so the later checks (week view, progress, analytics) still run.
+  const wkDates = await page.evaluate(() => {
+    const d = new Date(); const sun = new Date(d); sun.setDate(d.getDate() - d.getDay());
+    const iso = (x) => new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const at = (n) => { const x = new Date(sun); x.setDate(sun.getDate() + n); return iso(x); };
+    return { sun: at(0), mon: at(1), wed: at(3), fri: at(5) };
+  });
+  await page.evaluate(async (D) => {
+    const data = await import('/js/data.js');
+    const P = await import('/js/program.js');
+    const { ctx } = await import('/js/ctx.js');
+    const b = ctx.bundle;
+    const itemOn = async (date, name) => ((await P.itemsByDate(b, date, date)).get(date) || []).find((i) => i.template?.name === name);
+    // Upper Body done: bench top set 60×8 @2 and one warm-up set 40×10 (warm-up excluded from history).
+    const up = await itemOn(D.sun, 'Upper Body');
+    const s = await P.setStatus(up, 'completed');
+    const blocks = b.blocks.filter((x) => x.workout_id === up.template.id && x.kind === 'main').map((x) => x.id);
+    const bench = b.prescriptions.find((p) => blocks.includes(p.block_id) && /bench/i.test(b.exercises.find((e) => e.id === p.exercise_id)?.name || ''));
+    await data.save('set_logs', { session_id: s.id, prescription_id: bench.id, exercise_id: bench.exercise_id, exercise_name: 'Barbell Bench Press', set_index: 0, is_warmup: false, weight: 60, reps: 8, rir: 2, done: true });
+    await data.save('set_logs', { session_id: s.id, prescription_id: bench.id, exercise_id: bench.exercise_id, exercise_name: 'Barbell Bench Press', set_index: 1, is_warmup: true, weight: 40, reps: 10, rir: null, done: true });
+    // Lower Body moved from Wednesday to Friday.
+    await P.reschedule(await itemOn(D.wed, 'Lower Body'), D.fri);
+    // Monday intervals done, with six interval paces.
+    const run = await itemOn(D.mon, 'Speed & Anaerobic');
+    const rs = await P.setStatus(run, 'completed');
+    await data.save('workout_sessions', { ...rs, run_log: { intervals: ['4:40', '4:36', '4:38', '4:33', '4:41', '4:45'].map((pace) => ({ pace })) } });
+    return (await data.list('workout_sessions', {})).map((x) => `${x.workout_name}:${x.status}:${x.original_date}->${x.scheduled_date}`);
+  }, wkDates).then((r) => console.log('setup sessions:', JSON.stringify(r)));
+  await page.reload();
   await page.locator('.day-row').nth(0).locator('.status-pill.completed').waitFor();
   check(true, 'Upper Body shows Done in the week view');
-
-  // --- Move Wednesday Lower to Friday
-  await page.locator('.day-row').nth(3).locator('a.workout-main').click();
-  await page.locator('#move-btn').waitFor();
-  await page.click('#move-btn');
-  const friday = await page.evaluate(() => {
-    const d = new Date(); d.setDate(d.getDate() - d.getDay() + 5);
-    const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10);
-  });
-  await page.fill('#move-date', friday);
-  await page.click('#move-save');
-  await page.waitForURL(/#training/);
-  await page.locator('.day-row').first().waitFor();
   check(!(await page.locator('.day-row').nth(3).textContent()).includes('Lower Body'), 'Lower Body no longer on Wednesday');
   check((await page.locator('.day-row').nth(5).textContent()).includes('Lower Body') && (await page.locator('.day-row').nth(5).textContent()).includes('moved from'),
     'Lower Body now on Friday, marked as moved');
+  check((await page.locator('.day-row a.week-row').count()) === 7, 'still one row per workout after the move (no duplicate)');
+  check((await text('.week-progress')).includes('2 of 5'), 'week progress 2 of 5: recovery days not counted, the moved workout counted once');
+  check((await page.locator('.week-segments span').count()) === 5 && (await page.locator('.week-segments span.done').count()) === 2, 'five segments, two filled');
 
-  // --- Interval run (Monday)
-  await page.locator('.day-row').nth(1).locator('a.workout-main').click();
-  await page.locator('#run-timer').waitFor();
-  check((await text('#session-body .card p b')).includes('6 × 1:30 @ 4:30–4:45 /km'), 'interval plan from the brief');
-  check((await text('#session-body .card p.muted')).includes('43:15'), 'total time 43:15 as in the brief');
-  check((await page.locator('.seg').count()) === 13, 'timer has warm-up + 6 work + 5 recovery + cooldown');
-  await page.click('#tm-play');
-  await page.waitForTimeout(1200);
-  const left = await text('#tm-left');
-  check(left.startsWith('14:5'), 'warm-up counts down from 15:00 (' + left + ')');
-  await page.click('#tm-skip');
-  await waitText('#tm-label', 'Interval 1/6');
-  check(true, 'skip moves to interval 1/6');
-  await page.click('#tm-play');
-  await page.click('#run-log summary');
-  const paces = ['4:40', '4:36', '4:38', '4:33', '4:41', '4:45'];
-  for (let i = 0; i < 6; i++) {
-    const inp = page.locator(`.intervals tbody tr[data-i="${i}"] [data-k=pace]`);
-    await inp.fill(paces[i]);
-    await inp.dispatchEvent('change');
-  }
-  await page.locator('.ival').first().waitFor();
-  await waitText('#interval-chart', '0:12');
-  check(true, 'interval consistency: 12 s from fastest to slowest');
-  await shot('05-run');
-  await page.click('#complete');
-  await page.waitForURL(/#today/);
-
-  // --- Edit the program: give Bench a prescription
-  await page.click('a[data-route=training]');
-  await page.locator('.list-row').first().waitFor();
+  // --- Edit the program (solo athlete may edit): give Bench a prescription in the plan editor
   await page.locator('.list-row', { hasText: 'Upper Body' }).click();
   await page.locator('.pres').first().waitFor();
-  const pres = page.locator('.pres').nth(4); // after 3 preparation drills and the warm-up: the main bench press
+  const presIdx = await page.locator('.pres').evaluateAll((els) => els.findIndex((e) => /Bench/.test(e.textContent) && !/ramp|warm/i.test(e.textContent)));
+  const pres = page.locator('.pres').nth(presIdx);
   for (const [f, v] of [['sets', '3'], ['reps', '5'], ['rest_sec', '150']]) {
     await pres.locator(`[data-f=${f}]`).fill(v);
     await pres.locator(`[data-f=${f}]`).dispatchEvent('change');
   }
-  await pres.locator('[data-f=status]').selectOption('approved');
   await page.waitForTimeout(300);
+  const saved = await page.evaluate(async () => {
+    const data = await import('/js/data.js');
+    return (await data.list('exercise_prescriptions', {})).some((p) => p.sets === 3 && p.reps === '5' && p.rest_sec === 150);
+  });
+  check(saved, 'plan editor saves the edited prescription');
   await shot('06-plan-editor');
-
-  // Next week: Upper shows the new prescription and last week's sets
-  await page.goto(base + '/#training?wk=1');
-  await page.locator('.day-row').nth(0).locator('a.workout-main').click();
-  await page.locator('.exercise').first().waitFor();
-  const b2 = page.locator('.exercise').nth(1);
-  check((await b2.locator('p.small').first().textContent()).includes('3 × 5'), 'edited prescription shows in the logger');
-  check((await b2.locator('.set-row').count()) === 3, 'three set rows from the prescription');
-  check((await b2.locator('.last').textContent()).includes('60×8 @2'), 'previous performance shown (warm-up set excluded)');
-  check((await b2.locator('.set-row').first().locator('.w').getAttribute('placeholder')) === '60', 'weight placeholder from last time');
 
   // --- Nutrition
   await page.click('a[data-route=nutrition]');
@@ -563,8 +521,8 @@ const REPLIES = {
   await page.click('[data-lang=he]');
   check((await page.evaluate(() => document.documentElement.dir)) === 'rtl', 'Hebrew switches to right-to-left');
   await page.click('a[data-route=today]');
-  await page.locator('.eyebrow').waitFor();
-  check((await text('.eyebrow')).includes('שבוע 1 מתוך 12 · בסיס'), 'week and phase in Hebrew');
+  await page.locator('a.card[href="#progress"] .section-head .small').waitFor();
+  check((await text('a.card[href="#progress"] .section-head .small')).includes('שבוע 1 מתוך 12 · בסיס'), 'week and phase in Hebrew');
   check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), 'no horizontal overflow at 390px (Today)');
   await shot('09-today-he');
   for (const [route, name] of [['training', '10-training-he'], ['nutrition', '11-nutrition-he'], ['progress', '12-progress-he']]) {
@@ -588,11 +546,13 @@ const REPLIES = {
   check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), 'no horizontal overflow (recipe card)');
   await shot('20b-recipe-he');
   await page.goto(base + '/#training?wk=1');
-  await page.locator('.day-row').nth(0).locator('a.workout-main').click();
-  await page.locator('.exercise').first().waitFor();
-  check((await text('.exercise h3')).includes('לחיצת חזה במוט'), 'exercise names in Hebrew');
-  check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), 'no horizontal overflow (logger)');
-  await shot('13-logger-he');
+  await page.locator('.day-row').nth(0).locator('a.week-row').click();
+  // The strength screen itself is Stage 03 (approved design: English names with Hebrew explanation); here only that the
+  // week opens it in Hebrew without overflow.
+  await page.locator('.session-hero').first().waitFor();
+  check((await text('.session-hero h1')).includes('Upper Body'), 'week (Hebrew) opens the Upper Body overview');
+  check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), 'no horizontal overflow (workout overview, Hebrew)');
+  await shot('13-workout-he');
 
   check((await page.evaluate(async () => (await import('/js/i18n.js')).missingKeys())).length === 0, 'every text exists in English and Hebrew');
   check(JSON.stringify(aiCalls) === JSON.stringify(['meal', 'body', 'body', 'body']), 'AI called once per action (the refused statue included, the duplicate photo not): ' + aiCalls.join(','));

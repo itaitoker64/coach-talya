@@ -488,7 +488,8 @@ const applyInMemory = (bundle, plan) => {
 
 test('program update: fills the empty prescriptions in place, adds the new ones, keeps what was filled in', () => {
   const oldTpl = json('./fixtures/program-hybrid-12wk.unversioned.json');
-  const newTpl = json('../data/program-hybrid-12wk.json');
+  // Pinned to the file of 2026-12-10 (PR #1), so the expected rows stay exact; the current file is tested below.
+  const newTpl = json('./fixtures/program-hybrid-12wk.2026-12-10.2.json');
   const b = seeded(oldTpl);
   // Before the update the coach filled in the bench press, changed the easy run and moved upper body to Monday.
   const upper = b.templates.find((w) => w.key === 'upper');
@@ -524,6 +525,36 @@ test('program update: fills the empty prescriptions in place, adds the new ones,
   // Applying it and planning again finds nothing more to write.
   applyInMemory(b, plan);
   assert.equal(U.hasUpdate(U.planProgramUpdate(b, newTpl)), false);
+});
+
+test('program update to the approved file (2026-12-11.2): ids kept, nothing deleted, filled-in values kept, idempotent', () => {
+  for (const startFrom of ['./fixtures/program-hybrid-12wk.unversioned.json', './fixtures/program-hybrid-12wk.2026-12-10.2.json']) {
+    const b = seeded(json(startFrom));
+    const bench = b.prescriptions.find((p) => p.id === 'w-upper-b2-p0');
+    Object.assign(bench, { sets: 5, reps: '5', status: 'approved' });
+    const before = new Map(b.prescriptions.map((p) => [p.id, p]));
+    const tplCount = b.templates.length;
+    const plan = U.planProgramUpdate(b, json('../data/program-hybrid-12wk.json'));
+    applyInMemory(b, plan);
+    assert.ok([...before.keys()].every((id) => b.prescriptions.some((p) => p.id === id)), `${startFrom}: no prescription removed`);
+    const benchNow = b.prescriptions.find((p) => p.id === 'w-upper-b2-p0');
+    assert.deepEqual([benchNow.sets, benchNow.reps], [5, '5'], `${startFrom}: the coach's bench values kept`);
+    assert.equal(b.templates.length, tplCount, `${startFrom}: no workout added or removed`);
+    assert.equal(U.hasUpdate(U.planProgramUpdate(b, json('../data/program-hybrid-12wk.json'))), false, `${startFrom}: a second plan finds nothing`);
+  }
+});
+
+test('weekly adherence never counts recovery days, even with coach content', async () => {
+  const A = await import('../js/analytics.js');
+  const items = [
+    { date: '2026-12-06', status: 'completed', kind: 'strength' },
+    { date: '2026-12-07', status: 'completed', kind: 'run_intervals' },
+    { date: '2026-12-08', status: 'planned', kind: 'recovery' },
+    { date: '2026-12-10', status: 'planned', kind: 'run_easy' },
+    { date: '2026-12-11', status: 'planned', kind: 'recovery' },
+  ];
+  const [w] = A.weeklyAdherence(items, '2026-12-11');
+  assert.deepEqual([w.done, w.planned], [2, 3]);
 });
 
 test('program update: a different program, or one already current, needs nothing', () => {

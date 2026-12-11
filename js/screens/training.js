@@ -2,10 +2,10 @@ import * as data from '../data.js';
 import { ctx, nameOf, refreshBundle, blockSubtitle, canEditProgram } from '../ctx.js';
 import { itemsByDate, itemStatus, weekOf, phaseOf, startOfWeek, loadTemplate } from '../program.js';
 import { planProgramUpdate, hasUpdate, applyProgramUpdate } from '../program-update.js';
-import { isoDate, addDays, settings } from '../state.js';
+import { isoDate, addDays } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, numOrNull, statusChip, busy, errorText } from '../ui.js';
-import { workoutCard, KIND_ICON } from './today.js';
+import { KIND_ICON } from './today.js';
 
 const STATUSES = ['approved', 'provisional', 'missing'];
 const METHODS = ['straight', 'superset', 'pyramid', 'top_backoff', 'explosive', 'time_interval', 'distance_interval', 'mobility'];
@@ -18,6 +18,22 @@ function weekdayChips(selected, cls = '') {
 }
 
 // ---------- Training: week + program ----------
+
+/** A compact row of the week: English workout name, short type in the interface language, icon, chevron.
+ *  Opening it shows the workout; nothing starts until "Start workout" there. */
+function weekRow(item) {
+  const tpl = item.template;
+  const status = itemStatus(item);
+  const name = tpl ? (tpl.kind === 'recovery' ? t('recoveryDay') : tpl.name || nameOf(tpl)) : item.session?.workout_name || '';
+  const href = item.session ? `#workout?s=${item.session.id}` : `#workout?w=${tpl.id}&d=${item.date}`;
+  const moved = item.movedFrom ? ` · ${esc(t('movedFrom', fmtDate(item.movedFrom, { weekday: 'short', day: 'numeric', month: 'numeric' })))}` : '';
+  return `<a class="week-row status-${status}" href="${href}" data-date="${item.date}" data-w="${tpl?.id || ''}" data-s="${item.session?.id || ''}">
+      <span class="kind-icon kind-${esc(tpl?.kind || 'strength')}">${icon(KIND_ICON[tpl?.kind] || 'training')}</span>
+      <span class="grow"><b dir="ltr">${esc(name)}</b><span class="small muted">${esc(t('kind')[tpl?.kind] || '')}${moved}</span></span>
+      ${status === 'planned' ? '' : `<span class="status-pill ${status}">${esc(t('sessionStatus')[status])}</span>`}
+      ${icon(document.dir === 'rtl' ? 'chevronL' : 'chevronR')}
+    </a>`;
+}
 
 export async function renderTraining(params) {
   const b = ctx.bundle;
@@ -35,19 +51,20 @@ export async function renderTraining(params) {
   const tpl = b && canEditProgram() ? await loadTemplate().catch(() => null) : null;
   const update = tpl ? planProgramUpdate(b, tpl) : null;
 
-  const counted = [...items.values()].flat().filter((i) => i.template?.kind !== 'recovery');
+  // The week's progress counts program workouts only: recovery days are not counted.
+  const counted = [...items.values()].flat().filter((i) => i.template && i.template.kind !== 'recovery');
   const doneN = counted.filter((i) => itemStatus(i) === 'completed').length;
   const days = [];
   for (let d = from; d <= to; d = addDays(d, 1)) {
     const list = items.get(d) || [];
     days.push(`<div class="day-row ${d === today ? 'is-today' : ''}">
         <div class="day-label"><b>${esc(fmtDate(d, { weekday: 'short' }))}</b><span class="muted small">${esc(fmtDate(d, { day: 'numeric', month: 'numeric' }))}</span></div>
-        <div class="day-items">${list.length ? list.map((i) => workoutCard(i, { compact: true })).join('') : `<span class="muted small">${esc(t('restOrFree'))}</span>`}</div>
+        <div class="day-items">${list.length ? list.map(weekRow).join('') : `<span class="muted small">${esc(t('restOrFree'))}</span>`}</div>
       </div>`);
   }
 
   main().innerHTML = `
-    <header class="page-head"><h1>${esc(settings.lang === 'he' ? 'אימונים השבוע' : 'This Week’s Workouts')}</h1></header>
+    <header class="page-head"><h1>${esc(t('weekTitle'))}</h1></header>
     <section class="card">
       <div class="week-nav">
         <a class="icon-btn" href="#training?wk=${offset - 1}" aria-label="${esc(t('prevWeek'))}">${icon(document.dir === 'rtl' ? 'chevronR' : 'chevronL')}</a>
@@ -55,7 +72,7 @@ export async function renderTraining(params) {
           ${phase && inRange ? `<div class="small muted">${esc(phase.name || nameOf(phase))}</div><div class="small muted">${esc(fmtDate(from,{day:'numeric',month:'short'}))} – ${esc(fmtDate(to,{day:'numeric',month:'short'}))}</div>` : ''}</div>
         <a class="icon-btn" href="#training?wk=${offset + 1}" aria-label="${esc(t('nextWeek'))}">${icon(document.dir === 'rtl' ? 'chevronL' : 'chevronR')}</a>
       </div>
-      ${counted.length ? `<div class="week-progress"><div style="display:flex;gap:5px" role="img" aria-label="${doneN}/${counted.length}">${counted.map((_,i)=>`<span style="flex:1;height:7px;border-radius:9px;background:${i<doneN?'#206b58':'#dde6d7'}"></span>`).join('')}</div>
+      ${counted.length ? `<div class="week-progress"><div class="week-segments" role="img" aria-label="${esc(t('weekDoneOf', doneN, counted.length))}">${counted.map((_, i) => `<span class="${i < doneN ? 'done' : ''}"></span>`).join('')}</div>
         <span class="small muted">${esc(t('weekDoneOf', doneN, counted.length))}</span></div>` : ''}
     </section>
     <section class="card">${days.join('')}</section>
