@@ -6,6 +6,83 @@ import { isoDate, settings, saveSettings } from '../state.js';
 import { t, setLang } from '../i18n.js';
 import { main, esc, icon, toast, numOrNull, busy, errorText } from '../ui.js';
 
+const L = (he, en) => (settings.lang === 'he' ? he : en);
+
+// ---------- workout reminder (Stage 06) ----------
+// Consent first (approved copy), then the time, then — only on "Turn on reminders" — the browser's own permission.
+// Off by default; a "Maybe later" is remembered and never followed by another prompt. Preferences stay on this device:
+// nothing sends a notification yet (no push server, no VAPID keys) — the card says so.
+const C = reminderConsent;
+const EN = {
+  subtitle: 'Small habits create big change.',
+  body: 'We would be glad to remind you of your daily workout at a time that suits you, and help you keep your streak and consistency.',
+  benefits: ['Reminders for your planned workouts only', 'At a time you choose', 'No ads or marketing messages', 'Turn off at any time'],
+  accept: 'I would like reminders',
+  decline: 'Maybe later',
+};
+function loadReminder(key) {
+  let r = { consent: '', enabled: C.defaultEnabled, time: '07:00', recovery: C.defaultRecovery };
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || '{}');
+    r = { ...r, ...saved };
+    if (!saved.consent && saved.requested) r.consent = 'yes'; // saved by the earlier card
+  } catch {}
+  return r;
+}
+function permissionState() {
+  return typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
+}
+function reminderCard(r) {
+  const head = `<h2 dir="ltr">Workout Reminder</h2>`;
+  if (r.consent !== 'yes') {
+    if (r.consent === 'no')
+      return `${head}<p id="reminder-state">${L('התזכורות כבויות.', 'Reminders are off.')}</p><button id="reminder-accept" class="btn secondary block">${esc(L(C.accept, EN.accept))}</button>`;
+    return `${head}<h3 dir="ltr">${esc(C.title)}</h3><p>${esc(L(C.subtitle, EN.subtitle))}</p><p>${esc(L(C.body, EN.body))}</p><ul class="reminder-benefits">${(settings.lang === 'he' ? C.benefits : EN.benefits).map((x) => `<li>✓ ${esc(x)}</li>`).join('')}</ul><button id="reminder-accept" class="btn primary block">${esc(L(C.accept, EN.accept))}</button><button id="reminder-decline" class="btn secondary block">${esc(L(C.decline, EN.decline))}</button>`;
+  }
+  const perm = permissionState();
+  const permText = {
+    granted: L('הרשאת ההתראות בדפדפן ניתנה.', 'Browser notification permission is granted.'),
+    denied: L('הדפדפן חוסם התראות לאפליקציה. אפשר לשנות זאת בהגדרות הדפדפן.', 'The browser blocks notifications for this app. You can change this in the browser settings.'),
+    default: L('הרשאת הדפדפן תתבקש רק בלחיצה על "הפעלת תזכורות".', 'The browser permission is asked only when you tap "Turn on reminders".'),
+    unsupported: L('הדפדפן הזה לא תומך בהתראות. ב-iPhone נדרשת התקנה למסך הבית.', 'This browser does not support notifications. On iPhone the app must be added to the home screen.'),
+  }[perm];
+  return `${head}<h3 dir="ltr">Make it your routine.</h3>
+    <label class="field"><span>${L('שעת התזכורת', 'Reminder time')}</span><input id="reminder-time" type="time" value="${esc(r.time)}"></label>
+    <label class="check-row"><input id="reminder-recovery" type="checkbox" ${r.recovery ? 'checked' : ''}>${L('תזכורות גם בימי התאוששות', 'Reminders on recovery days too')}</label>
+    <p id="reminder-state"><b>${r.enabled ? L('התזכורות מופעלות', 'Reminders are on') + ` · <bdi dir="ltr">${esc(r.time)}</bdi>` : L('התזכורות כבויות', 'Reminders are off')}</b></p>
+    <p class="small muted" id="reminder-perm">${esc(permText)}</p>
+    <p class="notice small" id="reminder-pending">${L('ההעדפות נשמרות במכשיר הזה בלבד. שליחת התזכורות עדיין לא מחוברת לשרת, ולכן בשלב זה לא תתקבל התראה.', 'Preferences are saved on this device only. Sending reminders is not connected to a server yet, so no notification will arrive for now.')}</p>
+    <button id="reminder-on" class="btn primary block">${r.enabled ? L('שמירת שינויים', 'Save changes') : L('הפעלת תזכורות', 'Turn on reminders')}</button>
+    ${r.enabled ? `<button id="reminder-off" class="btn secondary block">${L('כיבוי תזכורות', 'Turn off reminders')}</button>` : ''}`;
+}
+function bindReminder(key, r) {
+  const store = (patch) => {
+    Object.assign(r, patch);
+    localStorage.setItem(key, JSON.stringify({ consent: r.consent, enabled: r.enabled, time: r.time, recovery: r.recovery, timezone: r.timezone || '' }));
+    document.getElementById('workout-reminder').innerHTML = reminderCard(r);
+    bindReminder(key, r);
+  };
+  const on = (id, fn) => document.getElementById(id)?.addEventListener('click', fn);
+  on('reminder-accept', () => store({ consent: 'yes' }));
+  on('reminder-decline', () => store({ consent: 'no', enabled: false }));
+  on('reminder-off', () => {
+    store({ enabled: false });
+    toast(L('התזכורות כבויות', 'Reminders are off'));
+  });
+  on('reminder-on', async () => {
+    const time = document.getElementById('reminder-time').value;
+    if (!time) return;
+    // Ask the operating system only now, and only if it has not answered before.
+    if (permissionState() === 'default') {
+      try {
+        await Notification.requestPermission();
+      } catch {}
+    }
+    store({ enabled: true, time, recovery: document.getElementById('reminder-recovery').checked, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    toast(L('ההעדפות נשמרו', 'Preferences saved'));
+  });
+}
+
 function profileFields(p) {
   return `
     <label class="field"><span>${esc(t('displayName'))}</span><input name="display_name" value="${esc(p.display_name || '')}" required></label>
@@ -74,7 +151,7 @@ export async function renderProfile(params) {
   const garmin = (await data.list('integrations', { athlete_id: data.userId(), provider: 'garmin' }))[0];
   const gStatus = garmin?.status || 'not_connected';
   const reminderKey='movement-reminder:'+data.userId();
-  let reminder={enabled:false,time:'07:00',recovery:false};try{reminder={...reminder,...JSON.parse(localStorage.getItem(reminderKey)||'{}')}}catch{}
+  const reminder = loadReminder(reminderKey);
   const sourceKey='movement-source:'+data.userId();const source=localStorage.getItem(sourceKey)||(gStatus==='connected'?'garmin':'manual');
   main().innerHTML = `
     <header class="page-head"><h1>${esc(t('navProfile'))}</h1>${data.mode === 'local' ? `<p class="notice small">${esc(t('localMode'))}</p>` : ''}</header>
@@ -109,10 +186,10 @@ export async function renderProfile(params) {
       <h2>Connected Devices</h2>
       <div class="report-row"><span>${icon('watch')} Garmin Connect</span><span class="status-pill ${gStatus === 'connected' ? 'completed' : 'planned'}">${esc(t('garminStatus')[gStatus])}</span></div>
       <p class="small"><a class="link" href="#progress-running">${esc(t('garminManage'))}</a></p>
-      ${!ctx.coach?`<label class="field"><span>מקור נתוני ריצה</span><select id="run-source"><option value="garmin" ${source==='garmin'?'selected':''} ${gStatus!=='connected'?'disabled':''}>Garmin Connect</option><option value="phone" ${source==='phone'?'selected':''}>Phone GPS</option><option value="manual" ${source==='manual'?'selected':''}>Manual Tracking</option></select></label>`:''}
+      ${!ctx.coach?`<label class="field"><span>${L('מקור נתוני ריצה','Run data source')}</span><select id="run-source"><option value="garmin" ${source==='garmin'?'selected':''} ${gStatus!=='connected'?'disabled':''}>Garmin Connect</option><option value="phone" ${source==='phone'?'selected':''}>Phone GPS</option><option value="manual" ${source==='manual'?'selected':''}>Manual Tracking</option></select></label>`:''}
     </section>
 
-    ${!ctx.coach?`<section class="card" id="workout-reminder"><h2>Workout Reminder</h2><h3>${esc(reminderConsent.title)}</h3><p>${esc(reminderConsent.subtitle)}</p><p>${esc(reminderConsent.body)}</p><ul>${reminderConsent.benefits.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><label class="field"><span>שעת התזכורת</span><input id="reminder-time" type="time" value="${esc(reminder.time)}"></label><label class="check-row"><input id="reminder-recovery" type="checkbox" ${reminder.recovery?'checked':''}>תזכורות גם בימי התאוששות</label><p class="small muted">שמירת העדפה בלבד — שליחת התראות טרם חוברה לשרת.</p><button id="reminder-save" class="btn primary block">שמירת העדפות</button><button id="reminder-off" class="btn secondary block">${esc(reminderConsent.decline)} / כיבוי</button></section>`:''}
+    ${!ctx.coach ? `<section class="card" id="workout-reminder">${reminderCard(reminder)}</section>` : ''}
     <section class="card">
       <h2>${esc(t('aiPasscode'))}</h2>
       <p class="muted small">${esc(t('aiPasscodeHint'))}</p>
@@ -133,8 +210,7 @@ export async function renderProfile(params) {
     </section>` : ''}`;
 
   document.getElementById('run-source')?.addEventListener('change',e=>{localStorage.setItem(sourceKey,e.target.value);toast(t('saved'))});
-  document.getElementById('reminder-save')?.addEventListener('click',()=>{const time=document.getElementById('reminder-time').value;if(!time)return;localStorage.setItem(reminderKey,JSON.stringify({enabled:false,requested:true,time,recovery:document.getElementById('reminder-recovery').checked,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone}));toast('ההעדפות נשמרו; התראות עדיין אינן פעילות')});
-  document.getElementById('reminder-off')?.addEventListener('click',()=>{localStorage.setItem(reminderKey,JSON.stringify({...reminder,enabled:false,requested:false}));toast('התזכורות כבויות')});
+  bindReminder(reminderKey, reminder);
   document.getElementById('profile-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const patch = readProfile(e.target, p);

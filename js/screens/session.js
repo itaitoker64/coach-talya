@@ -562,7 +562,9 @@ async function renderGuided(item) {
         (s) =>
           '<div class="list-row"><b dir="ltr">' +
           esc(s.name) +
-          '</b><span class="grow small">' +
+          '</b><span class="grow small"' +
+          (s.auto ? ' dir="auto"' : '') +
+          '>' +
           esc(s.he) +
           '</span><span>' +
           (s.sec ? mmss(s.sec) : '✓') +
@@ -571,7 +573,13 @@ async function renderGuided(item) {
       .join('');
   function draw() {
     if (finished) {
-      const stats = summaryStats(),
+      const recMode = log.recovery_mode || '';
+      const stats = recovery
+        ? [
+            ['Recovery', { active: 'Active Recovery', mobility: 'Mobility Flow', rest: 'Full Rest' }[recMode] || '—'],
+            ...(recMode !== 'rest' ? [['Duration', mmss(activity?.duration_sec ?? log.workout_duration_sec ?? elapsed)]] : []),
+          ]
+        : summaryStats(),
         actual = activity && intervals ? intervalStats(activity, plan) : null;
       const segs = item.session?.run_log?.segments || [];
       const planned = plan.intervals || 0;
@@ -768,7 +776,9 @@ async function renderGuided(item) {
         : '';
       main().innerHTML =
         head() +
-        `<section class="session-hero st-hero" style="background:#206b58;color:white"><h1 dir="ltr">Well done${
+        (recovery
+          ? `<section class="session-hero st-hero rec-hero" id="gd-rec-summary" style="background:#dde6d7;color:#344b38"><h1 dir="ltr">Recovery Day</h1><p dir="ltr">Rest. Restore. Recharge.</p><p>${L('גם התאוששות היא חלק מההתקדמות.', 'Recovery is part of progress.')}</p>`
+          : `<section class="session-hero st-hero" style="background:#206b58;color:white"><h1 dir="ltr">Well done${
           ctx.profile?.display_name
             ? ', ' +
               esc(
@@ -778,7 +788,8 @@ async function renderGuided(item) {
                   .replace(/^(itay|איתי)$/i, 'Itai'),
               )
             : ''
-        }.</h1><p dir="ltr">${finishMessages[Math.abs(Math.floor(Date.parse(item.session?.completed_at || item.date) / 86400000)) % 8]}</p><p dir="ltr">${esc(item.template.name)}</p><div class="stat-row" dir="ltr">${stats.map(([k, v]) => '<div><small>' + k + '</small><b>' + esc(v) + '</b></div>').join('')}</div></section>${runCards}<section class="card"><h2 dir="ltr">${recovery ? 'Recovery Check-in' : 'Post-Workout Reflection'}</h2>${questionsFor(kind)
+        }.</h1><p dir="ltr">${finishMessages[Math.abs(Math.floor(Date.parse(item.session?.completed_at || item.date) / 86400000)) % 8]}</p><p dir="ltr">${esc(item.template.name)}</p>`) +
+        `<div class="stat-row" dir="ltr">${stats.map(([k, v]) => '<div><small>' + k + '</small><b>' + esc(v) + '</b></div>').join('')}</div></section>${runCards}<section class="card"><h2 dir="ltr">${recovery ? 'Recovery Check-in' : 'Post-Workout Reflection'}</h2>${questionsFor(kind)
           .map(
             ([k, q, a]) =>
               '<fieldset style="border:0;padding:10px 0" dir="rtl"><legend><b>' +
@@ -833,7 +844,7 @@ async function renderGuided(item) {
       const est = runSegments(plan).reduce((a, x) => a + x.sec, 0);
       const pendingWeek = !recovery && plan.weekPending;
       const heroInfo = recovery
-        ? '<p>היום הגוף מקבל זמן להתאושש ולהסתגל לעומסים של האימונים האחרונים. בחר את סוג ההתאוששות שמתאים לך היום.</p>'
+        ? `<p id="gd-rec-intro">${L('היום הגוף מקבל זמן להתאושש ולהסתגל לעומסים של האימונים האחרונים. בחר את סוג ההתאוששות שמתאים לך היום.', 'Today your body gets time to recover and adapt to the load of recent workouts. Choose the recovery that suits you today.')}</p>`
         : pendingWeek
           ? `<p id="gd-week-pending">${L(`שבוע ${plan.week}: תוכנית הריצה טרם אושרה על ידי המאמנת. אין להתחיל.`, `Week ${plan.week}: the run plan is not approved by the coach yet. Do not start.`)}</p>`
           : `<p class="gd-est" dir="ltr" style="font-size:40px;font-weight:700;margin:8px 0">${mmss(est)}</p>${
@@ -861,9 +872,22 @@ async function renderGuided(item) {
             [],
           ) +
           section(`${L('שחרור', 'Cooldown')}${coolSec ? ' · ' + minTxt(coolSec / 60) : ''}`, '', cool);
+      const recoveryCard = () => {
+        const opt = (m, title, line, desc) =>
+          `<button class="btn secondary block rec-opt" data-mode="${m}"><b dir="ltr">${title}</b><span class="small" dir="ltr">${line}</span><span class="small muted">${desc}</span></button>`;
+        const flowName = workoutTree(b, item.template.id).find((x) => x.items.length)?.name || '';
+        return (
+          `<section class="card" id="gd-rec-choose"><h2 dir="ltr">Choose Your Recovery</h2>` +
+          opt('active', 'Active Recovery', '20–40 min · easy activity', L('הליכה, שחייה, רכיבה או קיאק בעצימות נמוכה.', 'Walking, swimming, cycling or kayaking at low intensity.')) +
+          opt('mobility', 'Mobility Flow', '10–15 min · controlled movement', L('תנועה מבוקרת, ללא עייפות משמעותית וללא דחיפה לטווח קיצוני.', 'Controlled movement, no significant fatigue, no forcing range.')) +
+          opt('rest', 'Full Rest', 'No workout required', L('אפשר לנוח באופן מלא, ללא פגיעה בהתמדה.', 'You can rest fully; it does not affect your consistency.')) +
+          `<p class="small muted" id="gd-rec-note"><span dir="ltr">Recovery Check-in · Optional</span><br>${L('ההתאוששות חלק מהתהליך, לא חובה נוספת.', 'Recovery is part of the process, not an extra obligation.')}</p></section>` +
+          `<section class="card" id="gd-rec-flow"><h2 dir="ltr">${esc(flowName)}</h2><p>${L('תנועה מבוקרת, עצימות נמוכה, ללא דחיפה לטווח קיצוני.', 'Controlled movement, low intensity, no forcing range.')}</p>${list(flow.map((p) => ({ ...seg(p.exercise?.name || '', p.reps || p.exercise?.notes || '', p.duration_sec || 0, 'mobility'), auto: true })))}</section>`
+        );
+      };
       main().innerHTML =
         head() +
-        `<section class="session-hero" style="background:${recovery ? '#dde6d7' : '#206b58'};color:${recovery ? '#344b38' : 'white'}"><h1 dir="ltr">${esc(recovery ? 'Recovery Day' : item.template.name)}</h1><p dir="ltr">${recovery ? 'Rest. Restore. Recharge.' : intervals ? 'Interval Running' : 'Easy Run'}</p>${heroInfo}</section>${recovery ? `<section class="card"><h2>Choose Your Recovery</h2><button class="btn secondary block" data-mode="active">Active Recovery · 20–40 min</button><button class="btn secondary block" data-mode="mobility">Mobility Flow · 10–15 min</button><button class="btn secondary block" data-mode="rest">Full Rest</button><h3 dir="ltr">${item.template.weekdays?.includes(2) ? 'Restore — Lower Body Mobility' : 'Recharge — Full Body Mobility Flow'}</h3><p>תנועה מבוקרת, עצימות נמוכה, ללא דחיפה לטווח קיצוני.</p>${list(flow.map((p) => seg(p.exercise?.name || '', p.reps || p.exercise?.notes || '', p.duration_sec || 0, 'mobility')))}</section>` : sourceCard + runSections}`;
+        `<section class="session-hero${recovery ? ' rec-hero' : ''}" style="background:${recovery ? '#dde6d7' : '#206b58'};color:${recovery ? '#344b38' : 'white'}"><h1 dir="ltr">${esc(recovery ? 'Recovery Day' : item.template.name)}</h1><p dir="ltr">${recovery ? 'Rest. Restore. Recharge.' : intervals ? 'Interval Running' : 'Easy Run'}</p>${heroInfo}</section>${recovery ? recoveryCard() : sourceCard + runSections}`;
       document.getElementById('gd-source')?.addEventListener('change', (e) => {
         source = e.target.value;
         localStorage.setItem(key(), source);
@@ -1088,8 +1112,13 @@ async function renderGuided(item) {
   }
 }
 function renderShare(el,summary){
- el.innerHTML=`<label class="field"><span>${L('צילום תמונה','Take photo')}</span><input id="st-camera" type="file" accept="image/*" capture="environment"></label><label class="field"><span>${L('בחירה מהגלריה','Choose photo')}</span><input id="st-photo" type="file" accept="image/*"></label><label class="field"><span>${L('רקע','Background')}</span><select id="st-bg"><option value="photo">Photo</option><option value="solid">Solid</option><option value="clear">Transparent</option></select></label><label class="field"><span>${L('צבע כיתוב','Text color')}</span><select id="st-color"><option value="#ffffff">White</option><option value="#183d33">Dark</option></select></label><label class="field"><span>${L('מיקום','Position')}</span><select id="st-pos"><option value="bottom">Bottom</option><option value="center">Center</option><option value="top">Top</option></select></label>${summary.stats.map(([k])=>`<label class="check-row"><input type="checkbox" data-stat="${esc(k)}" checked>${esc(k)}</label>`).join('')}${summary.route?.length>1?`<label class="check-row"><input id="st-route" type="checkbox" checked>מסלול הריצה</label><label class="check-row"><input id="st-trim" type="checkbox" checked>הסתר תחילה וסוף</label>`:''}<canvas width="1080" height="1920" style="width:100%;max-width:320px;display:block;margin:auto;background:repeating-conic-gradient(#ddd 0% 25%,#bbb 0% 50%) 0 0/24px 24px"></canvas><button id="st-export" class="btn primary block">Export PNG</button><button id="st-native" class="btn secondary block">Share</button>`;
+ // The story image is English (the approved card copy); the controls follow the interface language.
+ const statHe={Duration:'משך',Exercises:'תרגילים',Sets:'סטים',Distance:'מרחק','Avg. Pace':'קצב ממוצע'};
+ const opt=(v,he,en)=>`<option value="${v}">${esc(L(he,en))}</option>`;
+ el.innerHTML=`<label class="field"><span>${L('צילום תמונה','Take photo')}</span><input id="st-camera" type="file" accept="image/*" capture="environment"></label><label class="field"><span>${L('בחירה מהגלריה','Choose photo')}</span><input id="st-photo" type="file" accept="image/*"></label><label class="field"><span>${L('רקע','Background')}</span><select id="st-bg">${opt('photo','תמונה','Photo')}${opt('solid','צבע אחיד','Solid')}${opt('clear','שקוף','Transparent')}</select></label><label class="field"><span>${L('צבע כיתוב','Text color')}</span><select id="st-color"><option value="#ffffff">${esc(L('לבן','White'))}</option><option value="#183d33">${esc(L('כהה','Dark'))}</option></select></label><label class="field"><span>${L('מיקום','Position')}</span><select id="st-pos">${opt('bottom','תחתון','Bottom')}${opt('center','אמצע','Center')}${opt('top','עליון','Top')}</select></label><p class="small muted">${L('מדדים לשיתוף','Metrics to share')}</p>${summary.stats.map(([k])=>`<label class="check-row"><input type="checkbox" data-stat="${esc(k)}" checked>${esc(L(statHe[k]||k,k))}</label>`).join('')}${summary.route?.length>1?`<label class="check-row"><input id="st-route" type="checkbox" checked>${L('צורת המסלול','Route shape')}</label><label class="check-row"><input id="st-trim" type="checkbox" checked>${L('הסתרת תחילת המסלול וסופו','Hide the start and end of the route')}</label>`:''}<canvas width="1080" height="1920" style="width:100%;max-width:320px;display:block;margin:auto;background:repeating-conic-gradient(#ddd 0% 25%,#bbb 0% 50%) 0 0/24px 24px"></canvas><button id="st-export" class="btn primary block">${L('שמירת PNG','Export PNG')}</button><button id="st-native" class="btn secondary block">${L('שיתוף','Share')}</button>`;
  const canvas=el.querySelector('canvas'),g=canvas.getContext('2d');let photo=null;
+ // A canvas takes its text direction from the page: in Hebrew it would draw right-to-left from x and cut the text off.
+ canvas.dir='ltr';g.direction='ltr';g.textAlign='left';
  const q=id=>el.querySelector('#'+id);
  function paint(){
   const mode=q('st-bg').value,color=q('st-color').value;
