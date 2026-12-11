@@ -19,15 +19,21 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok' : 'FAIL'} - ${msg}`); if (
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
-  await new Promise((r) => server.listen(0, r));
-  const base = `http://localhost:${server.address().port}`;
+  // BASE=https://… (and SHARE=<share link> for a protected Vercel Preview) runs the same checks against a deployment,
+  // still in local mode (config.js is replaced below), so nothing is written to the live database.
+  if (!process.env.BASE) await new Promise((r) => server.listen(0, r));
+  const base = process.env.BASE || `http://localhost:${server.address().port}`;
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Jerusalem' });
+  // Service workers blocked: a worker's own fetch of config.js would bypass the route below and reach the live database.
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Jerusalem', serviceWorkers: 'block' });
+  const liveCalls = [];
+  page.on('request', (r) => /supabase\.co/.test(r.url()) && liveCalls.push(r.method() + ' ' + r.url()));
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export const SUPABASE_URL = ''; export const SUPABASE_ANON_KEY = ''; export const REAL_PHOTOS_OK = true;" }));
   await page.clock.install({ time: new Date('2026-12-11T09:00:00+02:00') });
+  if (process.env.SHARE) await page.goto(process.env.SHARE);
   await page.goto(base + '/');
   await page.evaluate(() => localStorage.setItem('coach-talya.settings', JSON.stringify({ lang: 'en' })));
   await page.reload();
@@ -140,8 +146,9 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok' : 'FAIL'} - ${msg}`); if (
   await page.screenshot({ path: path.join(SHOTS, 'tw-04-week-ipad-en.png'), fullPage: true });
 
   check(errors.length === 0, `no page or console errors ${errors.join(' | ')}`);
+  check(liveCalls.length === 0, `no request reached the live database ${liveCalls.slice(0, 3).join(' | ')}`);
   await browser.close();
-  server.close();
+  if (!process.env.BASE) server.close();
   console.log(failed ? `\n${failed} FAILED` : '\ntraining-week ok');
   process.exit(failed ? 1 : 0);
 })();
