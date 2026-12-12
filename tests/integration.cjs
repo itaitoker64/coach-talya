@@ -110,6 +110,8 @@ const TEST_RECIPE = {
   const check = (cond, msg) => { console.log(`${cond ? 'ok' : 'FAIL'} - ${msg}`); if (!cond) failed++; };
   const text = async (sel) => plain(await page.locator(sel).first().innerText());
   const rows = (t) => (sb.db[t] || []);
+  // Writes go out in the background: wait until the phone's outbox is empty before reading the server's copy.
+  const sent = () => page.waitForFunction(async () => (await (await import('/js/data.js')).queueState()).pending === 0, null, { timeout: 15000, polling: 100 });
 
   await page.clock.install({ time: new Date('2026-12-10T07:00:00+02:00') });
   await page.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const SUPABASE_URL = '${sbUrl}'; export const SUPABASE_ANON_KEY = 'test-anon'; export const REAL_PHOTOS_OK = false;` }));
@@ -143,6 +145,7 @@ const TEST_RECIPE = {
   if (await start.count()) await start.fill('2026-12-06');
   await page.click('#welcome-form button[type=submit]');
   await page.locator('.water-row').waitFor({ timeout: 20000 });
+  await sent();
   check(rows('programs').length === 1 && rows('nutrition_targets').length === 1, 'program and nutrition targets on the server');
 
   // ---- water: Home and Nutrition are one log
@@ -154,6 +157,7 @@ const TEST_RECIPE = {
   await page.waitForFunction(() => document.querySelector('#hydration .hydra-total')?.innerText.includes('0.75'));
   await go('#today', '.water-row');
   check((await text('.water-label')).includes('0.75'), 'Home shows the 250 ml added on Nutrition (0.75 L)');
+  await sent();
   check(rows('hydration_logs').length === 2 && rows('hydration_logs').every((w) => w.athlete_id === ATH && w.date === '2026-12-10'), 'two water rows on the server, athlete id and local date');
 
   // ---- targets: the same numbers on both screens
@@ -178,6 +182,8 @@ const TEST_RECIPE = {
   await page.check('#mf-save');
   await page.click('#mf-add');
   await page.locator('.meal-row[data-row=lunch] .logged-meal').first().waitFor({ timeout: 10000 });
+  await sent();
+  for (let i = 0; i < 50 && !rows('meal_logs').some((m) => m.name === 'TEST skyr'); i++) await page.waitForTimeout(100);
   const meal = rows('meal_logs').find((m) => m.name === 'TEST skyr');
   check(meal && meal.athlete_id === ATH && Number(meal.calories) === 120 && Number(meal.protein) === 20, 'meal on the server: 200 g → 120 kcal, 20 g protein');
   check(rows('saved_foods').some((f) => f.name === 'TEST skyr' && f.athlete_id === ATH), 'product saved for reuse (saved_foods, migration 0008)');
@@ -193,6 +199,7 @@ const TEST_RECIPE = {
   await page.click('#rc-customize');
   await page.click('#rc-save-version');
   for (let i = 0; i < 50 && !rows('recipes').some((r) => r.variant_of); i++) await page.waitForTimeout(200);
+  await sent();
   const versions = rows('recipes').filter((r) => r.variant_of);
   check(versions.length === 1 && versions[0].athlete_id === ATH && rows('recipes').some((r) => r.id === versions[0].variant_of && r.template_key === 'test-chicken-rice'), 'recipe version on the server with variant_of, original kept');
   await go('#prep-plan', '#add-more');
@@ -203,6 +210,7 @@ const TEST_RECIPE = {
   await page.locator('.shop-item').first().waitFor({ timeout: 10000 });
   await page.locator('.shop-item', { hasText: 'Chicken breast' }).locator('.s-check').check();
   await page.locator('#save-status', { hasText: 'Saved' }).waitFor();
+  await sent();
   const lists = rows('shopping_lists');
   check(lists.length === 1 && lists[0].athlete_id === ATH, 'shopping list on the server (shopping_lists, migration 0010)');
   check(rows('shopping_list_items').length >= 2 && rows('shopping_list_items').every((x) => x.list_id === lists[0].id && x.athlete_id === ATH), 'items carry the list id and the athlete id');
