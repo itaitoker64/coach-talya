@@ -1110,3 +1110,8 @@ html[dir="rtl"] .rc-title { text-align: right; }
 .tile-bar i { display: block; height: 100%; background: var(--accent); }
 .fuel-card .macros .macro.protein .bar i, .fuel-card .macros .macro.carbs .bar i, .fuel-card .macros .macro.fat .bar i { background: var(--accent-ink); }
 .rc-sub { display: block; }
+/* Week list: a started or done workout carries a small "reset" button beside its row. */
+.week-item { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.week-item > .week-row { align-self: stretch; }
+.week-reset { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 8px; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
+.week-reset .icon { width: 14px; height: 14px; }

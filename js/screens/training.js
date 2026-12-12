@@ -1,6 +1,6 @@
 import * as data from '../data.js';
 import { ctx, nameOf, refreshBundle, blockSubtitle, canEditProgram } from '../ctx.js';
-import { itemsByDate, itemStatus, weekOf, phaseOf, startOfWeek, loadTemplate } from '../program.js';
+import { itemsByDate, itemStatus, weekOf, phaseOf, startOfWeek, loadTemplate, resetWorkout } from '../program.js';
 import { planProgramUpdate, hasUpdate, applyProgramUpdate } from '../program-update.js';
 import { isoDate, addDays } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
@@ -27,12 +27,14 @@ function weekRow(item) {
   const name = tpl ? (tpl.kind === 'recovery' ? t('recoveryDay') : tpl.name || nameOf(tpl)) : item.session?.workout_name || '';
   const href = item.session ? `#workout?s=${item.session.id}` : `#workout?w=${tpl.id}&d=${item.date}`;
   const moved = item.movedFrom ? ` · ${esc(t('movedFrom', fmtDate(item.movedFrom, { weekday: 'short', day: 'numeric', month: 'numeric' })))}` : '';
-  return `<a class="week-row status-${status}" href="${href}" data-date="${item.date}" data-w="${tpl?.id || ''}" data-s="${item.session?.id || ''}">
+  const row = `<a class="week-row status-${status}" href="${href}" data-date="${item.date}" data-w="${tpl?.id || ''}" data-s="${item.session?.id || ''}">
       <span class="kind-icon kind-${esc(tpl?.kind || 'strength')}">${icon(KIND_ICON[tpl?.kind] || 'training')}</span>
       <span class="grow"><b dir="ltr">${esc(name)}</b><span class="small muted">${esc(t('kind')[tpl?.kind] || '')}${moved}</span></span>
       ${status === 'planned' ? '' : `<span class="status-pill ${status}">${esc(t('sessionStatus')[status])}</span>`}
       ${icon(document.dir === 'rtl' ? 'chevronL' : 'chevronR')}
     </a>`;
+  if (status === 'planned' || !item.session) return row;
+  return `<div class="week-item">${row}<button type="button" class="week-reset small" data-reset="${esc(item.session.id)}">${icon('undo')} ${esc(t('resetWorkout'))}</button></div>`;
 }
 
 export async function renderTraining(params) {
@@ -114,6 +116,16 @@ export async function renderTraining(params) {
     });
   });
 
+  main().querySelectorAll('[data-reset]').forEach((btn) => btn.addEventListener('click', async () => {
+    const item = [...items.values()].flat().find((i) => i.session?.id === btn.dataset.reset);
+    if (!item || !confirm(t('resetWorkoutConfirm'))) return;
+    btn.disabled = true;
+    try {
+      await resetWorkout(item);
+      toast(t('resetWorkoutDone'));
+      ctx.rerender();
+    } catch (err) { toast(errorText(err), true); btn.disabled = false; }
+  }));
   main().querySelectorAll('details.phase').forEach((det) => {
     const p = b.phases.find((x) => x.id === det.dataset.id);
     det.querySelector('.ph-notes').addEventListener('change', async (e) => {

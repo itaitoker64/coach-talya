@@ -60,6 +60,7 @@ const en = {
   // session
   workoutNotes: 'Workout notes', sessionRpe: 'Session RPE (1–10)', completeWorkout: 'Complete workout', workoutSaved: 'Workout saved',
   completedAt: (time) => `Completed at ${time}`, reopen: 'Reopen',
+  resetWorkout: 'Reset workout', resetWorkoutConfirm: 'Reset this workout? It goes back to planned, and the sets, answers and timer saved for it are removed. Other workouts are not affected.', resetWorkoutDone: 'Workout reset',
   recoveryPending: 'The recovery session content will come from the coach. Mark it done when you have done your recovery work.',
   prescriptionPending: 'Prescription coming from the coach — log what you do.',
   blockPending: 'Content coming from the coach.',
@@ -506,6 +507,7 @@ const he = {
 
   workoutNotes: 'הערות לאימון', sessionRpe: 'RPE לאימון (1–10)', completeWorkout: 'סיום האימון', workoutSaved: 'האימון נשמר',
   completedAt: (time) => `הושלם ב-${time}`, reopen: 'פתיחה מחדש',
+  resetWorkout: 'איפוס אימון', resetWorkoutConfirm: 'לאפס את האימון? הוא יחזור למתוכנן, והסטים, התשובות והטיימר שנשמרו עבורו יימחקו. אימונים אחרים לא יושפעו.', resetWorkoutDone: 'האימון אופס',
   recoveryPending: 'התוכן של אימון ההתאוששות יגיע מהמאמנת. סמנו כבוצע אחרי שעשיתם את ההתאוששות.',
   prescriptionPending: 'המרשם יגיע מהמאמנת — רשמו את מה שעשיתם.',
   blockPending: 'התוכן יגיע מהמאמנת.',

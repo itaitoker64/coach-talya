@@ -261,6 +261,34 @@ export async function setStatus(item, status) {
   return item.session;
 }
 
+/** Undo a workout that did not really happen: it goes back to planned on the day it was planned for.
+ *  Removes only what belongs to this one session — its logged sets, its "how was it?" answers, the timer state on
+ *  this phone — and unlinks a watch activity that was matched to it (the activity itself stays). A workout that was
+ *  moved keeps its new day; every other workout, set and setting is untouched. */
+export async function resetWorkout(item) {
+  const s = item.session;
+  if (!s?.id) return null;
+  const uid = data.userId();
+  for (const l of await data.list('set_logs', { athlete_id: uid, session_id: s.id })) await data.remove('set_logs', l.id);
+  for (const w of await data.list('wellness_logs', { athlete_id: uid, session_id: s.id })) await data.remove('wellness_logs', w.id);
+  for (const a of await data.list('activities', { athlete_id: uid, matched_session_id: s.id })) {
+    await data.save('activities', { ...a, matched_session_id: null, match_status: 'unmatched', match_score: null });
+  }
+  try {
+    for (const k of Object.keys(localStorage)) if (k.includes(s.id)) localStorage.removeItem(k);
+  } catch { /* storage unavailable: nothing to clear */ }
+  const moved = s.original_date && s.original_date !== s.scheduled_date;
+  if (moved) {
+    item.session = await data.save('workout_sessions', {
+      ...s, status: 'planned', started_at: null, completed_at: null, rpe: null, notes: '', run_log: null, overrides: {},
+    });
+  } else {
+    await data.remove('workout_sessions', s.id);
+    item.session = null;
+  }
+  return item.session;
+}
+
 // ---------- history ----------
 
 /** Epley estimate; only meaningful for sets of up to ~12 reps. */
