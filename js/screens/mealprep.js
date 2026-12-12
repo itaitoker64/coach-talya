@@ -2,11 +2,12 @@
 // Weekly Meal Prep (a selection of recipes → one combined shopping list), Shopping Lists management and one list.
 import * as data from '../data.js';
 import { ctx } from '../ctx.js';
-import { isoDate, addDays } from '../state.js';
+import { isoDate, addDays, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, num, ltr } from '../ui.js';
 import { loadIngredients, lx, saveProfileSetting } from '../content.js';
 import { recipeNutrition, customizeRecipe, useByDate, roundAmount } from '../nutrition-logic.js';
+import { isHouseholdUnit, unitName, stepAmount } from '../household.js';
 import * as S from '../shopping.js';
 import * as F from '../food-log.js';
 import { programWeek } from '../inspiration.js';
@@ -15,10 +16,16 @@ import { loadRecipes, logRecipe } from './recipes.js';
 
 const mp = () => t('mp');
 const day = (iso) => fmtDate(String(iso).slice(0, 10), { day: 'numeric', month: 'short' });
-const unitOf = (u) => mp().units[u] || u || '';
-const amountHtml = (amount, unit) => (amount == null ? '' : `${ltr(S.practical(amount, unit))}${unit ? ' ' + esc(unitOf(unit)) : ''}`);
+const unitOf = (u, amount = 1) => (isHouseholdUnit(u) ? unitName(u, amount, settings.lang) : mp().units[u] || u || '');
+const amountHtml = (amount, unit) => (amount == null ? '' : `${ltr(S.practical(amount, unit))}${unit ? ' ' + esc(unitOf(unit, amount)) : ''}`);
 const placeholder = () => `<div class="rc-ph mp-thumb" aria-hidden="true">${icon('nutrition')}</div>`;
 const uid = () => Math.random().toString(36).slice(2, 10);
+/** Nutrition snapshot for a prepared batch. An estimate is kept with estimated: true and status pending (never "verified"). */
+function batchNutrition(r) {
+  const n = recipeNutrition(r, 1);
+  if (n.estimated) return { per_serving: { ...n.values, estimated: true }, nutrition_status: 'pending' };
+  return { per_serving: r.per_serving || {}, nutrition_status: n.pending ? 'pending' : 'verified' };
+}
 
 // ---------- lists: data ----------
 
@@ -100,7 +107,7 @@ export async function renderMealPrep() {
           <div class="grow"><b>${esc(b.recipe_name)}</b>
             <div class="small muted">${esc(t('preparedOn', day(b.prepared_on)))} · ${esc(t(b.storage === 'freezer' ? 'freezer' : 'fridge'))}
               ${b.use_by ? ` · <span class="${soon ? 'use-soon' : ''}">${esc(t('useBy', day(b.use_by)))}</span>` : ''}</div>
-            <div class="small">${ltr(`${fmtN(b.portions_left)} / ${fmtN(b.servings)}`)} ${esc(t('portionsLeft'))}${b.nutrition_status === 'verified' ? '' : ` · ${esc(t('nutritionPending'))}`}</div></div>
+            <div class="small">${ltr(`${fmtN(b.portions_left)} / ${fmtN(b.servings)}`)} ${esc(t('portionsLeft'))}${b.nutrition_status === 'verified' ? '' : b.per_serving?.estimated ? ` · ${esc(t('rc').estimated)}` : ` · ${esc(t('nutritionPending'))}`}</div></div>
           <div class="batch-actions">
             <select class="b-slot">${SLOTS.map((s) => `<option value="${s}" ${s === 'lunch' ? 'selected' : ''}>${esc(t('nt').rows[s])}</option>`).join('')}</select>
             <button class="btn small primary b-eat">${esc(t('eatPortion'))}</button>
@@ -184,8 +191,9 @@ export async function renderPrepPlan(params) {
               const amt = (e.amounts?.[i] ?? ing.amount);
               return `<li data-i="${i}"><span class="grow">${esc(lx(ing, 'name'))}</span>${amt == null ? '' : `<span class="rc-adj">
                 <button class="icon-btn e-dec" aria-label="−">${icon('minus')}</button>
-                <input class="rc-amt e-amt" type="number" inputmode="decimal" min="0" step="any" value="${esc(roundAmount(amt / per, ing.unit))}">
-                <span class="small">${esc(unitOf(ing.unit))} / ${esc(m.perServing)}</span>
+                ${isHouseholdUnit(ing.unit) ? `<b class="rc-hh">${amountHtml(amt / per, ing.unit)}</b> <span class="small">/ ${esc(m.perServing)}</span>`
+                  : `<input class="rc-amt e-amt" type="number" inputmode="decimal" min="0" step="any" value="${esc(roundAmount(amt / per, ing.unit))}">
+                <span class="small">${esc(unitOf(ing.unit))} / ${esc(m.perServing)}</span>`}
                 <button class="icon-btn e-inc" aria-label="+">${icon('plus')}</button></span>`}</li>`;
             }).join('')}</ul>
             ${c.changed ? `<button class="btn small secondary e-reset">${icon('undo')} ${esc(m.reset)}</button>` : ''}` : ''}` : `<p class="small pending">${esc(m.noIngredients)}</p>`}
@@ -237,8 +245,9 @@ export async function renderPrepPlan(params) {
         const ing = r.ingredients[i];
         const cur = () => (e.amounts?.[i] ?? ing.amount) / per;
         const step = ing.unit === 'g' || ing.unit === 'ml' ? 5 : 0.25;
-        li.querySelector('.e-dec')?.addEventListener('click', () => setPer(i, cur() - step));
-        li.querySelector('.e-inc')?.addEventListener('click', () => setPer(i, cur() + step));
+        const next = (dir) => (isHouseholdUnit(ing.unit) ? stepAmount(cur(), ing.unit, ing.ingredient, dir) : cur() + dir * step);
+        li.querySelector('.e-dec')?.addEventListener('click', () => setPer(i, next(-1)));
+        li.querySelector('.e-inc')?.addEventListener('click', () => setPer(i, next(1)));
         li.querySelector('.e-amt')?.addEventListener('change', (ev) => { const v = F.parseValue(ev.target.value); if (v == null) draw(); else setPer(i, v); });
       });
     });
@@ -256,7 +265,7 @@ export async function renderPrepPlan(params) {
       await data.save('meal_prep_batches', draft.entries.map((e) => {
         const r = entryRecipe(e).recipe;
         return { recipe_id: e.recipe_id, recipe_name: lx(r, 'name'), servings: e.servings, portions_left: e.servings, prepared_on: prepDate, storage,
-          use_by: useByDate(prepDate, storage, r), per_serving: r.per_serving || {}, nutrition_status: recipeNutrition(r, 1).pending ? 'pending' : 'verified', notes: '' };
+          use_by: useByDate(prepDate, storage, r), ...batchNutrition(r), notes: '' };
       }));
       toast(t('preparedSaved'));
     });
@@ -422,8 +431,8 @@ export async function renderShopping(params) {
           <div class="shop-item ${it.checked ? 'done' : ''}" data-id="${it.id}">
             <input type="checkbox" class="s-check" ${it.checked ? 'checked' : ''} aria-label="${esc(nameOf(it))}">
             <span class="grow">${esc(nameOf(it))}${it.state && it.state !== 'as_sold' ? ` <span class="state-chip">${esc(t('states')[it.state] || it.state)}</span>` : ''}
-              ${it.edited && it.plan_amount != null && it.plan_amount !== it.amount ? `<small class="muted d-block">${esc(m.planSays(`${S.practical(it.plan_amount, it.unit)} ${unitOf(it.unit)}`))}</small>` : ''}</span>
-            ${editing === it.id ? `<input class="rc-amt s-amt" type="number" inputmode="decimal" min="0" step="any" value="${esc(it.amount ?? '')}" aria-label="${esc(m.editAmount)}"> <span class="small">${esc(unitOf(it.unit))}</span>`
+              ${it.edited && it.plan_amount != null && it.plan_amount !== it.amount ? `<small class="muted d-block">${esc(m.planSays(`${S.practical(it.plan_amount, it.unit)} ${unitOf(it.unit, it.plan_amount)}`))}</small>` : ''}</span>
+            ${editing === it.id ? `<input class="rc-amt s-amt" type="number" inputmode="decimal" min="0" step="any" value="${esc(it.amount ?? '')}" aria-label="${esc(m.editAmount)}"> <span class="small">${esc(unitOf(it.unit, it.amount))}</span>`
               : `<button class="link s-edit" aria-label="${esc(m.editAmount)}"><b>${amountHtml(it.amount, it.unit) || '–'}</b></button>`}
             <button type="button" class="icon-btn s-del" aria-label="${esc(m.remove)}">${icon('x')}</button>
           </div>`).join('')}</section>`;

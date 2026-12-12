@@ -7,6 +7,7 @@ import * as P from '../js/program.js';
 import * as U from '../js/program-update.js';
 import * as F from '../js/food-log.js';
 import * as SH from '../js/shopping.js';
+import * as HH from '../js/household.js';
 import { readFileSync } from 'node:fs';
 
 let passed = 0;
@@ -800,6 +801,39 @@ test('weekly nutrition focus: approved order by program week, nothing when the w
   for (const w of [3, 6, 9, 12]) assert.equal(F.focusFor(w).he, 'תעד כדי להבין, לא כדי להגביל.');
   assert.equal(F.focusFor(null), null);
   assert.equal(F.focusFor(0), null);
+});
+
+test('household: natural fractions', () => {
+  assert.deepEqual([0.5, 0.25, 1 / 3, 2 / 3, 0.75, 1.5, 2.5, 3, 0.125, 0.04, 0].map(HH.fraction), ['½', '¼', '⅓', '⅔', '¾', '1½', '2½', '3', '⅛', '⅛', '0']);
+});
+test('household: unit names, plurals, Hebrew', () => {
+  assert.equal(HH.householdText(0.5, 'cup'), '½ cup');
+  assert.equal(HH.householdText(2.5, 'cup'), '2½ cups');
+  assert.equal(HH.householdText(3, 'piece', 'he'), '3 יחידות');
+  assert.equal(HH.householdText(1, 'slice', 'he'), '1 פרוסה');
+  assert.equal(HH.householdText(2, 'tbsp', 'he'), '2 כפות');
+  assert.equal(HH.householdText(0.25, 'tsp', 'he'), '¼ כפית');
+  assert.equal(HH.householdText(2, 'square'), '2 small squares');
+});
+test('household: steps never go below 0; eggs move by whole pieces', () => {
+  assert.equal(HH.stepAmount(0.25, 'piece', 'avocado', -1), 0);
+  assert.equal(HH.stepAmount(0, 'piece', 'avocado', 1), 0.5);
+  assert.equal(HH.stepAmount(3, 'piece', 'eggs', 1), 4);
+  assert.equal(HH.stepAmount(0.5, 'cup', 'skyr', 1), 0.75);
+  assert.equal(HH.stepAmount(1, 'slice', 'bread', -1), 0);
+});
+test('household: every breakfast total = sum of its ingredient lines; nothing in grams shown', () => {
+  const file = JSON.parse(readFileSync(new URL('../data/recipes.json', import.meta.url), 'utf8'));
+  const bf = file.recipes.filter((r) => r.tags?.includes('breakfast-collection'));
+  assert.equal(bf.length, 10);
+  for (const r of bf) {
+    assert.ok(HH.isEstimated(r), r.key);
+    assert.ok(r.ingredients.every((i) => HH.isHouseholdUnit(i.unit)), r.key);
+    const t = HH.recipeTotals(r);
+    for (const [k, h] of [['calories', 'kcal'], ['protein', 'protein_g'], ['carbs', 'carbs_g'], ['fat', 'fat_g']]) assert.ok(Math.abs(t[k] - r.handoff_totals[h]) < 0.06, `${r.key} ${k} ${t[k]} vs ${r.handoff_totals[h]}`);
+    const n = N.recipeNutrition(r, 2);
+    assert.ok(n.estimated && !n.pending && Math.abs(n.values.calories - Math.round(t.calories * 20) / 10) < 0.11, r.key);
+  }
 });
 
 console.log(`\n${passed} unit tests passed`);

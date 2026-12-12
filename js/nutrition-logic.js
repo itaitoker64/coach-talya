@@ -1,5 +1,8 @@
 // Nutrition calculations. Pure functions — no DOM, no storage — so they are unit-tested (tests/unit.mjs).
 // Rule everywhere: a value nobody has verified is `null` and stays null. Nothing here guesses a number.
+// One exception, labelled everywhere it shows: a recipe whose every line carries household data from the coach's
+// content (grams per unit and values per 100 g, see js/household.js) is *estimated* from those lines.
+import { isEstimated, recipeTotals, isHouseholdUnit } from './household.js';
 
 export const MACROS = ['calories', 'protein', 'carbs', 'fat'];
 const CORE = MACROS;
@@ -9,7 +12,7 @@ const round = (x, d = 0) => {
   return Math.round(x * m) / m;
 };
 /** Grams to the gram; other units (pieces, ml, tbsp…) to one decimal. */
-export const roundAmount = (amount, unit) => (unit === 'g' || unit === 'ml' ? Math.round(amount) : round(amount, 1));
+export const roundAmount = (amount, unit) => (unit === 'g' || unit === 'ml' ? Math.round(amount) : isHouseholdUnit(unit) ? round(amount, 3) : round(amount, 1));
 
 // ---------- recipes ----------
 
@@ -26,8 +29,21 @@ export function scaleRecipe(recipe, servings, { exact = false } = {}) {
 
 /** Nutrition for `servings` servings: { values, pending }. values is null while the coach has not verified it. */
 export function recipeNutrition(recipe, servings = 1) {
+  if (recipe.nutrition_status !== 'verified' && isEstimated(recipe)) {
+    const tot = recipeTotals(recipe);
+    const f = servings / (recipe.servings || 1);
+    const values = Object.fromEntries(CORE.map((k) => [k, round(tot[k] * f, 1)]));
+    values.fiber = null;
+    return { values, pending: false, estimated: true };
+  }
   const ps = recipe.per_serving || {};
   const complete = CORE.every((k) => typeof ps[k] === 'number');
+  // A prepared batch of an estimated recipe keeps its snapshot marked { …, estimated: true } (status stays pending).
+  if (recipe.nutrition_status !== 'verified' && ps.estimated === true && complete) {
+    const values = Object.fromEntries(CORE.map((k) => [k, round(ps[k] * servings, 1)]));
+    values.fiber = null;
+    return { values, pending: false, estimated: true };
+  }
   if (recipe.nutrition_status !== 'verified' || !complete) return { values: null, pending: true };
   const values = {};
   for (const k of [...CORE, 'fiber']) values[k] = typeof ps[k] === 'number' ? round(ps[k] * servings, 1) : null;
@@ -44,6 +60,15 @@ export function recipeNutrition(recipe, servings = 1) {
  * values, the result is pending — nothing is guessed. The original recipe object is not modified.
  */
 export function customizeRecipe(recipe, amounts, ingDb) {
+  if (recipe.nutrition_status !== 'verified' && isEstimated(recipe)) {
+    // Household recipe: the estimate is recalculated from every line, so only the amounts change.
+    const ingredients = recipe.ingredients.map((ing, i) => {
+      const amt = amounts?.[i];
+      return amt == null || amt === ing.amount ? { ...ing } : { ...ing, amount: amt, original: ing.amount };
+    });
+    const changed = ingredients.some((x) => 'original' in x);
+    return { recipe: changed ? { ...recipe, ingredients } : recipe, changed, pending: false, estimated: true };
+  }
   const per = recipe.servings || 1;
   const base = recipeNutrition(recipe, 1);
   let pending = base.pending;
@@ -158,7 +183,7 @@ const itemKey = (x) => `${(x.ingredient_key || x.name || '').toLowerCase()}|${x.
 /** Shopping lines for `servings` of a recipe. */
 export function shoppingAdds(recipe, servings, ingDb, opts) {
   return scaleRecipe(recipe, servings, opts)
-    .filter((ing) => ing.name)
+    .filter((ing) => ing.name && ing.shopping !== false) // water and the like are not bought
     .map((ing) => ({
       ingredient_key: ing.ingredient || '',
       name: ing.name,

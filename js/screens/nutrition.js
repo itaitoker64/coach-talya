@@ -267,7 +267,7 @@ function mealItem(m) {
   const mm = F.mealMacros(m);
   const prov = (m.items || []).find((it) => it?.v === 2)?.provenance;
   const chip = m.ai_estimate ? `<span class="ai-chip">${esc(t('aiEstimate'))}</span>`
-    : prov === 'database' ? `<span class="state-chip">${esc(n.estimatedChip)}</span>`
+    : prov === 'database' || prov === 'recipe_estimate' ? `<span class="state-chip">${esc(n.estimatedChip)}</span>`
       : prov === 'label' || m.source === 'label' ? `<span class="state-chip">${esc(n.labelChip)}</span>` : '';
   const line = m.nutrition_pending && !(m.items || []).some((it) => it?.v === 2) ? esc(t('nutritionPending'))
     : `${ltr(`${valTxt(mm.values.calories)}`)} ${esc(t('kcal'))} · ${t('proteinShort')} ${ltr(valTxt(mm.values.protein))} · ${t('carbsShort')} ${ltr(valTxt(mm.values.carbs))} · ${t('fatShort')} ${ltr(valTxt(mm.values.fat))}`;

@@ -949,11 +949,20 @@ html[dir="rtl"] .rc-title { text-align: right; }
 .rc-name { font-size: 15px; line-height: 1.25; }
 .rc-meta { display: flex; align-items: center; gap: 4px; color: var(--muted); }
 .rc-meta .icon { width: 14px; height: 14px; }
+.rc-macros { flex-wrap: wrap; row-gap: 4px; }
+.rc-macros > span:first-child { white-space: nowrap; }
 .rc-ph { display: grid; place-items: center; background: var(--sage); color: var(--sage-ink); border-radius: 12px; }
 .rc-ph .icon { width: 34px; height: 34px; opacity: .7; }
 .rc-ph.thumb { aspect-ratio: 5 / 4; margin-bottom: 4px; }
 .rc-ph.hero { height: 180px; margin-bottom: 12px; }
 .rc-ph.hero .icon { width: 52px; height: 52px; }
+/* Supplied recipe photos: 4:3 on cards, 16:9 on the recipe page; cropped, never stretched. */
+.rc-photo { display: block; width: 100%; object-fit: cover; border-radius: 12px; background: var(--sage); }
+.rc-photo.thumb { width: 100%; height: auto; aspect-ratio: 4 / 3; margin-bottom: 4px; border-radius: 12px; }
+.rc-photo.hero { aspect-ratio: 16 / 9; margin-bottom: 4px; }
+.rc-photo-note { margin: 0 0 10px; }
+.rc-hh { min-width: 4.5em; text-align: center; white-space: nowrap; }
+.est-chip { font-weight: 500; }
 .icon-btn.bm .icon { fill: none; }
 .icon-btn.bm.on { color: var(--accent); }
 .icon-btn.bm.on .icon { fill: currentColor; }

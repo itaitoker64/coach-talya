@@ -1,6 +1,6 @@
 {
   "schema": "coach-talya/ingredients@1",
-  "version": "2026-12-10.2",
+  "version": "2026-12-12.1",
   "aisles": {
     "produce": [
       "Produce",
@@ -493,6 +493,216 @@
       "cooked_yield": null,
       "status": "verified",
       "source": "USDA FoodData Central 171413 — olive oil, salad or cooking; https://fdc.nal.usda.gov/food-details/171413/nutrients — values checked against FoodData Central on 2026-12-10"
+    },
+    {
+      "key": "cucumber",
+      "name": "Cucumber",
+      "name_he": "מלפפון",
+      "aisle": "produce",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
+    },
+    {
+      "key": "tomato",
+      "name": "Tomato",
+      "name_he": "עגבנייה",
+      "aisle": "produce",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
+    },
+    {
+      "key": "lemon-juice",
+      "name": "Lemon juice",
+      "name_he": "מיץ לימון",
+      "aisle": "produce",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
+    },
+    {
+      "key": "yellow-cheese-9",
+      "name": "9% fat yellow cheese",
+      "name_he": "גבינה צהובה 9%",
+      "aisle": "dairy_eggs",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
+    },
+    {
+      "key": "zaatar",
+      "name": "Za’atar",
+      "name_he": "זעתר",
+      "aisle": "pantry",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
+    },
+    {
+      "key": "berries",
+      "name": "Berries",
+      "name_he": "פירות יער",
+      "aisle": "produce",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
+    },
+    {
+      "key": "peanut-butter",
+      "name": "Natural peanut butter",
+      "name_he": "חמאת בוטנים טבעית",
+      "aisle": "pantry",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
+    },
+    {
+      "key": "cinnamon",
+      "name": "Cinnamon",
+      "name_he": "קינמון",
+      "aisle": "pantry",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
+    },
+    {
+      "key": "milk-1",
+      "name": "1% milk",
+      "name_he": "חלב 1%",
+      "aisle": "dairy_eggs",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
+    },
+    {
+      "key": "chia",
+      "name": "Chia seeds",
+      "name_he": "זרעי צ׳יה",
+      "aisle": "pantry",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
+    },
+    {
+      "key": "vanilla",
+      "name": "Vanilla extract",
+      "name_he": "תמצית וניל",
+      "aisle": "pantry",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
+    },
+    {
+      "key": "apple",
+      "name": "Apple",
+      "name_he": "תפוח",
+      "aisle": "produce",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
+    },
+    {
+      "key": "mustard",
+      "name": "Mustard",
+      "name_he": "חרדל",
+      "aisle": "pantry",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
+    },
+    {
+      "key": "water",
+      "name": "Water",
+      "name_he": "מים",
+      "aisle": "other",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
+    },
+    {
+      "key": "dark-chocolate",
+      "name": "Dark chocolate",
+      "name_he": "שוקולד מריר",
+      "aisle": "pantry",
+      "default_state": "as_sold",
+      "per_100g": {
+        "raw": null,
+        "cooked": null
+      },
+      "cooked_yield": null,
+      "status": "pending",
+      "source": "Added for the breakfast collection (aisle and names only). Household values live on each recipe line, marked estimated."
     }
   ]
 }

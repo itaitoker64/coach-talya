@@ -88,6 +88,16 @@ the change up on its next load. Run `node tests/content.mjs` before pushing — 
 }
 ```
 
+### Household-measure recipes (breakfast collection, 2026-12-12)
+
+A line may give its amount in a household unit — `piece | slice | cup | tbsp | tsp | tub | square` (cup 240 ml,
+tbsp 15 ml, tsp 5 ml) — with an internal estimate:
+`"household": { "grams_per_unit": 50, "per_100g": { "calories": 143, "protein": 12.6, "carbs": 0.7, "fat": 9.5 }, "status": "estimated" }`.
+When **every** line has one, the app computes the nutrition from the lines and labels it **Estimate**
+(`nutrition_status` stays `pending`, `per_serving` stays null). Grams are never shown to the athlete; amounts show as
+natural fractions (½ cup, ¼ piece). `"shopping": false` keeps a line (water) off the shopping list. `collection`
+(`full | light`) and `handoff_totals` are metadata. `image_held: true` keeps a supplied photo hidden until approved.
+
 ## ingredients.json
 
 ```jsonc

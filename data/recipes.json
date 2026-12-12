@@ -1,9 +1,11 @@
 {
   "schema": "coach-talya/recipes@1",
-  "version": "2026-12-10.3",
+  "version": "2026-12-12.1",
   "recipes": [
     {
       "key": "israeli-breakfast",
+      "collection_id": "israeli-breakfast",
+      "collection": "full",
       "category": "breakfast",
       "name": "Israeli Breakfast",
       "name_he": "ארוחת בוקר ישראלית",
@@ -11,9 +13,11 @@
       "description_he": "ביצים, קוטג', לחם מלא, אבוקדו, ירקות",
       "status": "approved",
       "nutrition_status": "pending",
-      "image": "",
+      "nutrition_basis": "household_estimate",
+      "image": "/data/images/recipes/israeli-breakfast.webp",
+      "image_type": "AI-generated illustrative photo",
       "servings": 1,
-      "prep_min": null,
+      "prep_min": 10,
       "cook_min": null,
       "meal_prep": null,
       "fridge_days": null,
@@ -23,9 +27,170 @@
       "storage_he": "",
       "freezing": "",
       "freezing_he": "",
-      "ingredients": [],
-      "steps": [],
-      "steps_he": [],
+      "ingredients": [
+        {
+          "ingredient": "eggs",
+          "name": "Egg",
+          "name_he": "ביצה",
+          "amount": 3,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 50,
+            "per_100g": {
+              "calories": 143,
+              "protein": 12.6,
+              "carbs": 0.7,
+              "fat": 9.5
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "cottage-cheese",
+          "name": "3% cottage cheese",
+          "name_he": "קוטג׳ 3%",
+          "amount": 0.5,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 226,
+            "per_100g": {
+              "calories": 80,
+              "protein": 11,
+              "carbs": 3,
+              "fat": 3
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "whole-grain-bread",
+          "name": "Whole wheat bread",
+          "name_he": "לחם מלא",
+          "amount": 2,
+          "unit": "slice",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 32,
+            "per_100g": {
+              "calories": 250,
+              "protein": 10,
+              "carbs": 43,
+              "fat": 4
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "avocado",
+          "name": "Avocado",
+          "name_he": "אבוקדו",
+          "amount": 0.25,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 150,
+            "per_100g": {
+              "calories": 160,
+              "protein": 2,
+              "carbs": 8.5,
+              "fat": 14.7
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "cucumber",
+          "name": "Cucumber",
+          "name_he": "מלפפון",
+          "amount": 1,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 100,
+            "per_100g": {
+              "calories": 15,
+              "protein": 0.7,
+              "carbs": 3.6,
+              "fat": 0.1
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "tomato",
+          "name": "Tomato",
+          "name_he": "עגבנייה",
+          "amount": 1,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 120,
+            "per_100g": {
+              "calories": 18,
+              "protein": 0.9,
+              "carbs": 3.9,
+              "fat": 0.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "olive-oil",
+          "name": "Olive oil",
+          "name_he": "שמן זית",
+          "amount": 0.5,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 4.5,
+            "per_100g": {
+              "calories": 884,
+              "protein": 0,
+              "carbs": 0,
+              "fat": 100
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "lemon-juice",
+          "name": "Lemon juice",
+          "name_he": "מיץ לימון",
+          "amount": 1,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 5,
+            "per_100g": {
+              "calories": 22,
+              "protein": 0.4,
+              "carbs": 7,
+              "fat": 0.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        }
+      ],
+      "steps": [
+        "Cook an omelet in a nonstick pan with the oil.",
+        "Chop vegetables and season with lemon, salt and pepper to taste.",
+        "Serve with toast, cottage cheese and avocado."
+      ],
+      "steps_he": [
+        "הכינו חביתה במחבת נון־סטיק עם השמן.",
+        "חתכו ירקות ותבלו בלימון, מלח ופלפל לפי הטעם.",
+        "הגישו עם לחם קלוי, קוטג׳ ואבוקדו."
+      ],
       "per_serving": {
         "calories": null,
         "protein": null,
@@ -33,55 +198,34 @@
         "fat": null,
         "fiber": null
       },
-      "tags": [],
-      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet."
-    },
-    {
-      "key": "oats",
-      "category": "breakfast",
-      "name": "Overnight Oats / Warm Oatmeal",
-      "name_he": "שיבולת שועל לילית / דייסה חמה",
-      "description": "",
-      "description_he": "",
-      "status": "approved",
-      "nutrition_status": "pending",
-      "image": "",
-      "servings": 1,
-      "prep_min": null,
-      "cook_min": null,
-      "meal_prep": null,
-      "fridge_days": null,
-      "freezer_ok": null,
-      "freezer_months": null,
-      "storage": "",
-      "storage_he": "",
-      "freezing": "",
-      "freezing_he": "",
-      "ingredients": [],
-      "steps": [],
-      "steps_he": [],
-      "per_serving": {
-        "calories": null,
-        "protein": null,
-        "carbs": null,
-        "fat": null,
-        "fiber": null
+      "handoff_totals": {
+        "kcal": 582.5,
+        "protein_g": 40.3,
+        "carbs_g": 43.8,
+        "fat_g": 28.3
       },
-      "tags": [],
-      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet."
+      "tags": [
+        "breakfast-collection",
+        "collection:full"
+      ],
+      "notes": ""
     },
     {
       "key": "breakfast-wrap",
+      "collection_id": "breakfast-wrap",
+      "collection": "full",
       "category": "breakfast",
-      "name": "Breakfast Wrap",
-      "name_he": "טורטייה של בוקר",
+      "name": "Mediterranean Breakfast Wrap",
+      "name_he": "טורטיית בוקר ים־תיכונית",
       "description": "",
       "description_he": "",
       "status": "approved",
       "nutrition_status": "pending",
-      "image": "",
+      "nutrition_basis": "household_estimate",
+      "image": "/data/images/recipes/breakfast-wrap.webp",
+      "image_type": "AI-generated illustrative photo",
       "servings": 1,
-      "prep_min": null,
+      "prep_min": 12,
       "cook_min": null,
       "meal_prep": null,
       "fridge_days": null,
@@ -91,9 +235,151 @@
       "storage_he": "",
       "freezing": "",
       "freezing_he": "",
-      "ingredients": [],
-      "steps": [],
-      "steps_he": [],
+      "ingredients": [
+        {
+          "ingredient": "tortilla",
+          "name": "Whole wheat tortilla",
+          "name_he": "טורטייה מחיטה מלאה",
+          "amount": 1,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 60,
+            "per_100g": {
+              "calories": 310,
+              "protein": 9,
+              "carbs": 50,
+              "fat": 8
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "eggs",
+          "name": "Egg",
+          "name_he": "ביצה",
+          "amount": 2,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 50,
+            "per_100g": {
+              "calories": 143,
+              "protein": 12.6,
+              "carbs": 0.7,
+              "fat": 9.5
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "cottage-cheese",
+          "name": "3% cottage cheese",
+          "name_he": "קוטג׳ 3%",
+          "amount": 0.5,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 226,
+            "per_100g": {
+              "calories": 80,
+              "protein": 11,
+              "carbs": 3,
+              "fat": 3
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "yellow-cheese-9",
+          "name": "9% fat yellow cheese",
+          "name_he": "גבינה צהובה 9%",
+          "amount": 1,
+          "unit": "slice",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 25,
+            "per_100g": {
+              "calories": 200,
+              "protein": 30,
+              "carbs": 2,
+              "fat": 9
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "avocado",
+          "name": "Avocado",
+          "name_he": "אבוקדו",
+          "amount": 0.25,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 150,
+            "per_100g": {
+              "calories": 160,
+              "protein": 2,
+              "carbs": 8.5,
+              "fat": 14.7
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "tomato",
+          "name": "Tomato",
+          "name_he": "עגבנייה",
+          "amount": 0.5,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 120,
+            "per_100g": {
+              "calories": 18,
+              "protein": 0.9,
+              "carbs": 3.9,
+              "fat": 0.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "zaatar",
+          "name": "Za’atar",
+          "name_he": "זעתר",
+          "amount": 0.5,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 2,
+            "per_100g": {
+              "calories": 400,
+              "protein": 12,
+              "carbs": 35,
+              "fat": 25
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        }
+      ],
+      "steps": [
+        "Scramble eggs in a nonstick pan without oil.",
+        "Fill the tortilla with cottage cheese, avocado, eggs, cheese and tomato; season with za’atar.",
+        "Fold and toast on both sides."
+      ],
+      "steps_he": [
+        "הכינו ביצים מקושקשות במחבת נון־סטיק ללא שמן.",
+        "מלאו את הטורטייה בקוטג׳, אבוקדו, ביצים, גבינה ועגבנייה; תבלו בזעתר.",
+        "קפלו וצרבו משני הצדדים."
+      ],
       "per_serving": {
         "calories": null,
         "protein": null,
@@ -101,21 +387,34 @@
         "fat": null,
         "fiber": null
       },
-      "tags": [],
-      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet."
+      "handoff_totals": {
+        "kcal": 544.2,
+        "protein_g": 39.3,
+        "carbs_g": 40.5,
+        "fat_g": 25.8
+      },
+      "tags": [
+        "breakfast-collection",
+        "collection:full"
+      ],
+      "notes": ""
     },
     {
       "key": "yogurt-granola",
+      "collection_id": "crunchy-yogurt",
+      "collection": "full",
       "category": "breakfast",
-      "name": "Yogurt & Granola Bowl",
+      "name": "Crunchy Yogurt Bowl",
       "name_he": "קערת יוגורט וגרנולה",
       "description": "",
       "description_he": "",
       "status": "approved",
       "nutrition_status": "pending",
-      "image": "",
+      "nutrition_basis": "household_estimate",
+      "image": "/data/images/recipes/crunchy-yogurt.webp",
+      "image_type": "AI-generated illustrative photo",
       "servings": 1,
-      "prep_min": null,
+      "prep_min": 5,
       "cook_min": null,
       "meal_prep": null,
       "fridge_days": null,
@@ -125,9 +424,130 @@
       "storage_he": "",
       "freezing": "",
       "freezing_he": "",
-      "ingredients": [],
-      "steps": [],
-      "steps_he": [],
+      "ingredients": [
+        {
+          "ingredient": "skyr",
+          "name": "Plain nonfat skyr",
+          "name_he": "סקיר טבעי 0%",
+          "amount": 1.5,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 245,
+            "per_100g": {
+              "calories": 63,
+              "protein": 11,
+              "carbs": 4,
+              "fat": 0.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "granola",
+          "name": "Granola",
+          "name_he": "גרנולה",
+          "amount": 0.3333333333333333,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 100,
+            "per_100g": {
+              "calories": 450,
+              "protein": 10,
+              "carbs": 65,
+              "fat": 17
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "banana",
+          "name": "Banana",
+          "name_he": "בננה",
+          "amount": 1,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 118,
+            "per_100g": {
+              "calories": 89,
+              "protein": 1.1,
+              "carbs": 22.8,
+              "fat": 0.3
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "berries",
+          "name": "Berries",
+          "name_he": "פירות יער",
+          "amount": 0.5,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 140,
+            "per_100g": {
+              "calories": 50,
+              "protein": 0.8,
+              "carbs": 12,
+              "fat": 0.4
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "peanut-butter",
+          "name": "Natural peanut butter",
+          "name_he": "חמאת בוטנים טבעית",
+          "amount": 1,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 5,
+            "per_100g": {
+              "calories": 590,
+              "protein": 25,
+              "carbs": 20,
+              "fat": 50
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "cinnamon",
+          "name": "Cinnamon",
+          "name_he": "קינמון",
+          "amount": 0.25,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 2.6,
+            "per_100g": {
+              "calories": 247,
+              "protein": 4,
+              "carbs": 81,
+              "fat": 1.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        }
+      ],
+      "steps": [
+        "Spoon skyr into a bowl.",
+        "Top with sliced banana, berries, granola, peanut butter and cinnamon."
+      ],
+      "steps_he": [
+        "העבירו סקיר לקערה.",
+        "הוסיפו בננה פרוסה, פירות יער, גרנולה, חמאת בוטנים וקינמון."
+      ],
       "per_serving": {
         "calories": null,
         "protein": null,
@@ -135,8 +555,1079 @@
         "fat": null,
         "fiber": null
       },
-      "tags": [],
-      "notes": "Approved recipe. Ingredients, quantities, steps and nutrition values not transferred yet."
+      "handoff_totals": {
+        "kcal": 552.7,
+        "protein_g": 46.9,
+        "carbs_g": 73.2,
+        "fat_g": 9.5
+      },
+      "tags": [
+        "breakfast-collection",
+        "collection:full"
+      ],
+      "notes": "Pack granola separately for crunch."
+    },
+    {
+      "key": "oats",
+      "collection_id": "overnight-oats",
+      "collection": "full",
+      "category": "breakfast",
+      "name": "Banana & Cinnamon Overnight Oats",
+      "name_he": "שיבולת שועל לילית עם בננה וקינמון",
+      "description": "",
+      "description_he": "",
+      "status": "approved",
+      "nutrition_status": "pending",
+      "nutrition_basis": "household_estimate",
+      "image": "/data/images/recipes/overnight-oats.webp",
+      "image_type": "AI-generated illustrative photo",
+      "servings": 1,
+      "prep_min": 5,
+      "cook_min": null,
+      "meal_prep": null,
+      "fridge_days": null,
+      "freezer_ok": null,
+      "freezer_months": null,
+      "storage": "",
+      "storage_he": "",
+      "freezing": "",
+      "freezing_he": "",
+      "ingredients": [
+        {
+          "ingredient": "oats",
+          "name": "Dry rolled oats",
+          "name_he": "שיבולת שועל יבשה",
+          "amount": 0.5,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 81,
+            "per_100g": {
+              "calories": 379,
+              "protein": 13.2,
+              "carbs": 67.7,
+              "fat": 6.5
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "skyr",
+          "name": "Plain nonfat skyr",
+          "name_he": "סקיר טבעי 0%",
+          "amount": 1,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 245,
+            "per_100g": {
+              "calories": 63,
+              "protein": 11,
+              "carbs": 4,
+              "fat": 0.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "milk-1",
+          "name": "1% milk",
+          "name_he": "חלב 1%",
+          "amount": 0.5,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 247,
+            "per_100g": {
+              "calories": 42,
+              "protein": 3.4,
+              "carbs": 5,
+              "fat": 1
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "banana",
+          "name": "Banana",
+          "name_he": "בננה",
+          "amount": 1,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 118,
+            "per_100g": {
+              "calories": 89,
+              "protein": 1.1,
+              "carbs": 22.8,
+              "fat": 0.3
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "peanut-butter",
+          "name": "Natural peanut butter",
+          "name_he": "חמאת בוטנים טבעית",
+          "amount": 1,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 5,
+            "per_100g": {
+              "calories": 590,
+              "protein": 25,
+              "carbs": 20,
+              "fat": 50
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "chia",
+          "name": "Chia seeds",
+          "name_he": "זרעי צ׳יה",
+          "amount": 1,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 4,
+            "per_100g": {
+              "calories": 486,
+              "protein": 16.5,
+              "carbs": 42,
+              "fat": 30.7
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "cinnamon",
+          "name": "Cinnamon",
+          "name_he": "קינמון",
+          "amount": 0.5,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 2.6,
+            "per_100g": {
+              "calories": 247,
+              "protein": 4,
+              "carbs": 81,
+              "fat": 1.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "vanilla",
+          "name": "Vanilla extract",
+          "name_he": "תמצית וניל",
+          "amount": 0.25,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 4.2,
+            "per_100g": {
+              "calories": 288,
+              "protein": 0,
+              "carbs": 13,
+              "fat": 0
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        }
+      ],
+      "steps": [
+        "Mash half the banana and mix with oats, skyr, milk, chia, cinnamon and vanilla.",
+        "Cover and refrigerate overnight.",
+        "Top with remaining banana and peanut butter."
+      ],
+      "steps_he": [
+        "מעכו חצי בננה וערבבו עם שיבולת שועל, סקיר, חלב, צ׳יה, קינמון ווניל.",
+        "כסו והכניסו למקרר ללילה.",
+        "בבוקר הוסיפו את יתר הבננה וחמאת הבוטנים."
+      ],
+      "per_serving": {
+        "calories": null,
+        "protein": null,
+        "carbs": null,
+        "fat": null,
+        "fiber": null
+      },
+      "handoff_totals": {
+        "kcal": 519.9,
+        "protein_g": 39.8,
+        "carbs_g": 74.2,
+        "fat_g": 8.5
+      },
+      "tags": [
+        "breakfast-collection",
+        "collection:full"
+      ],
+      "notes": "5 min active + overnight refrigeration."
+    },
+    {
+      "key": "everyday-yogurt",
+      "collection_id": "everyday-yogurt",
+      "collection": "light",
+      "category": "breakfast",
+      "name": "Everyday Yogurt",
+      "name_he": "יוגורט ופירות",
+      "description": "",
+      "description_he": "",
+      "status": "approved",
+      "nutrition_status": "pending",
+      "nutrition_basis": "household_estimate",
+      "image": "",
+      "image_held": "/data/images/recipes/everyday-yogurt.webp",
+      "image_held_reason": "Photo shows berries and granola is not clearly visible; held for correction (handoff README).",
+      "image_type": "AI-generated illustrative photo",
+      "servings": 1,
+      "prep_min": 2,
+      "cook_min": null,
+      "meal_prep": null,
+      "fridge_days": null,
+      "freezer_ok": null,
+      "freezer_months": null,
+      "storage": "",
+      "storage_he": "",
+      "freezing": "",
+      "freezing_he": "",
+      "ingredients": [
+        {
+          "ingredient": "skyr",
+          "name": "Plain nonfat skyr",
+          "name_he": "סקיר טבעי 0%",
+          "amount": 1,
+          "unit": "tub",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 200,
+            "per_100g": {
+              "calories": 63,
+              "protein": 11,
+              "carbs": 4,
+              "fat": 0.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "apple",
+          "name": "Apple",
+          "name_he": "תפוח",
+          "amount": 1,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 182,
+            "per_100g": {
+              "calories": 52,
+              "protein": 0.3,
+              "carbs": 14,
+              "fat": 0.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "granola",
+          "name": "Granola",
+          "name_he": "גרנולה",
+          "amount": 2,
+          "unit": "tbsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 6.25,
+            "per_100g": {
+              "calories": 450,
+              "protein": 10,
+              "carbs": 65,
+              "fat": 17
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "cinnamon",
+          "name": "Cinnamon",
+          "name_he": "קינמון",
+          "amount": 0.25,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 2.6,
+            "per_100g": {
+              "calories": 247,
+              "protein": 4,
+              "carbs": 81,
+              "fat": 1.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        }
+      ],
+      "steps": [
+        "Slice the apple and add to yogurt with granola and cinnamon."
+      ],
+      "steps_he": [
+        "חתכו את התפוח והוסיפו ליוגורט עם גרנולה וקינמון."
+      ],
+      "per_serving": {
+        "calories": null,
+        "protein": null,
+        "carbs": null,
+        "fat": null,
+        "fiber": null
+      },
+      "handoff_totals": {
+        "kcal": 278.5,
+        "protein_g": 23.8,
+        "carbs_g": 42.1,
+        "fat_g": 2.9
+      },
+      "tags": [
+        "breakfast-collection",
+        "collection:light"
+      ],
+      "notes": "Apple is the default for calculations; another fruit requires recalculation. Image has berries and does not clearly show granola; illustrative only, flag for correction before final publication."
+    },
+    {
+      "key": "cottage-toast",
+      "collection_id": "cottage-toast",
+      "collection": "light",
+      "category": "breakfast",
+      "name": "Cottage Toast",
+      "name_he": "טוסט קוטג׳ וזעתר",
+      "description": "",
+      "description_he": "",
+      "status": "approved",
+      "nutrition_status": "pending",
+      "nutrition_basis": "household_estimate",
+      "image": "/data/images/recipes/cottage-toast.webp",
+      "image_type": "AI-generated illustrative photo",
+      "servings": 1,
+      "prep_min": 5,
+      "cook_min": null,
+      "meal_prep": null,
+      "fridge_days": null,
+      "freezer_ok": null,
+      "freezer_months": null,
+      "storage": "",
+      "storage_he": "",
+      "freezing": "",
+      "freezing_he": "",
+      "ingredients": [
+        {
+          "ingredient": "whole-grain-bread",
+          "name": "Whole wheat bread",
+          "name_he": "לחם מלא",
+          "amount": 2,
+          "unit": "slice",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 32,
+            "per_100g": {
+              "calories": 250,
+              "protein": 10,
+              "carbs": 43,
+              "fat": 4
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "cottage-cheese",
+          "name": "3% cottage cheese",
+          "name_he": "קוטג׳ 3%",
+          "amount": 0.5,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 226,
+            "per_100g": {
+              "calories": 80,
+              "protein": 11,
+              "carbs": 3,
+              "fat": 3
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "tomato",
+          "name": "Tomato",
+          "name_he": "עגבנייה",
+          "amount": 1,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 120,
+            "per_100g": {
+              "calories": 18,
+              "protein": 0.9,
+              "carbs": 3.9,
+              "fat": 0.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "zaatar",
+          "name": "Za’atar",
+          "name_he": "זעתר",
+          "amount": 0.5,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 2,
+            "per_100g": {
+              "calories": 400,
+              "protein": 12,
+              "carbs": 35,
+              "fat": 25
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        }
+      ],
+      "steps": [
+        "Toast the bread.",
+        "Spread cottage cheese, add tomato and season with za’atar and pepper."
+      ],
+      "steps_he": [
+        "קלו את הלחם.",
+        "מרחו קוטג׳, הוסיפו עגבנייה וזעתר ופלפל לפי הטעם."
+      ],
+      "per_serving": {
+        "calories": null,
+        "protein": null,
+        "carbs": null,
+        "fat": null,
+        "fiber": null
+      },
+      "handoff_totals": {
+        "kcal": 276,
+        "protein_g": 20,
+        "carbs_g": 35.9,
+        "fat_g": 6.4
+      },
+      "tags": [
+        "breakfast-collection",
+        "collection:light"
+      ],
+      "notes": ""
+    },
+    {
+      "key": "egg-cheese-sandwich",
+      "collection_id": "egg-cheese-sandwich",
+      "collection": "light",
+      "category": "breakfast",
+      "name": "Egg & Cheese Sandwich",
+      "name_he": "כריך ביצה וגבינה",
+      "description": "",
+      "description_he": "",
+      "status": "approved",
+      "nutrition_status": "pending",
+      "nutrition_basis": "household_estimate",
+      "image": "/data/images/recipes/egg-cheese-sandwich.webp",
+      "image_type": "AI-generated illustrative photo",
+      "servings": 1,
+      "prep_min": 10,
+      "cook_min": null,
+      "meal_prep": null,
+      "fridge_days": null,
+      "freezer_ok": null,
+      "freezer_months": null,
+      "storage": "",
+      "storage_he": "",
+      "freezing": "",
+      "freezing_he": "",
+      "ingredients": [
+        {
+          "ingredient": "whole-grain-bread",
+          "name": "Whole wheat bread",
+          "name_he": "לחם מלא",
+          "amount": 2,
+          "unit": "slice",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 32,
+            "per_100g": {
+              "calories": 250,
+              "protein": 10,
+              "carbs": 43,
+              "fat": 4
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "eggs",
+          "name": "Egg",
+          "name_he": "ביצה",
+          "amount": 1,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 50,
+            "per_100g": {
+              "calories": 143,
+              "protein": 12.6,
+              "carbs": 0.7,
+              "fat": 9.5
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "yellow-cheese-9",
+          "name": "9% fat yellow cheese",
+          "name_he": "גבינה צהובה 9%",
+          "amount": 2,
+          "unit": "slice",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 25,
+            "per_100g": {
+              "calories": 200,
+              "protein": 30,
+              "carbs": 2,
+              "fat": 9
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "cucumber",
+          "name": "Cucumber",
+          "name_he": "מלפפון",
+          "amount": 0.5,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 100,
+            "per_100g": {
+              "calories": 15,
+              "protein": 0.7,
+              "carbs": 3.6,
+              "fat": 0.1
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "tomato",
+          "name": "Tomato",
+          "name_he": "עגבנייה",
+          "amount": 0.5,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 120,
+            "per_100g": {
+              "calories": 18,
+              "protein": 0.9,
+              "carbs": 3.9,
+              "fat": 0.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "mustard",
+          "name": "Mustard",
+          "name_he": "חרדל",
+          "amount": 1,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 5,
+            "per_100g": {
+              "calories": 66,
+              "protein": 4,
+              "carbs": 6,
+              "fat": 4
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        }
+      ],
+      "steps": [
+        "Hard-boil, peel and slice the egg.",
+        "Spread mustard and assemble the sandwich with cheese and vegetables."
+      ],
+      "steps_he": [
+        "בשלו ביצה קשה, קלפו ופרסו.",
+        "מרחו חרדל והרכיבו כריך עם גבינה וירקות."
+      ],
+      "per_serving": {
+        "calories": null,
+        "protein": null,
+        "carbs": null,
+        "fat": null,
+        "fiber": null
+      },
+      "handoff_totals": {
+        "kcal": 353.1,
+        "protein_g": 28.8,
+        "carbs_g": 33.3,
+        "fat_g": 12.2
+      },
+      "tags": [
+        "breakfast-collection",
+        "collection:light"
+      ],
+      "notes": ""
+    },
+    {
+      "key": "banana-smoothie",
+      "collection_id": "banana-smoothie",
+      "collection": "light",
+      "category": "breakfast",
+      "name": "Banana Protein Smoothie",
+      "name_he": "שייק בננה טבעי",
+      "description": "",
+      "description_he": "",
+      "status": "approved",
+      "nutrition_status": "pending",
+      "nutrition_basis": "household_estimate",
+      "image": "/data/images/recipes/banana-smoothie.webp",
+      "image_type": "AI-generated illustrative photo",
+      "servings": 1,
+      "prep_min": 3,
+      "cook_min": null,
+      "meal_prep": null,
+      "fridge_days": null,
+      "freezer_ok": null,
+      "freezer_months": null,
+      "storage": "",
+      "storage_he": "",
+      "freezing": "",
+      "freezing_he": "",
+      "ingredients": [
+        {
+          "ingredient": "skyr",
+          "name": "Plain nonfat skyr",
+          "name_he": "סקיר טבעי 0%",
+          "amount": 1,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 245,
+            "per_100g": {
+              "calories": 63,
+              "protein": 11,
+              "carbs": 4,
+              "fat": 0.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "milk-1",
+          "name": "1% milk",
+          "name_he": "חלב 1%",
+          "amount": 0.5,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 247,
+            "per_100g": {
+              "calories": 42,
+              "protein": 3.4,
+              "carbs": 5,
+              "fat": 1
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "banana",
+          "name": "Banana",
+          "name_he": "בננה",
+          "amount": 1,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 118,
+            "per_100g": {
+              "calories": 89,
+              "protein": 1.1,
+              "carbs": 22.8,
+              "fat": 0.3
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "cinnamon",
+          "name": "Cinnamon",
+          "name_he": "קינמון",
+          "amount": 0.25,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 2.6,
+            "per_100g": {
+              "calories": 247,
+              "protein": 4,
+              "carbs": 81,
+              "fat": 1.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "water",
+          "name": "Water",
+          "name_he": "מים",
+          "amount": 0.25,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 240,
+            "per_100g": {
+              "calories": 0,
+              "protein": 0,
+              "carbs": 0,
+              "fat": 0
+            },
+            "status": "estimated"
+          },
+          "substitutes": [],
+          "shopping": false
+        }
+      ],
+      "steps": [
+        "Blend all ingredients with ice to taste."
+      ],
+      "steps_he": [
+        "טחנו את כל המרכיבים עם קרח לפי הטעם."
+      ],
+      "per_serving": {
+        "calories": null,
+        "protein": null,
+        "carbs": null,
+        "fat": null,
+        "fiber": null
+      },
+      "handoff_totals": {
+        "kcal": 312.8,
+        "protein_g": 32.5,
+        "carbs_g": 43.4,
+        "fat_g": 2.1
+      },
+      "tags": [
+        "breakfast-collection",
+        "collection:light"
+      ],
+      "notes": "No protein powder."
+    },
+    {
+      "key": "yogurt-chocolate",
+      "collection_id": "yogurt-chocolate",
+      "collection": "light",
+      "category": "breakfast",
+      "name": "Yogurt & Dark Chocolate",
+      "name_he": "יוגורט ושוקולד מריר",
+      "description": "",
+      "description_he": "",
+      "status": "approved",
+      "nutrition_status": "pending",
+      "nutrition_basis": "household_estimate",
+      "image": "/data/images/recipes/yogurt-chocolate.webp",
+      "image_type": "AI-generated illustrative photo",
+      "servings": 1,
+      "prep_min": 2,
+      "cook_min": null,
+      "meal_prep": null,
+      "fridge_days": null,
+      "freezer_ok": null,
+      "freezer_months": null,
+      "storage": "",
+      "storage_he": "",
+      "freezing": "",
+      "freezing_he": "",
+      "ingredients": [
+        {
+          "ingredient": "skyr",
+          "name": "Plain nonfat skyr",
+          "name_he": "סקיר טבעי 0%",
+          "amount": 1,
+          "unit": "tub",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 200,
+            "per_100g": {
+              "calories": 63,
+              "protein": 11,
+              "carbs": 4,
+              "fat": 0.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "dark-chocolate",
+          "name": "Dark chocolate",
+          "name_he": "שוקולד מריר",
+          "amount": 2,
+          "unit": "square",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 5,
+            "per_100g": {
+              "calories": 598,
+              "protein": 7.8,
+              "carbs": 46,
+              "fat": 43
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "berries",
+          "name": "Berries",
+          "name_he": "פירות יער",
+          "amount": 0.5,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 140,
+            "per_100g": {
+              "calories": 50,
+              "protein": 0.8,
+              "carbs": 12,
+              "fat": 0.4
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        }
+      ],
+      "steps": [
+        "Chop the chocolate and add to yogurt with berries."
+      ],
+      "steps_he": [
+        "קצצו שוקולד והוסיפו ליוגורט עם פירות היער."
+      ],
+      "per_serving": {
+        "calories": null,
+        "protein": null,
+        "carbs": null,
+        "fat": null,
+        "fiber": null
+      },
+      "handoff_totals": {
+        "kcal": 220.8,
+        "protein_g": 23.3,
+        "carbs_g": 21,
+        "fat_g": 5
+      },
+      "tags": [
+        "breakfast-collection",
+        "collection:light"
+      ],
+      "notes": ""
+    },
+    {
+      "key": "apple-oat-bowl",
+      "collection_id": "apple-oat-bowl",
+      "collection": "light",
+      "category": "breakfast",
+      "name": "Apple & Cinnamon Oat Bowl",
+      "name_he": "דייסת תפוחים וקינמון",
+      "description": "",
+      "description_he": "",
+      "status": "approved",
+      "nutrition_status": "pending",
+      "nutrition_basis": "household_estimate",
+      "image": "/data/images/recipes/apple-oat-bowl.webp",
+      "image_type": "AI-generated illustrative photo",
+      "servings": 1,
+      "prep_min": 5,
+      "cook_min": null,
+      "meal_prep": null,
+      "fridge_days": null,
+      "freezer_ok": null,
+      "freezer_months": null,
+      "storage": "",
+      "storage_he": "",
+      "freezing": "",
+      "freezing_he": "",
+      "ingredients": [
+        {
+          "ingredient": "oats",
+          "name": "Dry rolled oats",
+          "name_he": "שיבולת שועל יבשה",
+          "amount": 0.3333333333333333,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 81,
+            "per_100g": {
+              "calories": 379,
+              "protein": 13.2,
+              "carbs": 67.7,
+              "fat": 6.5
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "water",
+          "name": "Water",
+          "name_he": "מים",
+          "amount": 0.5,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 240,
+            "per_100g": {
+              "calories": 0,
+              "protein": 0,
+              "carbs": 0,
+              "fat": 0
+            },
+            "status": "estimated"
+          },
+          "substitutes": [],
+          "shopping": false
+        },
+        {
+          "ingredient": "skyr",
+          "name": "Plain nonfat skyr",
+          "name_he": "סקיר טבעי 0%",
+          "amount": 0.75,
+          "unit": "cup",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 245,
+            "per_100g": {
+              "calories": 63,
+              "protein": 11,
+              "carbs": 4,
+              "fat": 0.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "apple",
+          "name": "Apple",
+          "name_he": "תפוח",
+          "amount": 0.5,
+          "unit": "piece",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 182,
+            "per_100g": {
+              "calories": 52,
+              "protein": 0.3,
+              "carbs": 14,
+              "fat": 0.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "cinnamon",
+          "name": "Cinnamon",
+          "name_he": "קינמון",
+          "amount": 0.5,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 2.6,
+            "per_100g": {
+              "calories": 247,
+              "protein": 4,
+              "carbs": 81,
+              "fat": 1.2
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        },
+        {
+          "ingredient": "vanilla",
+          "name": "Vanilla extract",
+          "name_he": "תמצית וניל",
+          "amount": 0.25,
+          "unit": "tsp",
+          "state": "as_sold",
+          "household": {
+            "grams_per_unit": 4.2,
+            "per_100g": {
+              "calories": 288,
+              "protein": 0,
+              "carbs": 13,
+              "fat": 0
+            },
+            "status": "estimated"
+          },
+          "substitutes": []
+        }
+      ],
+      "steps": [
+        "Cook oats with water, apple and cinnamon until soft.",
+        "Remove from heat and stir in skyr and vanilla."
+      ],
+      "steps_he": [
+        "בשלו שיבולת שועל עם מים, תפוח וקינמון עד לריכוך.",
+        "הסירו מהאש והוסיפו סקיר ווניל."
+      ],
+      "per_serving": {
+        "calories": null,
+        "protein": null,
+        "carbs": null,
+        "fat": null,
+        "fiber": null
+      },
+      "handoff_totals": {
+        "kcal": 271.6,
+        "protein_g": 24.1,
+        "carbs_g": 39.6,
+        "fat_g": 2.3
+      },
+      "tags": [
+        "breakfast-collection",
+        "collection:light"
+      ],
+      "notes": ""
     },
     {
       "key": "pad-kra-pao-beef",

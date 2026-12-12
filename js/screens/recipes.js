@@ -1,13 +1,14 @@
 // Recipe library: list, recipe card (scaling, nutrition, log, shopping, meal prep) and editor.
 import * as data from '../data.js';
 import { ctx } from '../ctx.js';
-import { isoDate } from '../state.js';
+import { isoDate, settings } from '../state.js';
 import { t } from '../i18n.js';
 import { main, esc, icon, toast, num, numOrNull, statusChip, ltr } from '../ui.js';
 import { canEditProgram } from '../ctx.js';
 import * as F from '../food-log.js';
 import { syncRecipes, loadIngredients, lx } from '../content.js';
 import { recipeNutrition, shoppingAdds, mergeShopping, customizeRecipe, roundAmount } from '../nutrition-logic.js';
+import { isHouseholdUnit, householdText, fraction, unitName, stepAmount } from '../household.js';
 import { subNav, SLOTS } from './nutrition.js';
 
 export const CATEGORIES = ['breakfast', 'lunch', 'dinner', 'snack', 'performance_fuel'];
@@ -31,9 +32,15 @@ export async function loadRecipes() {
 export async function logRecipe(recipe, servings, slot, date = isoDate(), batch = null) {
   const per = batch ? { nutrition_status: batch.nutrition_status, per_serving: batch.per_serving } : recipe;
   const n = recipeNutrition(per, servings);
+  const estimated = !!n.estimated;
+  const name = lx(recipe, 'name') || batch?.recipe_name || t('slots')[slot];
+  // An estimated recipe is stored as one item marked 'recipe_estimate', so the day shows "Estimate" next to it.
+  const items = estimated && n.values
+    ? [F.makeItem({ name, basis: 'serving', amount: servings, per: Object.fromEntries(['calories', 'protein', 'carbs', 'fat'].map((k) => [k, Math.round((n.values[k] / servings) * 10) / 10])), provenance: 'recipe_estimate' })]
+    : [];
   await data.save('meal_logs', {
-    date, slot, name: lx(recipe, 'name') || batch?.recipe_name || t('slots')[slot], source: 'recipe',
-    items: [], calories: n.values?.calories || 0, protein: n.values?.protein || 0, carbs: n.values?.carbs || 0, fat: n.values?.fat || 0,
+    date, slot, name, source: 'recipe',
+    items, calories: n.values?.calories || 0, protein: n.values?.protein || 0, carbs: n.values?.carbs || 0, fat: n.values?.fat || 0,
     fiber: n.values?.fiber ?? null, photo_path: null, ai_estimate: false,
     recipe_id: recipe?.id || null, batch_id: batch?.id || null, servings, nutrition_pending: n.pending,
   });
@@ -54,7 +61,12 @@ export async function addToShopping(entries) {
 
 /** Library filters → recipe categories. Performance fuel sits under Snacks; "All" shows everything. */
 export const FILTERS = { all: null, breakfast: ['breakfast'], main: ['lunch', 'dinner'], snacks: ['snack', 'performance_fuel'] };
-const placeholder = (r, cls) => `<div class="rc-ph ${cls}" role="img" aria-label="${esc(t('rc').placeholder)}">${icon('nutrition')}</div>`;
+/** Supplied local photos (data/images/) are shown; anything else keeps the neutral placeholder (Stage 08: unverified). */
+export const hasPhoto = (r) => /^\/data\/images\/[\w/.-]+\.(webp|jpe?g|png)$/.test(r?.image || '');
+const placeholder = (r, cls) => (hasPhoto(r)
+  ? `<img class="rc-photo ${cls}" src="${esc(r.image)}" alt="${esc(lx(r, 'name'))}" loading="lazy" decoding="async">`
+  : `<div class="rc-ph ${cls}" role="img" aria-label="${esc(t('rc').placeholder)}">${icon('nutrition')}</div>`);
+const estChip = () => `<span class="state-chip est-chip">${esc(t('rc').estimated)}</span>`;
 const isVersion = (r) => !!r.variant_of;
 
 export async function renderRecipes(params) {
@@ -81,7 +93,7 @@ export async function renderRecipes(params) {
           ${isVersion(r) ? `<span class="state-chip">${esc(rc.myVersion)}</span>` : ''}
           <span class="rc-meta small">${r.prep_min != null ? `${icon('clock')} ${ltr(r.prep_min)} ${esc(rc.min('').trim())}` : `${icon('clock')} –`}</span>
           <span class="rc-meta small rc-macros">${n.values
-            ? `${ltr(Math.round(n.values.calories))} ${esc(rc.kcal)} · ${ltr(Math.round(n.values.protein))} ${esc(t('rc').g)} ${esc(rc.protein)}`
+            ? `<span>${ltr(Math.round(n.values.calories))} ${esc(rc.kcal)} · ${ltr(Math.round(n.values.protein))} ${esc(t('rc').g)} ${esc(rc.protein)}</span>${n.estimated ? ` ${estChip()}` : ''}`
             : `<span class="status-chip pending">${esc(rc.pending)}</span>`}</span>
         </a>
         <button class="icon-btn bm fav ${r.favorite ? 'on' : ''}" aria-label="${esc(rc.bookmark)}" aria-pressed="${r.favorite}">${icon('bookmark')}</button>
@@ -109,7 +121,7 @@ function factsCard(n, per, servings, note) {
   const cell = (k, label, unit) => `<div class="rc-fact"><small>${esc(label)}</small><b>${n.values ? ltr(Math.round(n.values[k])) : '–'}${unit && n.values ? ` <small>${esc(unit)}</small>` : ''}</b>
     <small class="rc-per">${per.values ? `${ltr(Math.round(per.values[k]))} ${esc(unit || rc.kcal)} ${esc(rc.perServing)}` : ''}</small></div>`;
   return `<section class="card rc-facts" id="rc-facts">
-    <h2 dir="ltr">${esc(rc.facts)}</h2>
+    <h2 dir="ltr">${esc(rc.facts)}${n.estimated ? ` ${estChip()}` : ''}</h2>
     <p class="small rc-total">${esc(rc.totalFor(servings))}</p>
     <div class="rc-fact-grid">${cell('calories', rc.calories, '')}${cell('protein', rc.proteinL, t('rc').g)}${cell('carbs', rc.carbs, t('rc').g)}${cell('fat', rc.fats, t('rc').g)}</div>
     ${note ? `<p class="small rc-facts-note">${esc(note)}</p>` : ''}
@@ -117,9 +129,13 @@ function factsCard(n, per, servings, note) {
 }
 
 const unitLabel = (unit) => ({ g: t('rc').g, ml: t('rc').ml })[unit] || unit || '';
-const fmtAmount = (amount, unit) => (amount == null ? '' : `${roundAmount(amount, unit)}${unit ? ' ' + unitLabel(unit) : ''}`);
+/** Household units (cups, spoons, pieces…) as natural fractions with the unit named in the athlete's language. */
+const fmtAmount = (amount, unit) => (amount == null ? '' : isHouseholdUnit(unit) ? householdText(amount, unit, settings.lang)
+  : `${roundAmount(amount, unit)}${unit ? ' ' + unitLabel(unit) : ''}`);
 /** Number kept left-to-right, unit outside it so a Hebrew unit is not reversed. */
-const amountHtml = (amount, unit) => (amount == null ? '' : `${ltr(roundAmount(amount, unit))}${unit ? ' ' + esc(unitLabel(unit)) : ''}`);
+const amountHtml = (amount, unit) => (amount == null ? '' : isHouseholdUnit(unit)
+  ? `${ltr(fraction(amount))} ${esc(unitName(unit, amount, settings.lang))}`
+  : `${ltr(roundAmount(amount, unit))}${unit ? ' ' + esc(unitLabel(unit)) : ''}`);
 
 export async function renderRecipe(params) {
   const rc = t('rc');
@@ -139,7 +155,8 @@ export async function renderRecipe(params) {
     const cur = custom.recipe;
     const n = recipeNutrition(cur, servings);
     const per = recipeNutrition(cur, 1);
-    const note = custom.changed ? (custom.pending && !recipeNutrition(orig, 1).pending ? rc.factsChanged : n.pending ? rc.factsPending : rc.customizedNote) : (n.pending ? rc.factsPending : '');
+    const note = custom.changed ? (custom.pending && !recipeNutrition(orig, 1).pending ? rc.factsChanged : n.pending ? rc.factsPending : n.estimated ? `${rc.customizedNote}. ${rc.factsEstimated}` : rc.customizedNote)
+      : (n.pending ? rc.factsPending : n.estimated ? rc.factsEstimated : '');
     const steps = lx(orig, 'steps');
     const ings = cur.ingredients || [];
     const desc = orig.description_he || orig.description;
@@ -150,6 +167,7 @@ export async function renderRecipe(params) {
         <button class="icon-btn bm ${orig.favorite ? 'on' : ''}" id="fav" aria-label="${esc(rc.bookmark)}" aria-pressed="${orig.favorite}">${icon('bookmark')}</button>
       </div>
       ${placeholder(orig, 'hero')}
+      ${hasPhoto(orig) ? `<p class="small muted rc-photo-note">${esc(rc.photoNote)}</p>` : ''}
       <header class="page-head rc-head">
         <h1>${esc(lx(orig, 'name'))} ${statusChip(orig.status)}</h1>
         <p class="small muted rc-sub">${icon('clock')} ${orig.prep_min != null ? `${ltr(orig.prep_min)} ${esc(rc.min('').trim())}` : '–'}${orig.difficulty ? ` · ${esc(rc.difficulty)}: ${esc(orig.difficulty)}` : ''}${isVersion(orig) ? ` · <span class="state-chip">${esc(rc.myVersion)}</span>` : ''}</p>
@@ -171,12 +189,14 @@ export async function renderRecipe(params) {
           const was = 'original' in ing ? fmtAmount(scaleTo(ing.original), ing.unit) : '';
           return `<li class="${'original' in ing ? 'adjusted' : ''}" data-i="${i}">
             ${editing ? '' : `<input type="checkbox" class="rc-tick" aria-label="${esc(lx(ing, 'name'))}" ${ticked.has(i) ? 'checked' : ''}>`}
-            <span class="grow">${esc(lx(ing, 'name'))}${ing.state ? ` <span class="state-chip">${esc(stateLabel(ing.state))}</span>` : ''}
+            <span class="grow">${esc(lx(ing, 'name'))}${ing.state && !isHouseholdUnit(ing.unit) ? ` <span class="state-chip">${esc(stateLabel(ing.state))}</span>` : ''}
               ${was ? `<small class="muted rc-was">${esc(rc.was(was))}</small>` : ''}</span>
             ${editing && ing.amount != null ? `<span class="rc-adj">
                 <button class="icon-btn rc-dec" aria-label="−">${icon('minus')}</button>
-                <input class="rc-amt" type="number" inputmode="decimal" min="0" step="any" value="${esc(roundAmount(shown, ing.unit))}" aria-label="${esc(lx(ing, 'name'))}">
-                <span class="small">${esc(unitLabel(ing.unit))}</span>
+                ${isHouseholdUnit(ing.unit)
+                  ? `<b class="rc-hh" aria-live="polite">${amountHtml(shown, ing.unit)}</b>`
+                  : `<input class="rc-amt" type="number" inputmode="decimal" min="0" step="any" value="${esc(roundAmount(shown, ing.unit))}" aria-label="${esc(lx(ing, 'name'))}">
+                <span class="small">${esc(unitLabel(ing.unit))}</span>`}
                 <button class="icon-btn rc-inc" aria-label="+">${icon('plus')}</button></span>`
               : `<b>${amountHtml(shown, ing.unit)}</b>`}
           </li>`;
@@ -227,8 +247,9 @@ export async function renderRecipe(params) {
     main().querySelectorAll('.rc-ings li').forEach((li) => {
       const i = +li.dataset.i;
       const ing = cur.ingredients[i];
-      li.querySelector('.rc-dec')?.addEventListener('click', () => setShown(i, scaleTo(ing.amount) - stepFor(ing.unit)));
-      li.querySelector('.rc-inc')?.addEventListener('click', () => setShown(i, scaleTo(ing.amount) + stepFor(ing.unit)));
+      const next = (dir) => (isHouseholdUnit(ing.unit) ? stepAmount(scaleTo(ing.amount), ing.unit, ing.ingredient, dir) : scaleTo(ing.amount) + dir * stepFor(ing.unit));
+      li.querySelector('.rc-dec')?.addEventListener('click', () => setShown(i, next(-1)));
+      li.querySelector('.rc-inc')?.addEventListener('click', () => setShown(i, next(1)));
       li.querySelector('.rc-amt')?.addEventListener('change', (e) => {
         const v = F.parseValue(e.target.value);
         if (v == null) return void draw();
@@ -270,7 +291,7 @@ export async function renderRecipe(params) {
     const sum = () => {
       const a = F.parseValue(document.getElementById('rl-amount').value);
       const n = a ? recipeNutrition(recipe, a) : null;
-      document.getElementById('rl-sum').innerHTML = n?.values ? `${ltr(Math.round(n.values.calories))} ${esc(rc.kcal)} · ${ltr(Math.round(n.values.protein))} ${esc(t('rc').g)} ${esc(rc.protein)}` : n ? esc(rc.pending) : '';
+      document.getElementById('rl-sum').innerHTML = n?.values ? `${ltr(Math.round(n.values.calories))} ${esc(rc.kcal)} · ${ltr(Math.round(n.values.protein))} ${esc(t('rc').g)} ${esc(rc.protein)}${n.estimated ? ` ${estChip()}` : ''}` : n ? esc(rc.pending) : '';
     };
     sum();
     document.getElementById('rl-amount').addEventListener('input', sum);

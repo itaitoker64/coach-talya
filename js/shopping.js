@@ -4,6 +4,7 @@
 // nothing is rounded until it is shown; regenerating never silently drops a manual item, an edited amount or a tick.
 import { WEEKLY, weeklyLine } from './inspiration.js';
 import { customizeRecipe, shoppingAdds, roundAmount } from './nutrition-logic.js';
+import { fraction, isHouseholdUnit } from './household.js';
 
 /** Departments shown on a list, in order, and the ingredient aisles that belong to each. */
 export const DEPARTMENTS = [
@@ -104,6 +105,7 @@ export const progress = (items) => ({ done: items.filter((x) => x.checked).lengt
 export function practical(amount, unit) {
   if (amount == null) return '';
   if (unit === 'g' || unit === 'ml') return String(Math.round(amount));
+  if (isHouseholdUnit(unit)) return fraction(amount); // ⅓ and ⅔ too: a third of a cup is how the recipe says it
   const q = Math.round(amount * 4) / 4;
   const whole = Math.floor(q), frac = q - whole;
   const f = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[frac] || '';
@@ -119,7 +121,7 @@ export function listText(title, items, deptName, nameOf, unitOf = (u) => u) {
     lines.push('', `*${deptName(dept)}*`);
     for (const it of its) {
       const amt = practical(it.amount, it.unit);
-      lines.push(`${it.checked ? '✓' : '☐'} ${nameOf(it)}${amt ? ` — ${amt}${it.unit ? ' ' + unitOf(it.unit) : ''}` : ''}`);
+      lines.push(`${it.checked ? '✓' : '☐'} ${nameOf(it)}${amt ? ` — ${amt}${it.unit ? ' ' + unitOf(it.unit, it.amount) : ''}` : ''}`);
     }
   }
   return lines.join('\n');
