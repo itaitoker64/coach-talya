@@ -62,6 +62,9 @@ export async function addToShopping(entries) {
 /** Library filters → recipe categories. Performance fuel sits under Snacks; "All" shows everything. */
 export const FILTERS = { all: null, breakfast: ['breakfast'], main: ['lunch', 'dinner'], snacks: ['snack', 'performance_fuel'] };
 /** Supplied local photos (data/images/) are shown; anything else keeps the neutral placeholder (Stage 08: unverified). */
+/** Preparation, storage and transport tips: the `storage` text, one tip per line. */
+const tipLines = (r) => String(lx(r, 'storage') || '').split('\n').map((x) => x.trim()).filter(Boolean);
+
 export const hasPhoto = (r) => /^\/data\/images\/[\w/.-]+\.(webp|jpe?g|png)$/.test(r?.image || '');
 const placeholder = (r, cls) => (hasPhoto(r)
   ? `<img class="rc-photo ${cls}" src="${esc(r.image)}" alt="${esc(lx(r, 'name'))}" loading="lazy" decoding="async">`
@@ -93,7 +96,7 @@ export async function renderRecipes(params) {
           ${isVersion(r) ? `<span class="state-chip">${esc(rc.myVersion)}</span>` : ''}
           <span class="rc-meta small">${r.prep_min != null ? `${icon('clock')} ${ltr(r.prep_min)} ${esc(rc.min('').trim())}` : `${icon('clock')} –`}</span>
           <span class="rc-meta small rc-macros">${n.values
-            ? `<span>${ltr(Math.round(n.values.calories))} ${esc(rc.kcal)} · ${ltr(Math.round(n.values.protein))} ${esc(t('rc').g)} ${esc(rc.protein)}</span>${n.estimated ? ` ${estChip()}` : ''}`
+            ? `<span>${ltr(Math.round(n.values.calories))} ${esc(rc.kcal)} · ${ltr(Math.round(n.values.protein))} ${esc(t('rc').g)} ${esc(rc.protein)}</span>`
             : `<span class="status-chip pending">${esc(rc.pending)}</span>`}</span>
         </a>
         <button class="icon-btn bm fav ${r.favorite ? 'on' : ''}" aria-label="${esc(rc.bookmark)}" aria-pressed="${r.favorite}">${icon('bookmark')}</button>
@@ -121,7 +124,7 @@ function factsCard(n, per, servings, note) {
   const cell = (k, label, unit) => `<div class="rc-fact"><small>${esc(label)}</small><b>${n.values ? ltr(Math.round(n.values[k])) : '–'}${unit && n.values ? ` <small>${esc(unit)}</small>` : ''}</b>
     <small class="rc-per">${per.values ? `${ltr(Math.round(per.values[k]))} ${esc(unit || rc.kcal)} ${esc(rc.perServing)}` : ''}</small></div>`;
   return `<section class="card rc-facts" id="rc-facts">
-    <h2 dir="ltr">${esc(rc.facts)}${n.estimated ? ` ${estChip()}` : ''}</h2>
+    ${n.estimated ? `<h2>${esc(rc.estimated)}</h2>` : `<h2 dir="ltr">${esc(rc.facts)}</h2>`}
     <p class="small rc-total">${esc(rc.totalFor(servings))}</p>
     <div class="rc-fact-grid">${cell('calories', rc.calories, '')}${cell('protein', rc.proteinL, t('rc').g)}${cell('carbs', rc.carbs, t('rc').g)}${cell('fat', rc.fats, t('rc').g)}</div>
     ${note ? `<p class="small rc-facts-note">${esc(note)}</p>` : ''}
@@ -207,7 +210,7 @@ export async function renderRecipe(params) {
       <section class="card">
         <h2>${esc(rc.preparation)}</h2>
         ${steps.length ? `<ol class="steps">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : `<p class="pending">${esc(rc.stepsPending)}</p>`}
-        ${lx(orig, 'storage') ? `<p><b>${esc(rc.storage)}:</b> ${esc(lx(orig, 'storage'))}</p>` : ''}
+        ${tipLines(orig).length ? `<h3 class="rc-tips-h">${esc(rc.tips)}</h3><ul class="rc-tips">${tipLines(orig).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
         ${orig.fridge_days ? `<p class="small">${esc(t('fridgeDays', orig.fridge_days))}</p>` : ''}
         ${lx(orig, 'freezing') ? `<p><b>${esc(t('freezing'))}:</b> ${esc(lx(orig, 'freezing'))}</p>` : ''}
       </section>
@@ -370,7 +373,7 @@ export async function renderRecipeEdit(params) {
         <label class="field"><span>${esc(t('freezer'))}</span>${tri('freezer_ok', r.freezer_ok)}</label>
         <label class="field"><span>${esc(t('freezerMonths'))}</span><input name="freezer_months" type="number" min="0" value="${esc(r.freezer_months ?? '')}"></label>
       </div>
-      <label class="field"><span>${esc(t('storage'))}</span><input name="storage" value="${esc(r.storage)}"></label>
+      <label class="field"><span>${esc(t('storage'))}</span><textarea dir="auto" name="storage" rows="2">${esc(r.storage)}</textarea></label>
       <label class="field"><span>${esc(t('freezing'))}</span><input name="freezing" value="${esc(r.freezing)}"></label>
       <h2>${esc(t('nutritionPerServing'))}</h2>
       <div class="grid4">${['calories', 'protein', 'carbs', 'fat', 'fiber'].map((k) => `<label class="field"><span>${esc(t('targetLabels')[k] || t('fiber'))}</span>

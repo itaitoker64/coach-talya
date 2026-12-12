@@ -99,7 +99,8 @@ async function athlete(browser, base, lang) {
   const ey = page.locator('.rc-card', { hasText: he ? 'יוגורט ופירות' : 'Everyday Yogurt' });
   check((await ey.locator('.rc-ph').count()) === 1 && (await ey.locator('img').count()) === 0, `${tag} Everyday Yogurt shows the neutral placeholder`);
   const ib = plain(await page.locator('.rc-card', { hasText: he ? 'ארוחת בוקר ישראלית' : 'Israeli Breakfast' }).innerText());
-  check(/583/.test(ib) && /40/.test(ib) && (he ? /הערכה/ : /Estimate/).test(ib), `${tag} card: 583 kcal, 40 g protein, marked as an estimate (${ib})`);
+  check(/583/.test(ib) && /40/.test(ib) && !/הערכה|משוער|Estimate|vary/.test(ib), `${tag} card stays minimal: 583 kcal, 40 g protein, no estimate note (${ib})`);
+  check((await page.locator('.rc-card .rc-photo-note, .rc-card .est-chip').count()) === 0, `${tag} no estimate or photo note on cards`);
   check(await H.noOverflow(), `${tag} library: no horizontal overflow`);
   await page.evaluate(() => Promise.all([...document.querySelectorAll('img.rc-photo')].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })));
   await page.screenshot({ path: path.join(SHOTS, `bf-01-library-${lang}.png`), fullPage: true });
@@ -113,13 +114,16 @@ async function athlete(browser, base, lang) {
   check((he ? /להמחשה/ : /Illustrative/).test(await H.text('.rc-photo-note')), `${tag} photo marked as illustrative`);
   let facts = await H.facts();
   check(/583/.test(facts) && /40/.test(facts) && /44/.test(facts) && /28/.test(facts), `${tag} facts 583 kcal · 40 P · 44 C · 28 F (${facts})`);
-  check((he ? /הערכה/ : /Estimate/).test(facts) && (he ? /טרם אומתה/ : /not yet verified/).test(facts), `${tag} facts labelled as an estimate, not verified`);
+  check(plain(await page.locator('#rc-facts h2').innerText()) === (he ? 'ערכים תזונתיים משוערים' : 'Estimated Nutrition'), `${tag} heading: approved "Estimated Nutrition" wording`);
+  check(facts.includes(he ? 'הערכים התזונתיים עשויים להשתנות בהתאם למוצרים ולכמויות.' : 'Nutrition values may vary depending on ingredients and quantities.'), `${tag} approved estimate explanation shown`);
   let ing = await H.ingText();
   check(!GRAMS.test(ing), `${tag} no gram amounts in the ingredient list`);
   check(he ? /½ כוס/.test(ing) && /3 יחידות/.test(ing) && /¼ יחידה/.test(ing) && /2 פרוסות/.test(ing) && /½ כפית/.test(ing)
     : /½ cup/.test(ing) && /3 pieces/.test(ing) && /¼ piece/.test(ing) && /2 slices/.test(ing) && /½ tsp/.test(ing), `${tag} household amounts with fractions and plurals (${ing.slice(0, 160)}…)`);
   const steps = await page.locator('.steps li').allInnerTexts();
   check((await page.locator('.rc-ings .state-chip').count()) === 0, `${tag} household lines carry no raw/cooked/as-sold chip`);
+  const tips = await page.locator('.rc-tips li').allInnerTexts();
+  check(tips.length === 1 && (he ? /קרחון/ : /ice pack/).test(tips[0]) && (await H.text('main')).includes(he ? 'טיפים להכנה' : 'Preparation Tips'), `${tag} Preparation Tips: keep cold / ice pack`);
   check(steps.length === 3 && (he ? /חביתה/.test(steps[0]) : /omelet/.test(steps[0])), `${tag} preparation in the chosen language`);
   check(await H.noOverflow(), `${tag} recipe: no horizontal overflow`);
   await page.screenshot({ path: path.join(SHOTS, `bf-02-recipe-${lang}.png`), fullPage: true });
@@ -139,7 +143,7 @@ async function athlete(browser, base, lang) {
   check(/4/.test(plain(await page.locator('.rc-ings li').nth(0).locator('.rc-hh').innerText())), `${tag} customize: egg + → 4`);
   facts = await H.facts();
   check(/654/.test(facts), `${tag} customize: kcal recalculated to 654 (${facts})`);
-  check((he ? /הערכה/ : /Estimate/).test(facts), `${tag} customized values still labelled as an estimate`);
+  check((he ? /משוערים/ : /Estimated Nutrition/).test(facts), `${tag} customized values still labelled as an estimate`);
   await page.locator('.rc-ings li').nth(3).locator('.rc-dec').click(); // avocado ¼ → 0
   check(/0/.test(plain(await page.locator('.rc-ings li').nth(3).locator('.rc-hh').innerText())), `${tag} customize: avocado − → 0 (never negative)`);
   await page.locator('.rc-ings li').nth(3).locator('.rc-dec').click();
@@ -188,7 +192,7 @@ async function athlete(browser, base, lang) {
   await H.go(`#recipe?id=${ibId}`, '#rc-add-meals');
   check((await H.rows('meal_logs')).length === mealsBefore, `${tag} opening a recipe logs nothing`);
   await page.click('#rc-add-meals');
-  check((he ? /הערכה/ : /Estimate/).test(await H.text('#rl-sum')), `${tag} log dialog shows the estimate label`);
+  check((he ? /משוערים/ : /Estimated Nutrition/).test(await H.text('#rl-sum')), `${tag} log dialog shows the estimate label`);
   await page.click('#rl-confirm');
   await waitTrue(page, async (n) => (await (await import('/js/data.js')).list('meal_logs', {})).length === n + 1, mealsBefore);
   const meal = (await H.rows('meal_logs')).at(-1);
@@ -208,8 +212,11 @@ async function athlete(browser, base, lang) {
     const shown = Number((ft.match(/(?:Calories|קלוריות)\s*(\d+)/) || [])[1]);
     const ok = shown === Math.round(Math.round(sumLines(r).calories * 10) / 10) && !GRAMS.test(await H.ingText());
     if (!ok) check(false, `${tag} ${r.key}: ${want} kcal from the lines, no grams (${ft})`);
+    const wantTips = (he ? r.storage_he : r.storage).split('\n').filter(Boolean);
+    const gotTips = (await page.locator('.rc-tips li').allInnerTexts()).map(plain);
+    if (JSON.stringify(gotTips) !== JSON.stringify(wantTips)) check(false, `${tag} ${r.key}: tips ${JSON.stringify(gotTips)} ≠ ${JSON.stringify(wantTips)}`);
   }
-  check(true, `${tag} all 10 recipes: displayed kcal = sum of ingredient lines, no gram amounts`);
+  check(true, `${tag} all 10 recipes: displayed kcal = sum of ingredient lines, no gram amounts, tips in the chosen language`);
   check(!/spinach|תרד|protein powder|אבקת חלבון/i.test(JSON.stringify(BREAKFAST.map((r) => [r.name, r.name_he, r.ingredients.map((i) => [i.ingredient, i.name, i.name_he])]))), `${tag} no spinach, no protein powder in the collection`);
 
   check(!liveCalls.length, `${tag} no calls to the live database`);

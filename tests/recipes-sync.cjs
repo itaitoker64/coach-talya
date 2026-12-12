@@ -58,8 +58,9 @@ function serve() {
   check(before.length === 16 && before.every((r) => r.content_version === OLD_VERSION && !r.image), `library synced from ${OLD_VERSION}: 16 recipes, no photos`);
 
   // 2) the athlete stars one recipe (the star button) and edits another; both get a photo in the new file
-  const withPhoto = NEW.recipes.filter((r) => r.image).map((r) => r.key);
-  check(withPhoto.length === 7, 'the new file has photos for 7 recipes');
+  // The 7 reference photos from other sites (unverified, never shown); the breakfast collection's own photos are local files.
+  const withPhoto = NEW.recipes.filter((r) => /^https?:/.test(r.image)).map((r) => r.key);
+  check(withPhoto.length === 7, 'the new file has reference photos for 7 recipes');
   const [favKey, editKey] = withPhoto;
   const favName = JSON.parse(OLD).recipes.find((r) => r.key === favKey).name;
   await page.locator('.recipe-row', { hasText: favName }).locator('.icon-btn.fav').click();
@@ -80,8 +81,11 @@ function serve() {
   const was = (k) => before.find((r) => r.template_key === k);
   const file = (k) => NEW.recipes.find((r) => r.key === k);
 
-  check(after.length === 16 && new Set(after.map((r) => r.template_key)).size === 16, 'still 16 recipes: nothing added twice, nothing deleted');
-  check(after.every((r) => r.id === was(r.template_key).id), 'every recipe keeps its id (logged meals and prepared batches still point at it)');
+  const oldKeys = new Set(JSON.parse(OLD).recipes.map((r) => r.key));
+  const expected = new Set([...oldKeys, ...NEW.recipes.map((r) => r.key)]).size;
+  check(after.length === expected && new Set(after.map((r) => r.template_key)).size === expected && [...oldKeys].every((k) => after.some((r) => r.template_key === k)),
+    `${expected} recipes: the 16 kept, the new ones added once, nothing deleted`);
+  check(after.filter((r) => oldKeys.has(r.template_key)).every((r) => r.id === was(r.template_key).id), 'every recipe keeps its id (logged meals and prepared batches still point at it)');
   check(after.filter((r) => !r.edited).every((r) => r.content_version === NEW.version), `every recipe the athlete did not edit is now on ${NEW.version}`);
   check(withPhoto.filter((k) => k !== editKey).every((k) => now(k).image === file(k).image), 'their photos arrived (6 of 7; the 7th is the edited one)');
   check(now(favKey).favorite === true, 'the starred recipe is still starred');

@@ -186,7 +186,7 @@ const en = {
     logged: 'Added to your meals.', badAmount: 'Enter how much you ate.', cancel: 'Cancel',
     more: 'More', storage: 'Storage', mealPrep: 'Meal prep', fuelAdjust: 'Fuel adjust', edit: 'Edit',
     placeholder: 'Photo coming', g: 'g', ml: 'ml',
-    estimated: 'Estimate', factsEstimated: 'Estimated from typical values for each ingredient — not yet verified. Brands vary.',
+    estimated: 'Estimated Nutrition', factsEstimated: 'Nutrition values may vary depending on ingredients and quantities.', tips: 'Preparation Tips',
     photoNote: 'Illustrative photo — portions may differ.',
   },
   nt: {
@@ -627,7 +627,7 @@ const he = {
     logged: 'נוסף לארוחות שלך.', badAmount: 'כתוב כמה אכלת.', cancel: 'ביטול',
     more: 'עוד', storage: 'אחסון', mealPrep: 'הכנה מראש', fuelAdjust: 'התאמת תדלוק', edit: 'עריכה',
     placeholder: 'תמונה תגיע בהמשך', g: 'ג׳', ml: 'מ״ל',
-    estimated: 'הערכה', factsEstimated: 'הערכה לפי ערכים טיפוסיים של כל מרכיב — טרם אומתה. יש הבדלים בין מותגים.',
+    estimated: 'ערכים תזונתיים משוערים', factsEstimated: 'הערכים התזונתיים עשויים להשתנות בהתאם למוצרים ולכמויות.', tips: 'טיפים להכנה',
     photoNote: 'תמונה להמחשה — הכמויות עשויות להיות שונות.',
   },
   nt: {

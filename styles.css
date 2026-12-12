@@ -961,6 +961,9 @@ html[dir="rtl"] .rc-title { text-align: right; }
 .rc-photo.thumb { width: 100%; height: auto; aspect-ratio: 4 / 3; margin-bottom: 4px; border-radius: 12px; }
 .rc-photo.hero { aspect-ratio: 16 / 9; margin-bottom: 4px; }
 .rc-photo-note { margin: 0 0 10px; }
+.rc-tips-h { margin: 14px 0 6px; font-size: 1rem; }
+.rc-tips { margin: 0; padding-inline-start: 20px; }
+.rc-tips li { margin: 4px 0; }
 .rc-hh { min-width: 4.5em; text-align: center; white-space: nowrap; }
 .est-chip { font-weight: 500; }
 .icon-btn.bm .icon { fill: none; }

@@ -1,6 +1,6 @@
 {
   "schema": "coach-talya/recipes@1",
-  "version": "2026-12-12.1",
+  "version": "2026-12-12.2",
   "recipes": [
     {
       "key": "israeli-breakfast",
@@ -23,8 +23,8 @@
       "fridge_days": null,
       "freezer_ok": null,
       "freezer_months": null,
-      "storage": "",
-      "storage_he": "",
+      "storage": "Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
+      "storage_he": "ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -231,8 +231,8 @@
       "fridge_days": null,
       "freezer_ok": null,
       "freezer_months": null,
-      "storage": "",
-      "storage_he": "",
+      "storage": "Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
+      "storage_he": "ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -420,8 +420,8 @@
       "fridge_days": null,
       "freezer_ok": null,
       "freezer_months": null,
-      "storage": "",
-      "storage_he": "",
+      "storage": "Pack granola separately for crunch.\nPerishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
+      "storage_he": "ארזו את הגרנולה בנפרד כדי שתישאר פריכה.\nארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -588,8 +588,8 @@
       "fridge_days": null,
       "freezer_ok": null,
       "freezer_months": null,
-      "storage": "",
-      "storage_he": "",
+      "storage": "5 min active + overnight refrigeration.\nPerishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
+      "storage_he": "5 דקות הכנה פעילה + לילה במקרר.\nארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -798,8 +798,8 @@
       "fridge_days": null,
       "freezer_ok": null,
       "freezer_months": null,
-      "storage": "",
-      "storage_he": "",
+      "storage": "Apple is the default for calculations; another fruit requires recalculation.\nPerishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
+      "storage_he": "הערכים מחושבים לפי תפוח; פרי אחר מחייב חישוב מחדש.\nארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -926,8 +926,8 @@
       "fridge_days": null,
       "freezer_ok": null,
       "freezer_months": null,
-      "storage": "",
-      "storage_he": "",
+      "storage": "Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
+      "storage_he": "ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -1056,8 +1056,8 @@
       "fridge_days": null,
       "freezer_ok": null,
       "freezer_months": null,
-      "storage": "",
-      "storage_he": "",
+      "storage": "Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
+      "storage_he": "ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -1224,8 +1224,8 @@
       "fridge_days": null,
       "freezer_ok": null,
       "freezer_months": null,
-      "storage": "",
-      "storage_he": "",
+      "storage": "Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
+      "storage_he": "ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -1372,8 +1372,8 @@
       "fridge_days": null,
       "freezer_ok": null,
       "freezer_months": null,
-      "storage": "",
-      "storage_he": "",
+      "storage": "Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
+      "storage_he": "ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -1481,8 +1481,8 @@
       "fridge_days": null,
       "freezer_ok": null,
       "freezer_months": null,
-      "storage": "",
-      "storage_he": "",
+      "storage": "Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
+      "storage_he": "ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [

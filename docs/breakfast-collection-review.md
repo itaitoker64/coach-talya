@@ -20,24 +20,41 @@ Source: branch `talya/breakfast-collection` (`6f73609`): `docs/breakfast-collect
   fractions (⅛ ¼ ⅓ ½ ⅔ ¾), plurals in English and Hebrew, +/− steps, and the estimate = Σ amount × grams per unit ×
   value per 100 g. Grams stay internal; no gram amount is shown in ingredient lists, the customizer, meal prep or the
   shopping list.
-- Nutrition is labelled **Estimate** (card, Nutrition Facts, log dialog, Nutrition Today) with "Estimated from typical
-  values for each ingredient — not yet verified. Brands vary." `nutrition_status` stays `pending`; no value is marked
-  verified. Servings and single-ingredient changes recalculate; Save My Version saves a private copy and never writes
-  the original. Logging only after the athlete confirms. Daily targets untouched.
+- Nutrition is shown as **Estimated Nutrition** on the recipe screen (heading, the note "Nutrition values may vary…"
+  and the log dialog); cards show only kcal and protein. `nutrition_status` stays `pending`; no value is marked verified.
+  Servings and single-ingredient changes recalculate; Save My Version saves a private copy and never writes the
+  original. Logging only after the athlete confirms. Daily targets untouched.
+- Preparation Tips per recipe, in Hebrew and English (see below).
 - Shopping list: compatible units are summed (cups / tbsp / tsp via millilitres; pieces, slices, tubs, squares each
   by themselves), water is never added.
 
-## Wording written by Claude (needs Talya's approval)
+## Wording (approved 2026-12-12)
 
 | key | English | Hebrew |
 |---|---|---|
-| rc.estimated | Estimate | הערכה |
-| rc.factsEstimated | Estimated from typical values for each ingredient — not yet verified. Brands vary. | הערכה לפי ערכים טיפוסיים של כל מרכיב — טרם אומתה. יש הבדלים בין מותגים. |
-| rc.photoNote | Illustrative photo — portions may differ. | תמונה להמחשה — הכמויות עשויות להיות שונות. |
-| unit plurals | piece/pieces, slice/slices, cup/cups, tub/tubs, small square/small squares | יחידה/יחידות, פרוסה/פרוסות, כוס/כוסות, כף/כפות, כפית/כפיות, גביע/גביעים, קובייה קטנה/קוביות קטנות |
+| rc.estimated (detail heading, log dialog) | Estimated Nutrition | ערכים תזונתיים משוערים |
+| rc.factsEstimated (detail screen) | Nutrition values may vary depending on ingredients and quantities. | הערכים התזונתיים עשויים להשתנות בהתאם למוצרים ולכמויות. |
+| rc.serving / rc.servings | Serving / Servings | מנה / מנות |
+| rc.tips | Preparation Tips | טיפים להכנה |
 
-Not shown yet (English only in the handoff, so no approved Hebrew): the per-recipe `notes` (e.g. "Pack granola
-separately", "No protein powder") and the README's refrigeration / ice-pack advice.
+Cards stay minimal: no estimate label or photo note on cards; both appear only on the recipe screen.
+Still written by Claude and **not yet approved**: "Illustrative photo — portions may differ." / "תמונה להמחשה — הכמויות
+עשויות להיות שונות." and the unit plurals (יחידה/יחידות, פרוסה/פרוסות, כוס/כוסות, כף/כפות, כפית/כפיות, גביע/גביעים,
+קובייה קטנה/קוביות קטנות).
+
+## Preparation Tips (from the handoff; Hebrew translated by Claude — please review)
+
+Stored in the recipe's `storage` / `storage_he` text, one tip per line, shown under "Preparation Tips".
+
+| recipe | English (from the handoff) | Hebrew (translation, for approval) |
+|---|---|---|
+| yogurt-granola (Crunchy Yogurt Bowl) | Pack granola separately for crunch. | ארזו את הגרנולה בנפרד כדי שתישאר פריכה. |
+| oats (Overnight Oats) | 5 min active + overnight refrigeration. | 5 דקות הכנה פעילה + לילה במקרר. |
+| everyday-yogurt | Apple is the default for calculations; another fruit requires recalculation. | הערכים מחושבים לפי תפוח; פרי אחר מחייב חישוב מחדש. |
+| all 10 (each contains egg or dairy) | Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack. (README) | ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון. |
+
+Not shown: "No protein powder." (banana smoothie — a content rule, not a tip) and the Everyday Yogurt photo remark
+(internal).
 
 ## Provisional values vs USDA FoodData Central (SR Legacy, per 100 g)
 
@@ -94,6 +111,42 @@ Notes on the differences:
   cucumber 100 g (USDA medium 301 g; an Israeli cucumber is smaller). Recipes use ¼ avocado and 1 cucumber.
 - Effect on recipe totals with the same grams: from −0.9 % to +10 % kcal; the largest is Yogurt & Dark Chocolate (+10 %),
   driven by the skyr value.
+
+
+## Corrected comparison — Israeli labels for Israeli products (for approval; nothing changed in the app)
+
+Decision 2026-12-12: Israeli manufacturer labels for skyr, 9 % yellow cheese, 3 % cottage, granola without added sugar
+and za'atar; USDA for generic foods. The values in the app are still the handoff's.
+
+| ingredient | in the app now (kcal / P / C / F per 100 g) | Israeli label found | source | proposal |
+|---|---|---|---|---|
+| 3 % cottage cheese | 80 / 11 / 3 / 3 | Tnuva Cottage 3 %: **77 / 11 / 1.5 / 3** | label values as published by FoodsDictionary, Fuder, Fitatu (the Tnuva site page was not found) | use 77 / 11 / 1.5 / 3 after a look at the tub |
+| 9 % yellow cheese | 200 / 30 / 2 / 9 | Tnuva Emek Light 9 %: **201 / 30 / 0.2–0.5 / 9** | tnuva.co.il product page; Shufersal; Fuder | use 201 / 30 / 0.5 / 9 |
+| natural skyr | 63 / 11 / 4 / 0.2 | **not found online** for a 0 % natural skyr sold in Israel (Danone "skyr white" found is 75 / 8 / 4 / 3 — a different, fat-containing product) | — | **need the label of the product Itai buys** (photo of the table) |
+| granola, no added sugar | 450 / 10 / 65 / 17 | depends on the brand: Raphael's 410 / 13.1 / 59.5 / 15.5; Mandel 413 / 13 / 52 / 17 (isomalt); others 379–491 kcal | FoodsDictionary, Kaloria, brand pages | **choose the brand**; then its label |
+| za'atar | 400 / 12 / 35 / 25 | blend with sesame 377–571 kcal (FoodsDictionary 455 / 14.9 / 14 / 33.7); dried herb only ≈ 271–276 kcal | FoodsDictionary, Foodiepedia, Kaloria | **choose the product**; 1 tsp ≈ 2 g, so ≤ 5 kcal either way |
+
+USDA stays for the generic foods (egg, bread, avocado, cucumber, tomato, olive oil, lemon, tortilla, banana, berries,
+peanut butter, cinnamon, oats, 1 % milk, chia, vanilla, apple, mustard, dark chocolate): table above.
+
+**Avocado:** one "piece" = **150 g edible flesh of a medium avocado, without skin and pit** (kept as in the handoff).
+References: USDA 171706 California/Hass, 1 fruit without skin and seed = 136 g; USDA 171705 all varieties = 201 g.
+
+Effect if the two labels found were applied (same household amounts):
+
+| recipe | now kcal / P / C / F | with Tnuva cottage 3 % + Emek 9 % |
+|---|---|---|
+| israeli-breakfast | 582.5 / 40.3 / 43.8 / 28.3 | 579.1 / 40.3 / 42.1 / 28.3 |
+| breakfast-wrap | 544.2 / 39.3 / 40.5 / 25.8 | 541.1 / 39.3 / 38.4 / 25.8 |
+| cottage-toast | 276.0 / 20.0 / 35.9 / 6.4 | 272.6 / 20.0 / 34.2 / 6.4 |
+| egg-cheese-sandwich | 353.1 / 28.8 / 33.3 / 12.2 | 353.6 / 28.8 / 32.6 / 12.2 |
+
+## Preparing for menu-style categories (not implemented)
+
+The future library is organised like a restaurant menu (cuisine + meal style). No new column is needed: the content file
+can carry `tags` such as `cuisine:asian`, `cuisine:israeli`, `style:bowl`, `collection:full|light` (already used), which
+the sync copies to every athlete's row. Filters for them come with the next collections, after approval. The Asian (8)
+and beef (6) files on `talya/breakfast-collection` are not imported.
 
 ## Tests
 
