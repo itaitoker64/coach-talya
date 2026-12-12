@@ -1115,3 +1115,8 @@ html[dir="rtl"] .rc-title { text-align: right; }
 .week-item > .week-row { align-self: stretch; }
 .week-reset { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 8px; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
 .week-reset .icon { width: 14px; height: 14px; }
+/* Scan: a dish estimated from the photo — one editable row per food. */
+.meal-est-item { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.meal-est-item .grow { flex: 1 1 160px; min-width: 0; }
+.meal-est-item .est-g { flex: 0 0 96px; }
+.meal-est-item .est-kcal { flex: 1 1 100%; margin: 0; }

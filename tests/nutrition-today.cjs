@@ -19,6 +19,15 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok' : 'FAIL'} - ${msg}`); if (
 const plain = (s) => String(s).replace(/[⁦-⁩⁠‎‏]/g, '').replace(/\s+/g, ' ').trim();
 
 // What the stubbed label reader returns next.
+// Meal-photo replies (fake Gemini): a plate of rice and chicken, or a photo that is neither a label nor food.
+const MEALS = {
+  plate: { usable: true, name: 'TEST chicken and rice', note: 'Portion of rice is hard to judge.', items: [
+    { name: 'Grilled chicken breast', grams: 150, calories: 248, protein: 46, carbs: 0, fat: 5 },
+    { name: 'White rice', grams: 200, calories: 260, protein: 5, carbs: 57, fat: 0.6 },
+    { name: 'Olive oil', grams: 10, calories: 88, protein: 0, carbs: 0, fat: 10 },
+  ] },
+  unusable: { usable: false, name: '', items: [], note: '' },
+};
 const LABELS = {
   incomplete: { usable: true, name: 'TEST protein milk', basis: '100ml', serving_size: null, energy_kcal: 64, energy_kj: null, protein_g: null, carbs_total_g: 4.8, fat_total_g: 1.5 },
   kj: { usable: true, name: 'TEST bar', basis: '100g', serving_size: null, energy_kcal: null, energy_kj: 1674, protein_g: 20, carbs_total_g: 40, fat_total_g: 15 },
@@ -28,7 +37,7 @@ const LABELS = {
 async function setup(browser, base, lang, { viewport = { width: 390, height: 844 } } = {}) {
   const page = await browser.newPage({ viewport, timezoneId: 'Asia/Jerusalem', serviceWorkers: 'block' });
   const errors = [], liveCalls = [], aiCalls = [];
-  const state = { label: 'incomplete' };
+  const state = { label: 'incomplete', meal: 'unusable' };
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('request', (r) => /supabase\.co/.test(r.url()) && liveCalls.push(r.method() + ' ' + r.url()));
@@ -37,9 +46,9 @@ async function setup(browser, base, lang, { viewport = { width: 390, height: 844
   await page.route('**/api/ai', async (route) => {
     const body = route.request().postDataJSON();
     const sys = body.systemInstruction.parts[0].text;
-    const kind = sys.includes('nutrition facts table') ? 'label' : sys.includes('typical nutrition values') ? 'estimate' : 'other';
+    const kind = sys.includes('nutrition facts table') ? 'label' : sys.includes('typical nutrition values') ? 'estimate' : sys.includes('meal photo') ? 'meal' : 'other';
     aiCalls.push(kind);
-    const reply = kind === 'label' ? LABELS[state.label] : { known: false, basis: '100g', calories: 0, protein: 0, carbs: 0, fat: 0, question: '' };
+    const reply = kind === 'label' ? LABELS[state.label] : kind === 'meal' ? MEALS[state.meal] : { known: false, basis: '100g', calories: 0, protein: 0, carbs: 0, fat: 0, question: '' };
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(reply) }] } }] }) });
   });
   await page.clock.install({ time: new Date('2026-12-10T07:00:00+02:00') });
@@ -269,7 +278,34 @@ async function today(browser, base, lang) {
   await page.locator('#manual-form').waitFor();
   check(true, `${tag} manual entry offered as the fallback`);
   await page.click('#e-close');
-  check(!aiCalls.includes('other'), `${tag} no meal-photo analysis call from Nutrition Today`);
+  check(aiCalls.slice(-2).join(',') === 'label,meal', `${tag} not a label → the dish is estimated next (label, then meal)`);
+  check(!aiCalls.includes('other'), `${tag} no other AI call from Nutrition Today`);
+
+  // --- Photo of the dish itself: estimated, reviewed, corrected, confirmed
+  const mealsDish = await H.count('meal_logs');
+  await page.click('.add-row[data-row=lunch]');
+  await page.click('#e-ways [data-way=scan]');
+  check((await page.locator('#l-or-meal').count()) === 1, `${tag} scan screen says a photo of the dish works too`);
+  state.label = 'unusable'; state.meal = 'plate';
+  await page.setInputFiles('#l-upload', await H.photo());
+  await page.locator('#meal-est-form').waitFor();
+  check((await page.locator('.meal-est-item').count()) === 3, `${tag} dish: three foods listed for review`);
+  check((await page.inputValue('#meal-est-form [name=mealname]')) === 'TEST chicken and rice' && (await H.text('#meal-entry')).includes(he ? 'הערכת AI' : 'AI estimate'), `${tag} dish: name filled, labelled as an AI estimate`);
+  await page.click('#est-add');
+  await page.waitForTimeout(200);
+  check((await H.count('meal_logs')) === mealsDish, `${tag} dish: not added without the confirmation`);
+  await page.fill('.meal-est-item[data-i="1"] [data-f=amount]', '100');
+  await page.click('.meal-est-item[data-i="2"] [data-remove]');
+  check((await page.locator('.meal-est-item').count()) === 2, `${tag} dish: a wrong food can be removed`);
+  await page.check('#est-confirm');
+  await page.screenshot({ path: path.join(SHOTS, `nt-05b-dish-${lang}.png`), fullPage: false });
+  await page.click('#est-add');
+  await page.waitForTimeout(400);
+  const dish = (await H.rows('meal_logs')).find((m) => m.name === 'TEST chicken and rice');
+  check(dish && dish.slot === 'lunch' && dish.source === 'photo' && dish.ai_estimate === true && dish.items.length === 2, `${tag} dish logged to lunch as one AI-estimated entry with 2 foods`);
+  check(dish && dish.calories === 378 && dish.protein === 48.5 && dish.carbs === 28.5 && dish.items[1].values.calories === 130, `${tag} dish: rice rescaled to 100 g (130 kcal); total 248 + 130 = 378 kcal`);
+  await page.evaluate(async (id) => (await import('/js/data.js')).remove('meal_logs', id), dish?.id);
+  await H.go('#nutrition');
 
   // --- remove an entry, totals recomputed
   const before = await H.text('#daily-fuel .macro.calories b');

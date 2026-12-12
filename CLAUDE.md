@@ -83,6 +83,12 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   and `wellness_logs`, unlinks a matched `activities` row (the activity stays), clears its timer keys in localStorage, then
   deletes the session (back to planned on its planned day) — or, if it was moved, keeps it on the new day as `planned`.
   Nothing else is touched. Test: `tests/workout-reset.cjs`.
+- **Scan = label or dish (2026-12-12, `review/workout-reset`):** Nutrition → Scan reads the photo as a label first
+  (`ai.readLabel`, printed values only, temperature 0); if the model says it is not a label, `ai.analyzeMeal` estimates
+  the dish. `reviewMeal()` in `nutrition.js` lists each food with its grams (editable, removable; values kept per 100 g so
+  grams rescale), labelled "AI estimate", and logs one `meal_logs` row (`source: 'photo'`, `ai_estimate: true`) only after
+  the athlete ticks the confirmation. The new Hebrew/English lines (`scanOrMeal`, `mealReview…`, the capture button
+  "צילום") are Claude's wording, not yet approved. Tested in `tests/nutrition-today.cjs` against a fake Gemini only.
 - **Meal Planning (Stage 09):** `js/shopping.js` (combine, reconcile, duplicate, copy text, PLAN AHEAD by program week). Lists are `shopping_lists` (0010); items have `list_id`. Regenerating asks first and never drops a tick, a manual item or an edited amount. Old items without a list are moved into "My shopping list", never deleted. Planning never logs food or water.
 - **Fuel & Learn (Stage 10):** content in `data/fuel-learn.json` (approved Hebrew text verbatim, references with a reviewed date); `js/screens/fuel-learn.js`. `#guides` is the hub, `#fuel` picks today's workout type, `#learn` opens only `approved` topics, `#practical` links the old tools unchanged. No supplements in Fuel Strategy (checked in `tests/content.mjs`).
 - **Weekly lines (Stage 11):** Nutrition Focus and Plan Ahead come from `js/inspiration.js` (`weeklyLine(context, week)`,

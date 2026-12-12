@@ -523,6 +523,7 @@ function openEntry(date, row) {
     box.innerHTML = `${head(n.choices.scan[0], true)}
       <div class="label-frame" aria-hidden="true"><span>${esc(n.frame)}</span></div>
       <p class="small muted center">${esc(n.frame)}</p>
+      <p class="small center" id="l-or-meal">${esc(n.scanOrMeal)}</p>
       <div class="row-actions">
         <label class="btn primary grow" for="l-capture">${icon('camera')} ${esc(n.capture)}</label>
         <input type="file" id="l-capture" accept="image/*" capture="environment" hidden>
@@ -539,8 +540,14 @@ function openEntry(date, row) {
       const st = box.querySelector('#l-status');
       st.innerHTML = `<p class="small">${esc(n.reading)}</p>`;
       try {
-        const raw = await ai.readLabel(await blobToB64(await downscale(file, 1400, 0.85)));
-        reviewLabel(F.labelValues(raw));
+        const b64 = await blobToB64(await downscale(file, 1400, 0.85));
+        // A label first (printed values, nothing guessed). Not a label: the AI estimates the dish in the photo.
+        let raw = null;
+        try { raw = await ai.readLabel(b64); } catch (e) { if (e?.code !== 'unusable') throw e; }
+        if (raw) return reviewLabel(F.labelValues(raw));
+        if (!box.querySelector('#l-status')) return;
+        box.querySelector('#l-status').innerHTML = `<p class="small" id="l-meal-reading">${esc(n.readingMeal)}</p>`;
+        reviewMeal(await ai.analyzeMeal(b64, { lang: settings.lang }));
       } catch (e) {
         if (!box.querySelector('#l-status')) return;
         box.querySelector('#l-status').innerHTML = `<p class="notice small" id="l-failed">${esc(e?.code === 'unusable' ? n.scanFailed : aiErrorText(e, 'errUnusableMeal'))}</p>`;
@@ -548,6 +555,69 @@ function openEntry(date, row) {
     };
     box.querySelector('#l-capture').addEventListener('change', (e) => onFile(e.target.files[0]));
     box.querySelector('#l-upload').addEventListener('change', (e) => onFile(e.target.files[0]));
+  }
+
+  /** The dish in a photo, estimated by the AI: every food with its grams, editable, removable; logged only after the
+   *  athlete confirms. Values are kept per 100 g, so changing the grams rescales them. Labelled as an AI estimate. */
+  function reviewMeal(est) {
+    const items = est.items.map((i) => {
+      const g = i.grams > 0 ? i.grams : null;
+      const per = Object.fromEntries(F.CORE.map((k) => [k, g ? (i[k] / g) * 100 : i[k]]));
+      return { name: i.name, basis: g ? '100g' : 'serving', amount: g ?? 1, per };
+    });
+    const itemRow = (it, idx) => `<div class="meal-est-item" data-i="${idx}">
+        <label class="field grow"><span>${esc(n.foodName)}</span><input data-f="name" dir="auto" value="${esc(it.name)}"></label>
+        ${it.basis === '100g' ? `<label class="field est-g"><span>${esc(n.grams)}</span><input data-f="amount" type="text" inputmode="decimal" value="${it.amount}"></label>` : ''}
+        <p class="small muted est-kcal" data-kcal></p>
+        <button type="button" class="btn small link" data-remove>${esc(n.removeItem)}</button>
+      </div>`;
+    box.innerHTML = `${head(n.mealReview, true)}
+      <p class="notice small" dir="auto"><span class="ai-chip">${esc(t('aiEstimate'))}</span> ${esc(n.mealReviewNote)}</p>
+      ${est.note ? `<p class="small muted" dir="auto">${esc(est.note)}</p>` : ''}
+      <form id="meal-est-form" novalidate>
+        <label class="field"><span>${esc(n.mealName)}</span><input name="mealname" dir="auto" value="${esc(est.name)}"></label>
+        <div id="est-items" class="stack">${items.map(itemRow).join('')}</div>
+        <div class="summary" id="est-sum"></div>
+        <label class="check-row"><input type="checkbox" id="est-confirm"> ${esc(n.confirmEstimate)}</label>
+        <div class="row-actions"><button type="button" class="btn secondary" id="est-retake">${esc(n.retake)}</button>
+          <button class="btn primary grow" id="est-add" type="submit">${esc(n.addToMeal)}</button></div>
+      </form>`;
+    wire(scanLabel);
+    const f = box.querySelector('#meal-est-form');
+    const live = () => [...box.querySelectorAll('.meal-est-item')].map((el) => {
+      const it = items[+el.dataset.i];
+      const name = el.querySelector('[data-f=name]').value.trim();
+      const amount = it.basis === '100g' ? el.querySelector('[data-f=amount]').value : 1;
+      return { el, item: F.makeItem({ name, basis: it.basis, amount, per: it.per, provenance: 'ai_estimate' }) };
+    });
+    const upd = () => {
+      const rows = live();
+      for (const { el, item } of rows) el.querySelector('[data-kcal]').innerHTML = item.amount ? kcalLine(item.values) : '';
+      const col = F.columnsFor(rows.map((r) => r.item));
+      box.querySelector('#est-sum').innerHTML = rows.length ? `<p class="small muted">${esc(n.summary)}</p><p><b>${kcalLine(col)}</b></p>` : '';
+    };
+    f.addEventListener('input', upd);
+    box.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => { b.closest('.meal-est-item').remove(); upd(); }));
+    box.querySelector('#est-retake').addEventListener('click', scanLabel);
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rows = live().map((r) => r.item);
+      if (!rows.length) return toast(n.incomplete);
+      if (rows.some((i) => !i.name)) return toast(n.needName);
+      if (rows.some((i) => !i.amount)) return toast(n.needAmount);
+      if (!box.querySelector('#est-confirm').checked) return toast(n.mustConfirm);
+      const name = f.mealname.value.trim() || rows.map((i) => i.name).join(', ').slice(0, 60);
+      await busy(box.querySelector('#est-add'), t('saving'), async () => {
+        const col = F.columnsFor(rows);
+        await data.save('meal_logs', {
+          date, slot: row, name, source: 'photo', items: rows,
+          calories: col.calories, protein: col.protein, carbs: col.carbs, fat: col.fat, fiber: null,
+          photo_path: null, ai_estimate: true, nutrition_pending: col.nutrition_pending,
+        });
+        await logged(name);
+      });
+    });
+    upd();
   }
 
   function reviewLabel(v) {
