@@ -234,6 +234,7 @@ async function mirrorPut(table, rows) {
 }
 
 async function enqueue(entry) {
+  if (entry.table) lastWrite.set(entry.table, Date.now());
   if (entry.op === 'save') await mirrorPut(entry.table, entry.rows);
   if (entry.op === 'remove') await idbRun(entry.table, 'readwrite', (st) => st.delete(entry.id));
   await idbRun('outbox', 'readwrite', (st) => st.add({ ...entry, at: new Date().toISOString() }));
@@ -298,7 +299,15 @@ export function flushOutbox() {
 /** Drops writes the server refused (after the athlete has seen them). */
 export async function discardFailed() {
   const all = (await idbRun('outbox', 'readonly', (st) => st.getAll())) || [];
-  await idbRun('outbox', 'readwrite', (st) => all.filter((x) => x.failed).forEach((x) => st.delete(x.seq)));
+  const failed = all.filter((x) => x.failed);
+  await idbRun('outbox', 'readwrite', (st) => failed.forEach((x) => st.delete(x.seq)));
+  // The refused rows never reached the server: take them off the phone's copy too (the next read brings back
+  // the server's version of any row that already existed there).
+  for (const x of failed) {
+    if (x.op !== 'save' || !x.table) continue;
+    await idbRun(x.table, 'readwrite', (st) => x.rows.forEach((r) => st.delete(r.id))).catch(() => {});
+    invalidate(x.table);
+  }
   notifyQueue();
 }
 
@@ -355,8 +364,9 @@ export async function list(table, filters = {}, order = null) {
     if (mirrored.length || known().has(key)) {
       const shown = sortRows(mirrored, order);
       cache.set(key, { at: Date.now(), promise: Promise.resolve(shown) });
+      const asked = Date.now();
       serverList(table, filters).then(async (rows) => {
-        if (await hasPending(table)) return; // a write is on its way: the mirror is the newer picture
+        if (wroteSince(table, asked) || await hasPending(table)) return; // a write is on its way: the mirror is newer
         const cur = cache.get(key);
         if (cur) cache.set(key, { at: Date.now(), promise: Promise.resolve(sortRows(rows, order)) });
         if (signature(rows) !== signature(shown)) markStale(table);
@@ -407,6 +417,9 @@ function markStale(table) {
     staleListeners.forEach((fn) => { try { fn(tables); } catch (e) { console.error(e); } });
   }, 250);
 }
+// When each table was last written on this phone: a server answer that left before a write must not overwrite it.
+const lastWrite = new Map();
+const wroteSince = (table, t) => (lastWrite.get(table) || 0) >= t;
 const stamp = (v) => (v == null ? '' : String(Date.parse(v) || v));
 const signature = (rows) => rows.map((r) => `${r.id}:${stamp(r.updated_at)}`).sort().join('|');
 async function mirrorReplace(table, filters, rows) {
@@ -444,6 +457,7 @@ function sortRows(rows, order) {
 
 async function serverList(table, filters) {
   let rows;
+  const asked = Date.now();
   {
     let q = sb.from(table).select(LIST_COLUMNS[table] || '*');
     for (const [k, cond] of Object.entries(filters)) {
@@ -459,7 +473,7 @@ async function serverList(table, filters) {
     else if (error) throw error;
     else {
       rows = data;
-      mirrorReplace(table, filters, rows);
+      if (!wroteSince(table, asked) && !(await hasPending(table))) mirrorReplace(table, filters, rows);
     }
   }
   return rows;

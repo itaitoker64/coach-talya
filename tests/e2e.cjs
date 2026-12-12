@@ -483,10 +483,11 @@ const REPLIES = {
   await page.click('.subnav a[href="#progress-details"]');
   await page.locator('#phase-compare').waitFor();
   // Upper (Sun) and Speed (Mon) were completed; Monday only counts once it is not in the future.
-  // On Thursdays the imported 25-min .tcx run (dated today) auto-matches the planned Aerobic run and completes it.
+  // On Thursdays the imported 25-min .tcx run (dated today) auto-matches the planned Aerobic run and completes it;
+  // on Saturdays it matches the Hybrid workout (which has a run in it) the same way.
   // Planned workouts on days already past that were not done count as missed: from Friday Thursday's Aerobic run,
   // from Saturday also Lower Body (moved to Friday). Today's not-yet-done workout is not counted.
-  const doneExpected = (wd >= 1 ? 2 : 1) + (wd === 4 ? 1 : 0);
+  const doneExpected = (wd >= 1 ? 2 : 1) + (wd === 4 || wd === 6 ? 1 : 0);
   const plannedExpected = doneExpected + (wd >= 5 ? 1 : 0) + (wd >= 6 ? 1 : 0);
   const adherence = (await text('.stat-cards')).replace(/\s+/g, ' ');
   check(adherence.includes(`${doneExpected}/${plannedExpected}`), `adherence ${doneExpected}/${plannedExpected} (moved and pending-content workouts not counted) [got: ${adherence}]`);

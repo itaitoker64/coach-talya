@@ -235,9 +235,12 @@ async function showSyncState(st) {
   };
 }
 let lastPending = 0;
+let pendingSince = 0;
 data.onQueueChange((st) => {
-  // Everything that waited has been sent: show the server's version.
-  if (lastPending && !st.pending && ready) ctx.rerender?.();
+  // Writes that waited (e.g. without a connection) have all been sent: show the server's version — unless the screen
+  // is in use. Every tap goes through the outbox, so a quick send (the usual case) redraws nothing.
+  if (!lastPending && st.pending) pendingSince = Date.now();
+  if (lastPending && !st.pending && ready && Date.now() - pendingSince > 3000 && !touchedSinceDraw && FRESH_ROUTES.has(parseHash().name)) ctx.rerender?.();
   lastPending = st.pending;
   showSyncState(st);
 });

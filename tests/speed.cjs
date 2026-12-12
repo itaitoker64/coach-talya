@@ -196,6 +196,13 @@ const DELAY = 800;
   check(await page.locator('#sync-state.failed').isVisible(), 'a refused write shows in the top bar');
   check(rows('hydration_logs').length === 4, 'and nothing half-written reached the server');
   refuse = null;
+  await page.click('#sync-state');
+  await page.waitForFunction(() => document.getElementById('sync-state').hidden, null, { timeout: 5000 }).catch(() => {});
+  await page.evaluate(() => (location.hash = '#nutrition'));
+  await page.locator('#daily-fuel').waitFor();
+  await page.evaluate(() => (location.hash = '#today'));
+  await page.locator('.water-row').waitFor();
+  check((await label()).includes('1.25'), 'after discarding the refused glass, the total is back to 1.25 L');
 
   check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close(); app.close(); sbServer.close();

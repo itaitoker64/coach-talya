@@ -93,6 +93,8 @@ function fakeSupabase() {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('dialog', (d) => d.accept());
+  // Writes go out in the background: wait until the phone's outbox is empty before reading the server's copy.
+  const waitSent = () => page.waitForFunction(async () => (await (await import('/js/data.js')).queueState()).pending === 0, null, { timeout: 15000, polling: 100 });
   const check = (cond, msg) => { if (!cond) throw new Error('FAILED: ' + msg); console.log('ok -', msg); };
   const waitText = (sel, s, timeout = 10000) => page.waitForFunction(([q, x]) => [...document.querySelectorAll(q)].some((e) => !e.hidden && e.textContent.includes(x)), [sel, s], { timeout });
 
@@ -235,6 +237,7 @@ function fakeSupabase() {
   if (process.env.SHOTS !== '0') await page.locator('#program-update').screenshot({ path: path.join(shots, '64-program-update.png') });
   await page.click('#pu-apply');
   await page.waitForFunction(() => !document.getElementById('program-update'), null, { timeout: 15000 });
+  await waitSent();
   const pres = sb.db.exercise_prescriptions.filter((r) => r.athlete_id === ATH);
   const benchNow = pres.find((r) => r.id === ids.bench);
   check(benchNow && benchNow.sets === 4 && benchNow.reps === '3–5; 3×6–8' && benchNow.status === 'approved', 'the bench prescription is filled in place (same id)');
