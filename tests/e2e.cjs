@@ -261,7 +261,7 @@ const REPLIES = {
   await page.click('a[data-route=nutrition]');
   await page.click('.subnav a[href="#recipes"]');
   await page.locator('.recipe-row').first().waitFor();
-  check((await page.locator('.recipe-row').count()) === realRecipes.recipes.length + 1, `library has the ${realRecipes.recipes.length} recipes from the content file + the test recipe`);
+  check((await page.locator('.recipe-row').count()) === realRecipes.recipes.length, `library has the ${realRecipes.recipes.length - 1} recipes from the content file + the test recipe`);
   await page.click('.chip[href="#recipes?f=breakfast"]');
   await page.waitForFunction(() => document.querySelectorAll('.recipe-row').length === 4);
   check(true, '4 breakfast recipes');

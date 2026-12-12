@@ -99,7 +99,7 @@ async function athlete(browser, base, lang) {
   const ey = page.locator('.rc-card', { hasText: he ? 'יוגורט ופירות' : 'Everyday Yogurt' });
   check((await ey.locator('.rc-ph').count()) === 1 && (await ey.locator('img').count()) === 0, `${tag} Everyday Yogurt shows the neutral placeholder`);
   const ib = plain(await page.locator('.rc-card', { hasText: he ? 'ארוחת בוקר ישראלית' : 'Israeli Breakfast' }).innerText());
-  check(/583/.test(ib) && /40/.test(ib) && !/הערכה|משוער|Estimate|vary/.test(ib), `${tag} card stays minimal: 583 kcal, 40 g protein, no estimate note (${ib})`);
+  check(/579/.test(ib) && /40/.test(ib) && !/הערכה|משוער|Estimate|vary/.test(ib), `${tag} card stays minimal: 579 kcal, 40 g protein, no estimate note (${ib})`);
   check((await page.locator('.rc-card .rc-photo-note, .rc-card .est-chip').count()) === 0, `${tag} no estimate or photo note on cards`);
   check(await H.noOverflow(), `${tag} library: no horizontal overflow`);
   await page.evaluate(() => Promise.all([...document.querySelectorAll('img.rc-photo')].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })));
@@ -113,7 +113,7 @@ async function athlete(browser, base, lang) {
   check(Math.abs(hero - 16 / 9) < 0.03, `${tag} recipe photo cropped 16:9 (${hero.toFixed(2)})`);
   check((he ? /להמחשה/ : /Illustrative/).test(await H.text('.rc-photo-note')), `${tag} photo marked as illustrative`);
   let facts = await H.facts();
-  check(/583/.test(facts) && /40/.test(facts) && /44/.test(facts) && /28/.test(facts), `${tag} facts 583 kcal · 40 P · 44 C · 28 F (${facts})`);
+  check(/579/.test(facts) && /40/.test(facts) && /42/.test(facts) && /28/.test(facts), `${tag} facts 579 kcal · 40 P · 42 C · 28 F (Tnuva cottage 3 % label) (${facts})`);
   check(plain(await page.locator('#rc-facts h2').innerText()) === (he ? 'ערכים תזונתיים משוערים' : 'Estimated Nutrition'), `${tag} heading: approved "Estimated Nutrition" wording`);
   check(facts.includes(he ? 'הערכים התזונתיים עשויים להשתנות בהתאם למוצרים ולכמויות.' : 'Nutrition values may vary depending on ingredients and quantities.'), `${tag} approved estimate explanation shown`);
   let ing = await H.ingText();
@@ -133,7 +133,7 @@ async function athlete(browser, base, lang) {
   ing = await H.ingText();
   facts = await H.facts();
   check(he ? /6 יחידות/.test(ing) && /1 כוס/.test(ing) && /½ יחידה/.test(ing) && /4 פרוסות/.test(ing) : /6 pieces/.test(ing) && /1 cup/.test(ing) && /½ piece/.test(ing) && /4 slices/.test(ing), `${tag} 2 servings: 6 eggs, 1 cup cottage, ½ avocado, 4 slices`);
-  check(/1165/.test(facts) && /81/.test(facts), `${tag} 2 servings: 1165 kcal, 81 g protein (${facts})`);
+  check(/1158/.test(facts) && /81/.test(facts), `${tag} 2 servings: 1158 kcal, 81 g protein (${facts})`);
   await page.click('#sv-minus');
 
   // customize one ingredient: +1 egg → +71.5 kcal (50 g × 143 kcal/100 g), then reset
@@ -142,7 +142,7 @@ async function athlete(browser, base, lang) {
   await eggRow.locator('.rc-inc').click();
   check(/4/.test(plain(await page.locator('.rc-ings li').nth(0).locator('.rc-hh').innerText())), `${tag} customize: egg + → 4`);
   facts = await H.facts();
-  check(/654/.test(facts), `${tag} customize: kcal recalculated to 654 (${facts})`);
+  check(/651/.test(facts), `${tag} customize: kcal recalculated to 651 (${facts})`);
   check((he ? /משוערים/ : /Estimated Nutrition/).test(facts), `${tag} customized values still labelled as an estimate`);
   await page.locator('.rc-ings li').nth(3).locator('.rc-dec').click(); // avocado ¼ → 0
   check(/0/.test(plain(await page.locator('.rc-ings li').nth(3).locator('.rc-hh').innerText())), `${tag} customize: avocado − → 0 (never negative)`);
@@ -151,7 +151,7 @@ async function athlete(browser, base, lang) {
   await page.locator('.rc-ings li').nth(3).locator('.rc-inc').click();
   check(/½/.test(plain(await page.locator('.rc-ings li').nth(3).locator('.rc-hh').innerText())), `${tag} customize: avocado 0 → ½ (half-piece steps)`);
   // ¼ (original) … now ½: +37.5 g avocado vs original ¼ (37.5 g): +60 kcal → 654 + 60 = 714
-  check(/714/.test(await H.facts()), `${tag} customize: avocado ½ → 714 kcal`);
+  check(/711/.test(await H.facts()), `${tag} customize: avocado ½ → 711 kcal`);
   await page.screenshot({ path: path.join(SHOTS, `bf-03-customize-${lang}.png`), fullPage: true });
 
   // Save My Version: a new recipe; the original row is unchanged
@@ -163,9 +163,11 @@ async function athlete(browser, base, lang) {
   const mine = rowsNow.find((r) => r.variant_of === ibId);
   check(!!mine && !mine.template_key && mine.ingredients[0].amount === 4 && mine.ingredients[3].amount === 0.5, `${tag} my version saved with 4 eggs and ½ avocado`);
   check(JSON.stringify(rowsNow.find((r) => r.id === ibId)) === before, `${tag} the original recipe is unchanged`);
-  check(/714/.test(await H.facts()), `${tag} my version shows its own estimate (714 kcal)`);
+  check(/711/.test(await H.facts()), `${tag} my version shows its own estimate (711 kcal)`);
 
   // ---- shopping list: Crunchy Yogurt Bowl + Banana Smoothie, 1 serving each ----
+  await H.go(`#recipe?id=${await H.idOf('yogurt-granola')}`, '#rc-facts');
+  check((he ? /או יוגורט טבעי עשיר בחלבון — יש לחשב את הערכים מחדש/ : /or Plain high-protein yogurt — Values must be recalculated/).test(await H.ingText()), `${tag} skyr shows the plain high-protein yogurt alternative`);
   for (const key of ['yogurt-granola', 'banana-smoothie']) {
     await H.go(`#recipe?id=${await H.idOf(key)}`, '#to-shop');
     await page.click('#to-shop');
@@ -196,7 +198,7 @@ async function athlete(browser, base, lang) {
   await page.click('#rl-confirm');
   await waitTrue(page, async (n) => (await (await import('/js/data.js')).list('meal_logs', {})).length === n + 1, mealsBefore);
   const meal = (await H.rows('meal_logs')).at(-1);
-  check(meal.recipe_id === ibId && Math.abs(meal.calories - 582.5) < 0.05 && meal.items?.[0]?.provenance === 'recipe_estimate' && meal.nutrition_pending === false, `${tag} meal logged: 582.5 kcal, marked recipe_estimate`);
+  check(meal.recipe_id === ibId && Math.abs(meal.calories - 579.1) < 0.05 && meal.items?.[0]?.provenance === 'recipe_estimate' && meal.nutrition_pending === false, `${tag} meal logged: 579.1 kcal, marked recipe_estimate`);
   await page.evaluate(() => (location.hash = '#nutrition'));
   await page.locator('.meal-row[data-row=breakfast] .logged-meal').first().waitFor({ state: 'attached' });
   if (!(await page.locator('.meal-row[data-row=breakfast].open').count())) await page.click('.meal-row[data-row=breakfast] .meal-toggle');

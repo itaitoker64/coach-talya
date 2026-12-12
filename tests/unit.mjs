@@ -830,7 +830,8 @@ test('household: every breakfast total = sum of its ingredient lines; nothing in
     assert.ok(HH.isEstimated(r), r.key);
     assert.ok(r.ingredients.every((i) => HH.isHouseholdUnit(i.unit)), r.key);
     const t = HH.recipeTotals(r);
-    for (const [k, h] of [['calories', 'kcal'], ['protein', 'protein_g'], ['carbs', 'carbs_g'], ['fat', 'fat_g']]) assert.ok(Math.abs(t[k] - r.handoff_totals[h]) < 0.06, `${r.key} ${k} ${t[k]} vs ${r.handoff_totals[h]}`);
+    // Lines updated from an approved label (household.source) no longer match the handoff's totals.
+    if (!r.ingredients.some((i) => i.household.source)) for (const [k, h] of [['calories', 'kcal'], ['protein', 'protein_g'], ['carbs', 'carbs_g'], ['fat', 'fat_g']]) assert.ok(Math.abs(t[k] - r.handoff_totals[h]) < 0.06, `${r.key} ${k} ${t[k]} vs ${r.handoff_totals[h]}`);
     const n = N.recipeNutrition(r, 2);
     assert.ok(n.estimated && !n.pending && Math.abs(n.values.calories - Math.round(t.calories * 20) / 10) < 0.11, r.key);
   }

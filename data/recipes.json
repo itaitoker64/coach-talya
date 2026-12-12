@@ -1,6 +1,6 @@
 {
   "schema": "coach-talya/recipes@1",
-  "version": "2026-12-12.2",
+  "version": "2026-12-12.3",
   "recipes": [
     {
       "key": "israeli-breakfast",
@@ -24,7 +24,7 @@
       "freezer_ok": null,
       "freezer_months": null,
       "storage": "Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
-      "storage_he": "ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
+      "storage_he": "יש לשמור ארוחות המכילות ביצים או מוצרי חלב בקירור. לנשיאה מחוץ לבית, השתמשו בתיק מבודד עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -57,12 +57,13 @@
           "household": {
             "grams_per_unit": 226,
             "per_100g": {
-              "calories": 80,
+              "calories": 77,
               "protein": 11,
-              "carbs": 3,
+              "carbs": 1.5,
               "fat": 3
             },
-            "status": "estimated"
+            "status": "estimated",
+            "source": "Tnuva Cottage 3% label per 100 g (Yango Deli listing; FoodsDictionary, updated 2025-11-05). Approved 2026-12-12."
           },
           "substitutes": []
         },
@@ -232,7 +233,7 @@
       "freezer_ok": null,
       "freezer_months": null,
       "storage": "Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
-      "storage_he": "ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
+      "storage_he": "יש לשמור ארוחות המכילות ביצים או מוצרי חלב בקירור. לנשיאה מחוץ לבית, השתמשו בתיק מבודד עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -284,12 +285,13 @@
           "household": {
             "grams_per_unit": 226,
             "per_100g": {
-              "calories": 80,
+              "calories": 77,
               "protein": 11,
-              "carbs": 3,
+              "carbs": 1.5,
               "fat": 3
             },
-            "status": "estimated"
+            "status": "estimated",
+            "source": "Tnuva Cottage 3% label per 100 g (Yango Deli listing; FoodsDictionary, updated 2025-11-05). Approved 2026-12-12."
           },
           "substitutes": []
         },
@@ -303,12 +305,13 @@
           "household": {
             "grams_per_unit": 25,
             "per_100g": {
-              "calories": 200,
+              "calories": 201,
               "protein": 30,
-              "carbs": 2,
+              "carbs": 0,
               "fat": 9
             },
-            "status": "estimated"
+            "status": "estimated",
+            "source": "Tnuva Emek 9% semi-hard yellow cheese label per 100 g (Yango Deli listing). Approved 2026-12-12."
           },
           "substitutes": []
         },
@@ -421,7 +424,7 @@
       "freezer_ok": null,
       "freezer_months": null,
       "storage": "Pack granola separately for crunch.\nPerishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
-      "storage_he": "ארזו את הגרנולה בנפרד כדי שתישאר פריכה.\nארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
+      "storage_he": "שמרו את הגרנולה בנפרד כדי שתישאר פריכה.\nיש לשמור ארוחות המכילות ביצים או מוצרי חלב בקירור. לנשיאה מחוץ לבית, השתמשו בתיק מבודד עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -442,7 +445,16 @@
             },
             "status": "estimated"
           },
-          "substitutes": []
+          "substitutes": [
+            {
+              "name": "Plain high-protein yogurt",
+              "name_he": "יוגורט טבעי עשיר בחלבון",
+              "amount": 1.5,
+              "unit": "cup",
+              "note": "Values must be recalculated for the actual product.",
+              "note_he": "יש לחשב את הערכים מחדש לפי המוצר בפועל."
+            }
+          ]
         },
         {
           "ingredient": "granola",
@@ -589,7 +601,7 @@
       "freezer_ok": null,
       "freezer_months": null,
       "storage": "5 min active + overnight refrigeration.\nPerishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
-      "storage_he": "5 דקות הכנה פעילה + לילה במקרר.\nארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
+      "storage_he": "5 דקות הכנה ולילה במקרר.\nיש לשמור ארוחות המכילות ביצים או מוצרי חלב בקירור. לנשיאה מחוץ לבית, השתמשו בתיק מבודד עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -629,7 +641,16 @@
             },
             "status": "estimated"
           },
-          "substitutes": []
+          "substitutes": [
+            {
+              "name": "Plain high-protein yogurt",
+              "name_he": "יוגורט טבעי עשיר בחלבון",
+              "amount": 1,
+              "unit": "cup",
+              "note": "Values must be recalculated for the actual product.",
+              "note_he": "יש לחשב את הערכים מחדש לפי המוצר בפועל."
+            }
+          ]
         },
         {
           "ingredient": "milk-1",
@@ -799,7 +820,7 @@
       "freezer_ok": null,
       "freezer_months": null,
       "storage": "Apple is the default for calculations; another fruit requires recalculation.\nPerishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
-      "storage_he": "הערכים מחושבים לפי תפוח; פרי אחר מחייב חישוב מחדש.\nארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
+      "storage_he": "הערכים חושבו לפי תפוח. בחירה בפרי אחר תעדכן את הערכים בהתאם.\nיש לשמור ארוחות המכילות ביצים או מוצרי חלב בקירור. לנשיאה מחוץ לבית, השתמשו בתיק מבודד עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -820,7 +841,16 @@
             },
             "status": "estimated"
           },
-          "substitutes": []
+          "substitutes": [
+            {
+              "name": "Plain high-protein yogurt",
+              "name_he": "יוגורט טבעי עשיר בחלבון",
+              "amount": 1,
+              "unit": "tub",
+              "note": "Values must be recalculated for the actual product.",
+              "note_he": "יש לחשב את הערכים מחדש לפי המוצר בפועל."
+            }
+          ]
         },
         {
           "ingredient": "apple",
@@ -927,7 +957,7 @@
       "freezer_ok": null,
       "freezer_months": null,
       "storage": "Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
-      "storage_he": "ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
+      "storage_he": "יש לשמור ארוחות המכילות ביצים או מוצרי חלב בקירור. לנשיאה מחוץ לבית, השתמשו בתיק מבודד עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -960,12 +990,13 @@
           "household": {
             "grams_per_unit": 226,
             "per_100g": {
-              "calories": 80,
+              "calories": 77,
               "protein": 11,
-              "carbs": 3,
+              "carbs": 1.5,
               "fat": 3
             },
-            "status": "estimated"
+            "status": "estimated",
+            "source": "Tnuva Cottage 3% label per 100 g (Yango Deli listing; FoodsDictionary, updated 2025-11-05). Approved 2026-12-12."
           },
           "substitutes": []
         },
@@ -1057,7 +1088,7 @@
       "freezer_ok": null,
       "freezer_months": null,
       "storage": "Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
-      "storage_he": "ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
+      "storage_he": "יש לשמור ארוחות המכילות ביצים או מוצרי חלב בקירור. לנשיאה מחוץ לבית, השתמשו בתיק מבודד עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -1109,12 +1140,13 @@
           "household": {
             "grams_per_unit": 25,
             "per_100g": {
-              "calories": 200,
+              "calories": 201,
               "protein": 30,
-              "carbs": 2,
+              "carbs": 0,
               "fat": 9
             },
-            "status": "estimated"
+            "status": "estimated",
+            "source": "Tnuva Emek 9% semi-hard yellow cheese label per 100 g (Yango Deli listing). Approved 2026-12-12."
           },
           "substitutes": []
         },
@@ -1225,7 +1257,7 @@
       "freezer_ok": null,
       "freezer_months": null,
       "storage": "Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
-      "storage_he": "ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
+      "storage_he": "יש לשמור ארוחות המכילות ביצים או מוצרי חלב בקירור. לנשיאה מחוץ לבית, השתמשו בתיק מבודד עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -1246,7 +1278,16 @@
             },
             "status": "estimated"
           },
-          "substitutes": []
+          "substitutes": [
+            {
+              "name": "Plain high-protein yogurt",
+              "name_he": "יוגורט טבעי עשיר בחלבון",
+              "amount": 1,
+              "unit": "cup",
+              "note": "Values must be recalculated for the actual product.",
+              "note_he": "יש לחשב את הערכים מחדש לפי המוצר בפועל."
+            }
+          ]
         },
         {
           "ingredient": "milk-1",
@@ -1373,7 +1414,7 @@
       "freezer_ok": null,
       "freezer_months": null,
       "storage": "Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
-      "storage_he": "ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
+      "storage_he": "יש לשמור ארוחות המכילות ביצים או מוצרי חלב בקירור. לנשיאה מחוץ לבית, השתמשו בתיק מבודד עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -1394,7 +1435,16 @@
             },
             "status": "estimated"
           },
-          "substitutes": []
+          "substitutes": [
+            {
+              "name": "Plain high-protein yogurt",
+              "name_he": "יוגורט טבעי עשיר בחלבון",
+              "amount": 1,
+              "unit": "tub",
+              "note": "Values must be recalculated for the actual product.",
+              "note_he": "יש לחשב את הערכים מחדש לפי המוצר בפועל."
+            }
+          ]
         },
         {
           "ingredient": "dark-chocolate",
@@ -1482,7 +1532,7 @@
       "freezer_ok": null,
       "freezer_months": null,
       "storage": "Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack.",
-      "storage_he": "ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון.",
+      "storage_he": "יש לשמור ארוחות המכילות ביצים או מוצרי חלב בקירור. לנשיאה מחוץ לבית, השתמשו בתיק מבודד עם קרחון.",
       "freezing": "",
       "freezing_he": "",
       "ingredients": [
@@ -1542,7 +1592,16 @@
             },
             "status": "estimated"
           },
-          "substitutes": []
+          "substitutes": [
+            {
+              "name": "Plain high-protein yogurt",
+              "name_he": "יוגורט טבעי עשיר בחלבון",
+              "amount": 0.75,
+              "unit": "cup",
+              "note": "Values must be recalculated for the actual product.",
+              "note_he": "יש לחשב את הערכים מחדש לפי המוצר בפועל."
+            }
+          ]
         },
         {
           "ingredient": "apple",

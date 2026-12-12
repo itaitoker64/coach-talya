@@ -1109,3 +1109,4 @@ html[dir="rtl"] .rc-title { text-align: right; }
 .tile-bar { height: 5px; border-radius: 4px; background: var(--card-2); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
 .tile-bar i { display: block; height: 100%; background: var(--accent); }
 .fuel-card .macros .macro.protein .bar i, .fuel-card .macros .macro.carbs .bar i, .fuel-card .macros .macro.fat .bar i { background: var(--accent-ink); }
+.rc-sub { display: block; }

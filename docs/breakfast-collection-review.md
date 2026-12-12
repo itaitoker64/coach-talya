@@ -38,20 +38,19 @@ Source: branch `talya/breakfast-collection` (`6f73609`): `docs/breakfast-collect
 | rc.tips | Preparation Tips | טיפים להכנה |
 
 Cards stay minimal: no estimate label or photo note on cards; both appear only on the recipe screen.
-Still written by Claude and **not yet approved**: "Illustrative photo — portions may differ." / "תמונה להמחשה — הכמויות
-עשויות להיות שונות." and the unit plurals (יחידה/יחידות, פרוסה/פרוסות, כוס/כוסות, כף/כפות, כפית/כפיות, גביע/גביעים,
-קובייה קטנה/קוביות קטנות).
+Approved 2026-12-12: "Illustrative photo — portions may differ." / "תמונה להמחשה — הכמויות עשויות להשתנות." and the
+Hebrew unit plurals (יחידה/יחידות, פרוסה/פרוסות, כוס/כוסות, כף/כפות, כפית/כפיות, גביע/גביעים, קובייה קטנה/קוביות קטנות).
 
-## Preparation Tips (from the handoff; Hebrew translated by Claude — please review)
+## Preparation Tips (approved 2026-12-12)
 
 Stored in the recipe's `storage` / `storage_he` text, one tip per line, shown under "Preparation Tips".
 
-| recipe | English (from the handoff) | Hebrew (translation, for approval) |
+| recipe | English (from the handoff) | Hebrew (approved) |
 |---|---|---|
-| yogurt-granola (Crunchy Yogurt Bowl) | Pack granola separately for crunch. | ארזו את הגרנולה בנפרד כדי שתישאר פריכה. |
-| oats (Overnight Oats) | 5 min active + overnight refrigeration. | 5 דקות הכנה פעילה + לילה במקרר. |
-| everyday-yogurt | Apple is the default for calculations; another fruit requires recalculation. | הערכים מחושבים לפי תפוח; פרי אחר מחייב חישוב מחדש. |
-| all 10 (each contains egg or dairy) | Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack. (README) | ארוחה עם ביצים או מוצרי חלב: יש לשמור בקירור או לשאת עם קרחון. |
+| yogurt-granola (Crunchy Yogurt Bowl) | Pack granola separately for crunch. | שמרו את הגרנולה בנפרד כדי שתישאר פריכה. |
+| oats (Overnight Oats) | 5 min active + overnight refrigeration. | 5 דקות הכנה ולילה במקרר. |
+| everyday-yogurt | Apple is the default for calculations; another fruit requires recalculation. | הערכים חושבו לפי תפוח. בחירה בפרי אחר תעדכן את הערכים בהתאם. |
+| all 10 (each contains egg or dairy) | Perishable egg and dairy meals should be kept refrigerated or carried with an ice pack. (README) | יש לשמור ארוחות המכילות ביצים או מוצרי חלב בקירור. לנשיאה מחוץ לבית, השתמשו בתיק מבודד עם קרחון. |
 
 Not shown: "No protein powder." (banana smoothie — a content rule, not a tip) and the Everyday Yogurt photo remark
 (internal).
@@ -113,33 +112,33 @@ Notes on the differences:
   driven by the skyr value.
 
 
-## Corrected comparison — Israeli labels for Israeli products (for approval; nothing changed in the app)
+## Israeli labels — decisions of 2026-12-12 and what was applied
 
-Decision 2026-12-12: Israeli manufacturer labels for skyr, 9 % yellow cheese, 3 % cottage, granola without added sugar
-and za'atar; USDA for generic foods. The values in the app are still the handoff's.
+| ingredient | decision | values in the app (kcal / P / C / F per 100 g) | source recorded on the line |
+|---|---|---|---|
+| 3 % cottage cheese | approved, applied | **77 / 11 / 1.5 / 3** (was 80 / 11 / 3 / 3) | Tnuva Cottage 3 % label as listed by Yango Deli and FoodsDictionary (updated 2025-11-05); tnuva.co.il refused the request |
+| 9 % yellow cheese | approved, applied | **201 / 30 / 0 / 9** (was 200 / 30 / 2 / 9) | Tnuva Emek 9 % semi-hard label as listed by Yango Deli; tnuva.co.il and Shufersal did not serve the page |
+| natural skyr | keep provisional values until a verified label | 63 / 11 / 4 / 0.2 (unchanged) | — ; alternative shown on the recipe: "or Plain high-protein yogurt — Values must be recalculated for the actual product" / "או יוגורט טבעי עשיר בחלבון — יש לחשב את הערכים מחדש לפי המוצר בפועל" (Hebrew written by Claude) |
+| granola, no added sugar | representative Israeli oat granola; Derech Hatavlinim reference 410 / 13.1 / 59 / 15.5; **verify the label before updating** | 450 / 10 / 65 / 17 (unchanged) | not updated: the product page/label could not be reached here. The closest published label found is Raphael's 410.2 / 13.1 / 59.5 / 15.5 (FoodsDictionary, 2012). Needs a photo of the label |
+| za'atar | regular blend with sesame | 400 / 12 / 35 / 25 (unchanged) | blends with sesame span 377–571 kcal; 1 tsp ≈ 2 g ⇒ ≤ 5 kcal difference. A specific product's label can replace it |
+| avocado | approved: 1 medium = 150 g edible flesh, internal only | unchanged | — |
 
-| ingredient | in the app now (kcal / P / C / F per 100 g) | Israeli label found | source | proposal |
-|---|---|---|---|---|
-| 3 % cottage cheese | 80 / 11 / 3 / 3 | Tnuva Cottage 3 %: **77 / 11 / 1.5 / 3** | label values as published by FoodsDictionary, Fuder, Fitatu (the Tnuva site page was not found) | use 77 / 11 / 1.5 / 3 after a look at the tub |
-| 9 % yellow cheese | 200 / 30 / 2 / 9 | Tnuva Emek Light 9 %: **201 / 30 / 0.2–0.5 / 9** | tnuva.co.il product page; Shufersal; Fuder | use 201 / 30 / 0.5 / 9 |
-| natural skyr | 63 / 11 / 4 / 0.2 | **not found online** for a 0 % natural skyr sold in Israel (Danone "skyr white" found is 75 / 8 / 4 / 3 — a different, fat-containing product) | — | **need the label of the product Itai buys** (photo of the table) |
-| granola, no added sugar | 450 / 10 / 65 / 17 | depends on the brand: Raphael's 410 / 13.1 / 59.5 / 15.5; Mandel 413 / 13 / 52 / 17 (isomalt); others 379–491 kcal | FoodsDictionary, Kaloria, brand pages | **choose the brand**; then its label |
-| za'atar | 400 / 12 / 35 / 25 | blend with sesame 377–571 kcal (FoodsDictionary 455 / 14.9 / 14 / 33.7); dried herb only ≈ 271–276 kcal | FoodsDictionary, Foodiepedia, Kaloria | **choose the product**; 1 tsp ≈ 2 g, so ≤ 5 kcal either way |
+Recipes recalculated (same household amounts):
 
-USDA stays for the generic foods (egg, bread, avocado, cucumber, tomato, olive oil, lemon, tortilla, banana, berries,
-peanut butter, cinnamon, oats, 1 % milk, chia, vanilla, apple, mustard, dark chocolate): table above.
-
-**Avocado:** one "piece" = **150 g edible flesh of a medium avocado, without skin and pit** (kept as in the handoff).
-References: USDA 171706 California/Hass, 1 fruit without skin and seed = 136 g; USDA 171705 all varieties = 201 g.
-
-Effect if the two labels found were applied (same household amounts):
-
-| recipe | now kcal / P / C / F | with Tnuva cottage 3 % + Emek 9 % |
+| recipe | before kcal / P / C / F | now |
 |---|---|---|
 | israeli-breakfast | 582.5 / 40.3 / 43.8 / 28.3 | 579.1 / 40.3 / 42.1 / 28.3 |
-| breakfast-wrap | 544.2 / 39.3 / 40.5 / 25.8 | 541.1 / 39.3 / 38.4 / 25.8 |
+| breakfast-wrap | 544.2 / 39.3 / 40.5 / 25.8 | 541.1 / 39.3 / 38.3 / 25.8 |
 | cottage-toast | 276.0 / 20.0 / 35.9 / 6.4 | 272.6 / 20.0 / 34.2 / 6.4 |
-| egg-cheese-sandwich | 353.1 / 28.8 / 33.3 / 12.2 | 353.6 / 28.8 / 32.6 / 12.2 |
+| egg-cheese-sandwich | 353.1 / 28.8 / 33.3 / 12.2 | 353.6 / 28.8 / 32.3 / 12.2 |
+
+All values remain **estimates**; daily targets unchanged.
+
+## Rules for every collection (2026-12-12)
+
+Kosher with no meat and dairy together (checked by `tests/content.mjs`: meat keys × dairy keys, plus a name check for
+non-kosher items); simple household ingredients; household measures only; estimates only; no automatic change to the
+daily targets; athlete data and personal versions preserved (sync never writes an edited or personal recipe).
 
 ## Preparing for menu-style categories (not implemented)
 

@@ -628,7 +628,7 @@ const he = {
     more: 'עוד', storage: 'אחסון', mealPrep: 'הכנה מראש', fuelAdjust: 'התאמת תדלוק', edit: 'עריכה',
     placeholder: 'תמונה תגיע בהמשך', g: 'ג׳', ml: 'מ״ל',
     estimated: 'ערכים תזונתיים משוערים', factsEstimated: 'הערכים התזונתיים עשויים להשתנות בהתאם למוצרים ולכמויות.', tips: 'טיפים להכנה',
-    photoNote: 'תמונה להמחשה — הכמויות עשויות להיות שונות.',
+    photoNote: 'תמונה להמחשה — הכמויות עשויות להשתנות.',
   },
   nt: {
     fuel: 'Daily Fuel', hydration: 'Hydration', meals: "Today's Meals", supplements: 'Supplements', focus: 'Weekly Nutrition Focus',

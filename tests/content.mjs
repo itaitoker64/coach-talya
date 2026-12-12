@@ -55,6 +55,17 @@ for (const i of ingDoc.ingredients) {
 const recDoc = load('recipes.json');
 header('recipes.json', recDoc, 'coach-talya/recipes@1');
 uniqueKeys('recipes.json', recDoc.recipes);
+// Kosher (decided 2026-12-12 for every collection): no recipe mixes meat and dairy, and none uses a non-kosher item.
+// Fish counts as neither; eggs are pareve. Ingredient keys come from ingredients.json; names are checked as a backstop.
+const MEAT = new Set(['chicken-breast', 'beef-sirloin', 'lean-ground-beef']);
+const DAIRY = new Set(['cottage-cheese', 'yogurt', 'skyr', 'yellow-cheese-9', 'milk-1']);
+const NOT_KOSHER = /\b(pork|bacon|ham|shrimp|prawn|lobster|crab|shellfish|squid|octopus|mussel|clam|oyster)\b|חזיר|שרימפס|סרטן|פירות ים|קלמרי/i;
+for (const r of recDoc.recipes) {
+  const keys = (r.ingredients || []).map((i) => i.ingredient);
+  if (keys.some((k) => MEAT.has(k)) && keys.some((k) => DAIRY.has(k))) bad(`recipes.json ${r.key}`, 'mixes meat and dairy');
+  if ((r.ingredients || []).some((i) => NOT_KOSHER.test(`${i.name} ${i.name_he}`))) bad(`recipes.json ${r.key}`, 'non-kosher ingredient');
+}
+
 for (const r of recDoc.recipes) {
   const w = `recipes.json ${r.key}`;
   if (!CATS.includes(r.category)) bad(w, `category must be one of ${CATS}`);

@@ -193,7 +193,8 @@ export async function renderRecipe(params) {
           return `<li class="${'original' in ing ? 'adjusted' : ''}" data-i="${i}">
             ${editing ? '' : `<input type="checkbox" class="rc-tick" aria-label="${esc(lx(ing, 'name'))}" ${ticked.has(i) ? 'checked' : ''}>`}
             <span class="grow">${esc(lx(ing, 'name'))}${ing.state && !isHouseholdUnit(ing.unit) ? ` <span class="state-chip">${esc(stateLabel(ing.state))}</span>` : ''}
-              ${was ? `<small class="muted rc-was">${esc(rc.was(was))}</small>` : ''}</span>
+              ${was ? `<small class="muted rc-was">${esc(rc.was(was))}</small>` : ''}
+              ${(ing.substitutes || []).map((sb) => `<small class="muted rc-sub">${esc(t('orSub'))} ${esc(lx(sb, 'name'))}${lx(sb, 'note') ? ` — ${esc(lx(sb, 'note'))}` : ''}</small>`).join('')}</span>
             ${editing && ing.amount != null ? `<span class="rc-adj">
                 <button class="icon-btn rc-dec" aria-label="−">${icon('minus')}</button>
                 ${isHouseholdUnit(ing.unit)
