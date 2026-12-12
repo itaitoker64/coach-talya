@@ -10,7 +10,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sw-'));
 execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${tmp}/k.pem -out ${tmp}/c.pem -days 1 -subj /CN=localhost 2>/dev/null`);
 // The "new deploy": this checkout with a new cache name and a marker in every shell file we compare.
 const NEW = path.join(tmp, 'new');
-execSync(`mkdir -p ${NEW} && cp -r ${HERE}/index.html ${HERE}/styles.css ${HERE}/sw.js ${HERE}/manifest.webmanifest ${HERE}/js ${HERE}/data ${HERE}/icons ${NEW}/`);
+execSync(`mkdir -p ${NEW} && cp -r ${HERE}/index.html ${HERE}/*.css ${HERE}/sw.js ${HERE}/manifest.webmanifest ${HERE}/js ${HERE}/data ${HERE}/icons ${NEW}/`);
 const MARK = ['js/app.js', 'js/i18n.js', 'js/data.js', 'js/screens/today.js', 'styles.css'];
 for (const f of MARK) fs.appendFileSync(path.join(NEW, f), '\n/* deploy-marker */\n');
 fs.writeFileSync(path.join(NEW, 'sw.js'), fs.readFileSync(path.join(NEW, 'sw.js'), 'utf8').replace(/coach-talya-v\d+/, 'coach-talya-v999'));

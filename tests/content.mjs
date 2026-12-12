@@ -1,7 +1,7 @@
 // Validates the coaching content files in data/ — run before pushing a content change:
 //   node tests/content.mjs
 // Exits non-zero with a list of problems. Catches what would break the app or slip an unapproved value in.
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 // CONTENT_DIR lets the check run on a copy (used to test the checker itself).
@@ -257,6 +257,15 @@ if (/supplement|creatine|caffeine|תוסף|קריאטין|קפאין/i.test(JSON
     if (k < 0) bad('supabase/setup_all.sql', `${f} is missing or out of date — regenerate it from supabase/migrations`);
     else at = k;
   }
+}
+
+// sw.js: every file of the app shell must exist, or the new version never installs (the worker keeps the old one).
+{
+  const root = new URL('..', import.meta.url).pathname;
+  const sw = readFileSync(join(root, 'sw.js'), 'utf8');
+  const shell = [...(sw.match(/SHELL\s*=\s*\[([\s\S]*?)\]/)?.[1] || '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  if (!shell.length) bad('sw.js', 'no SHELL list found');
+  for (const f of shell) if (!existsSync(join(root, f === '/' ? 'index.html' : f.slice(1)))) bad('sw.js', `shell file missing: ${f}`);
 }
 
 if (problems.length) {

@@ -82,7 +82,8 @@ export async function renderProgress(params) {
     data.list('measurements', { athlete_id: uid }, 'date'),
     data.list('progress_photos', { athlete_id: uid }, 'date'),
     data.list('supplements', { athlete_id: uid }),
-    loadSupplementContent(),
+    // Coaching files: if one cannot load (offline before the app cache is ready), the rest of the screen still works.
+    loadSupplementContent().catch(() => ({ supplements: [] })),
     data.list('supplement_logs', { athlete_id: uid, date: { gte: A.addDays(today, -27) } }),
     data.list('set_logs', { athlete_id: uid, done: true }),
     data.list('workout_sessions', { athlete_id: uid }),
@@ -90,9 +91,10 @@ export async function renderProgress(params) {
     data.list('weekly_checkins', { athlete_id: uid }, 'week_start'),
     data.list('daily_metrics', { athlete_id: uid, date: { gte: A.addDays(today, -27) } }),
     data.list('meal_logs', { athlete_id: uid, date: { gte: A.addDays(today, -27) } }),
-    loadAnalytics(),
+    loadAnalytics().catch(() => null),
   ]);
-  const tcfg = { minPoints: cfg.trend.min_points, minDays: cfg.trend.min_days };
+  // No analytics settings → no trend line (nothing estimated without the coach's thresholds).
+  const tcfg = cfg?.trend ? { minPoints: cfg.trend.min_points, minDays: cfg.trend.min_days } : null;
   // Supplement start dates are event markers on the weight and strength charts (spec §20).
   const started = supplements.filter((x) => x.start_date && x.coach_confirmed_at && x.medical_cleared_at);
   const markers = started.map((x) => ({ x: ms(x.start_date), label: settings.lang === 'he' && x.name_he ? x.name_he.split(' ')[0] : x.name.split(' ')[0] }));
@@ -157,7 +159,7 @@ export async function renderProgress(params) {
         { points: weights.map((w) => ({ x: ms(w.date), y: num(w.value) })), cls: 'muted-line' },
         { points: weeklyAvg.map((w) => ({ x: ms(addDays(w.date, 3)), y: w.avg })), cls: 'accent' },
       ], { fmtX: (x) => shortDate(isoDate(new Date(x))), markers })) || `<p class="muted small">${esc(t('needTwoPoints'))}</p>`}
-      ${weights.length ? trendLine(weeklyAvg.map((w) => ({ date: addDays(w.date, 3), value: w.avg })), tcfg, ' kg') : ''}
+      ${weights.length && tcfg ? trendLine(weeklyAvg.map((w) => ({ date: addDays(w.date, 3), value: w.avg })), tcfg, ' kg') : ''}
       ${markerNotes.map((n) => `<p class="small notice">${esc(tx(n))}</p>`).join('')}
       ${weeklyAvg.length ? `<p class="small muted">${esc(t('weightNote'))}</p>
         <div class="week-avgs">${weeklyAvg.slice(-6).reverse().map((w) => `<div><span class="muted small">${esc(shortDate(w.date))}</span><b>${fmt(w.avg)}</b><span class="muted small">n=${w.n}</span></div>`).join('')}</div>` : ''}
@@ -235,7 +237,8 @@ export async function renderProgress(params) {
   main().querySelectorAll('details.scan').forEach((d) => d.addEventListener('toggle', () => d.open && d.querySelectorAll('img[data-photo]').forEach(loadImg)));
   if (photos.length >= 2) renderCompare(photos, 0, photos.length - 1, loadImg);
 
-  renderSupplements(document.getElementById('supplements'));
+  // Without the supplement file (offline before the app cache is ready) the card stays hidden; nothing is created.
+  renderSupplements(document.getElementById('supplements')).catch(() => { document.getElementById('supplements').hidden = true; });
   document.getElementById('w-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     await saveWeight(e.target.d.value || today, num(e.target.v.value));
