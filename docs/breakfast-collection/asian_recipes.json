@@ -1,0 +1,2320 @@
+[
+  {
+    "id": "pad-kra-pao-beef",
+    "title_he": "פד קפאו בקר",
+    "title_en": "Pad Kra Pao Beef",
+    "category": "Lunch & Dinner",
+    "collection": "Asian Kitchen",
+    "servings": 1,
+    "prep_minutes": 15,
+    "image": null,
+    "image_status": "pending",
+    "ingredients": [
+      {
+        "food_id": "beef",
+        "name_he": "בקר טחון 5% לפני בישול",
+        "name_en": "Raw 5% ground beef",
+        "quantity": 0.75,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 225,
+        "nutrition_per_100g": {
+          "kcal": 137,
+          "protein_g": 21.4,
+          "carbs_g": 0,
+          "fat_g": 5
+        },
+        "estimated_nutrition": {
+          "kcal": 231.188,
+          "protein_g": 36.112,
+          "carbs_g": 0,
+          "fat_g": 8.438
+        }
+      },
+      {
+        "food_id": "rice",
+        "name_he": "אורז מבושל",
+        "name_en": "Cooked rice",
+        "quantity": 1.5,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 158,
+        "nutrition_per_100g": {
+          "kcal": 130,
+          "protein_g": 2.7,
+          "carbs_g": 28.2,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 308.1,
+          "protein_g": 6.399,
+          "carbs_g": 66.834,
+          "fat_g": 0.711
+        }
+      },
+      {
+        "food_id": "pepper",
+        "name_he": "פלפל אדום",
+        "name_en": "Red bell pepper",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 120,
+        "nutrition_per_100g": {
+          "kcal": 31,
+          "protein_g": 1,
+          "carbs_g": 6,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 18.6,
+          "protein_g": 0.6,
+          "carbs_g": 3.6,
+          "fat_g": 0.18
+        }
+      },
+      {
+        "food_id": "onion",
+        "name_he": "בצל",
+        "name_en": "Onion",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 110,
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.1,
+          "carbs_g": 9.3,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 22,
+          "protein_g": 0.605,
+          "carbs_g": 5.115,
+          "fat_g": 0.055
+        }
+      },
+      {
+        "food_id": "basil",
+        "name_he": "עלי בזיליקום",
+        "name_en": "Basil leaves",
+        "quantity": 1,
+        "unit": "handful",
+        "unit_he": "חופן",
+        "unit_en": "handful",
+        "internal_grams_per_unit": 10,
+        "nutrition_per_100g": {
+          "kcal": 23,
+          "protein_g": 3.2,
+          "carbs_g": 2.7,
+          "fat_g": 0.6
+        },
+        "estimated_nutrition": {
+          "kcal": 2.3,
+          "protein_g": 0.32,
+          "carbs_g": 0.27,
+          "fat_g": 0.06
+        }
+      },
+      {
+        "food_id": "garlic",
+        "name_he": "שום",
+        "name_en": "Garlic",
+        "quantity": 2,
+        "unit": "clove",
+        "unit_he": "שן",
+        "unit_en": "clove",
+        "internal_grams_per_unit": 3,
+        "nutrition_per_100g": {
+          "kcal": 149,
+          "protein_g": 6.4,
+          "carbs_g": 33,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 8.94,
+          "protein_g": 0.384,
+          "carbs_g": 1.98,
+          "fat_g": 0.03
+        }
+      },
+      {
+        "food_id": "oil",
+        "name_he": "שמן זית",
+        "name_en": "Olive oil",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 4.5,
+        "nutrition_per_100g": {
+          "kcal": 884,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 100
+        },
+        "estimated_nutrition": {
+          "kcal": 39.78,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 4.5
+        }
+      },
+      {
+        "food_id": "soy",
+        "name_he": "סויה מופחתת נתרן",
+        "name_en": "Reduced sodium soy sauce",
+        "quantity": 1,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 16,
+        "nutrition_per_100g": {
+          "kcal": 53,
+          "protein_g": 8,
+          "carbs_g": 4.9,
+          "fat_g": 0.6
+        },
+        "estimated_nutrition": {
+          "kcal": 8.48,
+          "protein_g": 1.28,
+          "carbs_g": 0.784,
+          "fat_g": 0.096
+        }
+      },
+      {
+        "food_id": "water",
+        "name_he": "מים",
+        "name_en": "Water",
+        "quantity": 2,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 15,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        },
+        "estimated_nutrition": {
+          "kcal": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        }
+      }
+    ],
+    "steps_he": [
+      "מקפיצים שום ובצל בשמן, עם צ׳ילי לפי הטעם.",
+      "מוסיפים בקר ומפוררים עד לבישול מלא.",
+      "מוסיפים פלפל, סויה ומים; מסיימים בבזיליקום ומגישים מעל האורז."
+    ],
+    "steps_en": [
+      "Sauté garlic and onion in oil with chili to taste.",
+      "Add beef and crumble until fully cooked.",
+      "Add pepper, soy sauce and water; finish with basil and serve over rice."
+    ],
+    "estimated_nutrition": {
+      "kcal": 639.4,
+      "protein_g": 45.7,
+      "carbs_g": 78.6,
+      "fat_g": 14.1
+    },
+    "nutrition_status": "provisional_generic_estimates_not_verified",
+    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available."
+  },
+  {
+    "id": "thai-basil-chicken",
+    "title_he": "עוף ובזיליקום",
+    "title_en": "Thai Basil Chicken",
+    "category": "Lunch & Dinner",
+    "collection": "Asian Kitchen",
+    "servings": 1,
+    "prep_minutes": 15,
+    "image": null,
+    "image_status": "pending",
+    "ingredients": [
+      {
+        "food_id": "chicken",
+        "name_he": "נתח חזה עוף בינוני לפני בישול",
+        "name_en": "Medium raw chicken breast portion",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 180,
+        "nutrition_per_100g": {
+          "kcal": 120,
+          "protein_g": 22.5,
+          "carbs_g": 0,
+          "fat_g": 2.6
+        },
+        "estimated_nutrition": {
+          "kcal": 216,
+          "protein_g": 40.5,
+          "carbs_g": 0,
+          "fat_g": 4.68
+        }
+      },
+      {
+        "food_id": "rice",
+        "name_he": "אורז מבושל",
+        "name_en": "Cooked rice",
+        "quantity": 1.5,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 158,
+        "nutrition_per_100g": {
+          "kcal": 130,
+          "protein_g": 2.7,
+          "carbs_g": 28.2,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 308.1,
+          "protein_g": 6.399,
+          "carbs_g": 66.834,
+          "fat_g": 0.711
+        }
+      },
+      {
+        "food_id": "pepper",
+        "name_he": "פלפל אדום",
+        "name_en": "Red bell pepper",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 120,
+        "nutrition_per_100g": {
+          "kcal": 31,
+          "protein_g": 1,
+          "carbs_g": 6,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 37.2,
+          "protein_g": 1.2,
+          "carbs_g": 7.2,
+          "fat_g": 0.36
+        }
+      },
+      {
+        "food_id": "onion",
+        "name_he": "בצל",
+        "name_en": "Onion",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 110,
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.1,
+          "carbs_g": 9.3,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 22,
+          "protein_g": 0.605,
+          "carbs_g": 5.115,
+          "fat_g": 0.055
+        }
+      },
+      {
+        "food_id": "basil",
+        "name_he": "עלי בזיליקום",
+        "name_en": "Basil leaves",
+        "quantity": 1,
+        "unit": "handful",
+        "unit_he": "חופן",
+        "unit_en": "handful",
+        "internal_grams_per_unit": 10,
+        "nutrition_per_100g": {
+          "kcal": 23,
+          "protein_g": 3.2,
+          "carbs_g": 2.7,
+          "fat_g": 0.6
+        },
+        "estimated_nutrition": {
+          "kcal": 2.3,
+          "protein_g": 0.32,
+          "carbs_g": 0.27,
+          "fat_g": 0.06
+        }
+      },
+      {
+        "food_id": "garlic",
+        "name_he": "שום",
+        "name_en": "Garlic",
+        "quantity": 2,
+        "unit": "clove",
+        "unit_he": "שן",
+        "unit_en": "clove",
+        "internal_grams_per_unit": 3,
+        "nutrition_per_100g": {
+          "kcal": 149,
+          "protein_g": 6.4,
+          "carbs_g": 33,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 8.94,
+          "protein_g": 0.384,
+          "carbs_g": 1.98,
+          "fat_g": 0.03
+        }
+      },
+      {
+        "food_id": "oil",
+        "name_he": "שמן זית",
+        "name_en": "Olive oil",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 4.5,
+        "nutrition_per_100g": {
+          "kcal": 884,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 100
+        },
+        "estimated_nutrition": {
+          "kcal": 39.78,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 4.5
+        }
+      },
+      {
+        "food_id": "soy",
+        "name_he": "סויה מופחתת נתרן",
+        "name_en": "Reduced sodium soy sauce",
+        "quantity": 1,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 16,
+        "nutrition_per_100g": {
+          "kcal": 53,
+          "protein_g": 8,
+          "carbs_g": 4.9,
+          "fat_g": 0.6
+        },
+        "estimated_nutrition": {
+          "kcal": 8.48,
+          "protein_g": 1.28,
+          "carbs_g": 0.784,
+          "fat_g": 0.096
+        }
+      },
+      {
+        "food_id": "lemon",
+        "name_he": "מיץ לימון",
+        "name_en": "Lemon juice",
+        "quantity": 1,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 15,
+        "nutrition_per_100g": {
+          "kcal": 22,
+          "protein_g": 0.4,
+          "carbs_g": 7,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 3.3,
+          "protein_g": 0.06,
+          "carbs_g": 1.05,
+          "fat_g": 0.03
+        }
+      },
+      {
+        "food_id": "water",
+        "name_he": "מים",
+        "name_en": "Water",
+        "quantity": 2,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 15,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        },
+        "estimated_nutrition": {
+          "kcal": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        }
+      }
+    ],
+    "steps_he": [
+      "צורבים קוביות עוף בשמן.",
+      "מוסיפים בצל, שום ופלפל, סויה ומים ומבשלים עד שהעוף מוכן.",
+      "מסיימים בבזיליקום ולימון, צ׳ילי לפי הטעם, ומגישים עם אורז."
+    ],
+    "steps_en": [
+      "Sear diced chicken in oil.",
+      "Add onion, garlic, pepper, soy sauce and water; cook chicken through.",
+      "Finish with basil and lemon, chili to taste, and serve with rice."
+    ],
+    "estimated_nutrition": {
+      "kcal": 646.1,
+      "protein_g": 50.7,
+      "carbs_g": 83.2,
+      "fat_g": 10.5
+    },
+    "nutrition_status": "provisional_generic_estimates_not_verified",
+    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available."
+  },
+  {
+    "id": "cashew-chicken",
+    "title_he": "עוף וקשיו",
+    "title_en": "Cashew Chicken",
+    "category": "Lunch & Dinner",
+    "collection": "Asian Kitchen",
+    "servings": 1,
+    "prep_minutes": 20,
+    "image": null,
+    "image_status": "pending",
+    "ingredients": [
+      {
+        "food_id": "chicken",
+        "name_he": "נתח חזה עוף בינוני לפני בישול",
+        "name_en": "Medium raw chicken breast portion",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 180,
+        "nutrition_per_100g": {
+          "kcal": 120,
+          "protein_g": 22.5,
+          "carbs_g": 0,
+          "fat_g": 2.6
+        },
+        "estimated_nutrition": {
+          "kcal": 216,
+          "protein_g": 40.5,
+          "carbs_g": 0,
+          "fat_g": 4.68
+        }
+      },
+      {
+        "food_id": "rice",
+        "name_he": "אורז מבושל",
+        "name_en": "Cooked rice",
+        "quantity": 1.25,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 158,
+        "nutrition_per_100g": {
+          "kcal": 130,
+          "protein_g": 2.7,
+          "carbs_g": 28.2,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 256.75,
+          "protein_g": 5.332,
+          "carbs_g": 55.695,
+          "fat_g": 0.593
+        }
+      },
+      {
+        "food_id": "cashew",
+        "name_he": "קשיו טבעי",
+        "name_en": "Unsalted cashew",
+        "quantity": 10,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 1.6,
+        "nutrition_per_100g": {
+          "kcal": 553,
+          "protein_g": 18.2,
+          "carbs_g": 30.2,
+          "fat_g": 43.9
+        },
+        "estimated_nutrition": {
+          "kcal": 88.48,
+          "protein_g": 2.912,
+          "carbs_g": 4.832,
+          "fat_g": 7.024
+        }
+      },
+      {
+        "food_id": "pepper",
+        "name_he": "פלפל אדום",
+        "name_en": "Red bell pepper",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 120,
+        "nutrition_per_100g": {
+          "kcal": 31,
+          "protein_g": 1,
+          "carbs_g": 6,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 37.2,
+          "protein_g": 1.2,
+          "carbs_g": 7.2,
+          "fat_g": 0.36
+        }
+      },
+      {
+        "food_id": "onion",
+        "name_he": "בצל",
+        "name_en": "Onion",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 110,
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.1,
+          "carbs_g": 9.3,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 22,
+          "protein_g": 0.605,
+          "carbs_g": 5.115,
+          "fat_g": 0.055
+        }
+      },
+      {
+        "food_id": "mushroom",
+        "name_he": "פטריות טריות",
+        "name_en": "Fresh mushrooms",
+        "quantity": 0.5,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 70,
+        "nutrition_per_100g": {
+          "kcal": 22,
+          "protein_g": 3.1,
+          "carbs_g": 3.3,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 7.7,
+          "protein_g": 1.085,
+          "carbs_g": 1.155,
+          "fat_g": 0.105
+        }
+      },
+      {
+        "food_id": "garlic",
+        "name_he": "שום",
+        "name_en": "Garlic",
+        "quantity": 2,
+        "unit": "clove",
+        "unit_he": "שן",
+        "unit_en": "clove",
+        "internal_grams_per_unit": 3,
+        "nutrition_per_100g": {
+          "kcal": 149,
+          "protein_g": 6.4,
+          "carbs_g": 33,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 8.94,
+          "protein_g": 0.384,
+          "carbs_g": 1.98,
+          "fat_g": 0.03
+        }
+      },
+      {
+        "food_id": "oil",
+        "name_he": "שמן זית",
+        "name_en": "Olive oil",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 4.5,
+        "nutrition_per_100g": {
+          "kcal": 884,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 100
+        },
+        "estimated_nutrition": {
+          "kcal": 39.78,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 4.5
+        }
+      },
+      {
+        "food_id": "soy",
+        "name_he": "סויה מופחתת נתרן",
+        "name_en": "Reduced sodium soy sauce",
+        "quantity": 1,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 16,
+        "nutrition_per_100g": {
+          "kcal": 53,
+          "protein_g": 8,
+          "carbs_g": 4.9,
+          "fat_g": 0.6
+        },
+        "estimated_nutrition": {
+          "kcal": 8.48,
+          "protein_g": 1.28,
+          "carbs_g": 0.784,
+          "fat_g": 0.096
+        }
+      },
+      {
+        "food_id": "honey",
+        "name_he": "דבש",
+        "name_en": "Honey",
+        "quantity": 0.5,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 7,
+        "nutrition_per_100g": {
+          "kcal": 304,
+          "protein_g": 0.3,
+          "carbs_g": 82.4,
+          "fat_g": 0
+        },
+        "estimated_nutrition": {
+          "kcal": 10.64,
+          "protein_g": 0.011,
+          "carbs_g": 2.884,
+          "fat_g": 0
+        }
+      },
+      {
+        "food_id": "water",
+        "name_he": "מים",
+        "name_en": "Water",
+        "quantity": 2,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 15,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        },
+        "estimated_nutrition": {
+          "kcal": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        }
+      }
+    ],
+    "steps_he": [
+      "קולים קשיו במחבת יבשה ומוציאים.",
+      "צורבים עוף בשמן ומוסיפים שום, בצל, פלפל ופטריות.",
+      "מוסיפים סויה, דבש ומים ומבשלים עד שהעוף מוכן; מחזירים קשיו ומגישים עם אורז."
+    ],
+    "steps_en": [
+      "Toast cashews in a dry pan and remove.",
+      "Sear chicken in oil and add garlic, onion, pepper and mushrooms.",
+      "Add soy sauce, honey and water; cook through, return cashews and serve with rice."
+    ],
+    "estimated_nutrition": {
+      "kcal": 696,
+      "protein_g": 53.3,
+      "carbs_g": 79.6,
+      "fat_g": 17.4
+    },
+    "nutrition_status": "provisional_generic_estimates_not_verified",
+    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available."
+  },
+  {
+    "id": "khao-pad-chicken",
+    "title_he": "אורז מוקפץ עם עוף",
+    "title_en": "Khao Pad Chicken",
+    "category": "Lunch & Dinner",
+    "collection": "Asian Kitchen",
+    "servings": 1,
+    "prep_minutes": 15,
+    "image": null,
+    "image_status": "pending",
+    "ingredients": [
+      {
+        "food_id": "chicken",
+        "name_he": "נתח חזה עוף בינוני לפני בישול",
+        "name_en": "Medium raw chicken breast portion",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 180,
+        "nutrition_per_100g": {
+          "kcal": 120,
+          "protein_g": 22.5,
+          "carbs_g": 0,
+          "fat_g": 2.6
+        },
+        "estimated_nutrition": {
+          "kcal": 216,
+          "protein_g": 40.5,
+          "carbs_g": 0,
+          "fat_g": 4.68
+        }
+      },
+      {
+        "food_id": "rice",
+        "name_he": "אורז מבושל",
+        "name_en": "Cooked rice",
+        "quantity": 1.25,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 158,
+        "nutrition_per_100g": {
+          "kcal": 130,
+          "protein_g": 2.7,
+          "carbs_g": 28.2,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 256.75,
+          "protein_g": 5.332,
+          "carbs_g": 55.695,
+          "fat_g": 0.593
+        }
+      },
+      {
+        "food_id": "egg",
+        "name_he": "ביצה",
+        "name_en": "Egg",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 50,
+        "nutrition_per_100g": {
+          "kcal": 143,
+          "protein_g": 12.6,
+          "carbs_g": 0.7,
+          "fat_g": 9.5
+        },
+        "estimated_nutrition": {
+          "kcal": 71.5,
+          "protein_g": 6.3,
+          "carbs_g": 0.35,
+          "fat_g": 4.75
+        }
+      },
+      {
+        "food_id": "carrotcup",
+        "name_he": "גזר חתוך",
+        "name_en": "Chopped carrot",
+        "quantity": 0.5,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 128,
+        "nutrition_per_100g": {
+          "kcal": 41,
+          "protein_g": 0.9,
+          "carbs_g": 9.6,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 26.24,
+          "protein_g": 0.576,
+          "carbs_g": 6.144,
+          "fat_g": 0.128
+        }
+      },
+      {
+        "food_id": "peas",
+        "name_he": "אפונה ירוקה מבושלת",
+        "name_en": "Cooked green peas",
+        "quantity": 0.5,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 160,
+        "nutrition_per_100g": {
+          "kcal": 84,
+          "protein_g": 5.4,
+          "carbs_g": 15.6,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 67.2,
+          "protein_g": 4.32,
+          "carbs_g": 12.48,
+          "fat_g": 0.16
+        }
+      },
+      {
+        "food_id": "scallion",
+        "name_he": "בצל ירוק",
+        "name_en": "Scallion",
+        "quantity": 2,
+        "unit": "stalk",
+        "unit_he": "גבעול",
+        "unit_en": "stalk",
+        "internal_grams_per_unit": 15,
+        "nutrition_per_100g": {
+          "kcal": 32,
+          "protein_g": 1.8,
+          "carbs_g": 7.3,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 9.6,
+          "protein_g": 0.54,
+          "carbs_g": 2.19,
+          "fat_g": 0.06
+        }
+      },
+      {
+        "food_id": "garlic",
+        "name_he": "שום",
+        "name_en": "Garlic",
+        "quantity": 2,
+        "unit": "clove",
+        "unit_he": "שן",
+        "unit_en": "clove",
+        "internal_grams_per_unit": 3,
+        "nutrition_per_100g": {
+          "kcal": 149,
+          "protein_g": 6.4,
+          "carbs_g": 33,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 8.94,
+          "protein_g": 0.384,
+          "carbs_g": 1.98,
+          "fat_g": 0.03
+        }
+      },
+      {
+        "food_id": "oil",
+        "name_he": "שמן זית",
+        "name_en": "Olive oil",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 4.5,
+        "nutrition_per_100g": {
+          "kcal": 884,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 100
+        },
+        "estimated_nutrition": {
+          "kcal": 39.78,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 4.5
+        }
+      },
+      {
+        "food_id": "soy",
+        "name_he": "סויה מופחתת נתרן",
+        "name_en": "Reduced sodium soy sauce",
+        "quantity": 1,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 16,
+        "nutrition_per_100g": {
+          "kcal": 53,
+          "protein_g": 8,
+          "carbs_g": 4.9,
+          "fat_g": 0.6
+        },
+        "estimated_nutrition": {
+          "kcal": 8.48,
+          "protein_g": 1.28,
+          "carbs_g": 0.784,
+          "fat_g": 0.096
+        }
+      },
+      {
+        "food_id": "lemon",
+        "name_he": "מיץ לימון",
+        "name_en": "Lemon juice",
+        "quantity": 1,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 15,
+        "nutrition_per_100g": {
+          "kcal": 22,
+          "protein_g": 0.4,
+          "carbs_g": 7,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 3.3,
+          "protein_g": 0.06,
+          "carbs_g": 1.05,
+          "fat_g": 0.03
+        }
+      },
+      {
+        "food_id": "cucumber",
+        "name_he": "מלפפון",
+        "name_en": "Cucumber",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 100,
+        "nutrition_per_100g": {
+          "kcal": 15,
+          "protein_g": 0.7,
+          "carbs_g": 3.6,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 15,
+          "protein_g": 0.7,
+          "carbs_g": 3.6,
+          "fat_g": 0.1
+        }
+      }
+    ],
+    "steps_he": [
+      "צורבים עוף ושום בשמן ומוסיפים גזר ואפונה.",
+      "מזיזים לצד המחבת ומקשקשים ביצה.",
+      "מוסיפים אורז מבושל שקורר ונשמר במקרר בבטחה וסויה; מחממים היטב עד שהעוף מוכן.",
+      "מגישים עם בצל ירוק, לימון ומלפפון."
+    ],
+    "steps_en": [
+      "Sear chicken and garlic in oil; add carrot and peas.",
+      "Push aside and scramble the egg.",
+      "Add safely refrigerated cooked rice and soy sauce; heat thoroughly and cook chicken through.",
+      "Serve with scallions, lemon and cucumber."
+    ],
+    "estimated_nutrition": {
+      "kcal": 722.8,
+      "protein_g": 60,
+      "carbs_g": 84.3,
+      "fat_g": 15.1
+    },
+    "nutrition_status": "provisional_generic_estimates_not_verified",
+    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available."
+  },
+  {
+    "id": "asian-chicken-noodles",
+    "title_he": "אטריות מוקפצות עם עוף",
+    "title_en": "Asian Chicken Noodles",
+    "category": "Lunch & Dinner",
+    "collection": "Asian Kitchen",
+    "servings": 1,
+    "prep_minutes": 20,
+    "image": null,
+    "image_status": "pending",
+    "ingredients": [
+      {
+        "food_id": "chicken",
+        "name_he": "נתח חזה עוף בינוני לפני בישול",
+        "name_en": "Medium raw chicken breast portion",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 180,
+        "nutrition_per_100g": {
+          "kcal": 120,
+          "protein_g": 22.5,
+          "carbs_g": 0,
+          "fat_g": 2.6
+        },
+        "estimated_nutrition": {
+          "kcal": 216,
+          "protein_g": 40.5,
+          "carbs_g": 0,
+          "fat_g": 4.68
+        }
+      },
+      {
+        "food_id": "noodles",
+        "name_he": "אטריות אורז מבושלות",
+        "name_en": "Cooked rice noodles",
+        "quantity": 1.5,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 176,
+        "nutrition_per_100g": {
+          "kcal": 108,
+          "protein_g": 1.8,
+          "carbs_g": 24,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 285.12,
+          "protein_g": 4.752,
+          "carbs_g": 63.36,
+          "fat_g": 0.528
+        }
+      },
+      {
+        "food_id": "cabbage",
+        "name_he": "כרוב חתוך",
+        "name_en": "Shredded cabbage",
+        "quantity": 1,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 89,
+        "nutrition_per_100g": {
+          "kcal": 25,
+          "protein_g": 1.3,
+          "carbs_g": 5.8,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 22.25,
+          "protein_g": 1.157,
+          "carbs_g": 5.162,
+          "fat_g": 0.089
+        }
+      },
+      {
+        "food_id": "carrot",
+        "name_he": "גזר בינוני",
+        "name_en": "Medium carrot",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 61,
+        "nutrition_per_100g": {
+          "kcal": 41,
+          "protein_g": 0.9,
+          "carbs_g": 9.6,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 12.505,
+          "protein_g": 0.274,
+          "carbs_g": 2.928,
+          "fat_g": 0.061
+        }
+      },
+      {
+        "food_id": "pepper",
+        "name_he": "פלפל אדום",
+        "name_en": "Red bell pepper",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 120,
+        "nutrition_per_100g": {
+          "kcal": 31,
+          "protein_g": 1,
+          "carbs_g": 6,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 18.6,
+          "protein_g": 0.6,
+          "carbs_g": 3.6,
+          "fat_g": 0.18
+        }
+      },
+      {
+        "food_id": "onion",
+        "name_he": "בצל",
+        "name_en": "Onion",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 110,
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.1,
+          "carbs_g": 9.3,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 22,
+          "protein_g": 0.605,
+          "carbs_g": 5.115,
+          "fat_g": 0.055
+        }
+      },
+      {
+        "food_id": "garlic",
+        "name_he": "שום",
+        "name_en": "Garlic",
+        "quantity": 2,
+        "unit": "clove",
+        "unit_he": "שן",
+        "unit_en": "clove",
+        "internal_grams_per_unit": 3,
+        "nutrition_per_100g": {
+          "kcal": 149,
+          "protein_g": 6.4,
+          "carbs_g": 33,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 8.94,
+          "protein_g": 0.384,
+          "carbs_g": 1.98,
+          "fat_g": 0.03
+        }
+      },
+      {
+        "food_id": "ginger",
+        "name_he": "ג׳ינג׳ר טחון (אופציונלי)",
+        "name_en": "Ground ginger (optional)",
+        "quantity": 0.25,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 1.8,
+        "nutrition_per_100g": {
+          "kcal": 335,
+          "protein_g": 9,
+          "carbs_g": 72,
+          "fat_g": 4.2
+        },
+        "estimated_nutrition": {
+          "kcal": 1.508,
+          "protein_g": 0.041,
+          "carbs_g": 0.324,
+          "fat_g": 0.019
+        }
+      },
+      {
+        "food_id": "oil",
+        "name_he": "שמן זית",
+        "name_en": "Olive oil",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 4.5,
+        "nutrition_per_100g": {
+          "kcal": 884,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 100
+        },
+        "estimated_nutrition": {
+          "kcal": 39.78,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 4.5
+        }
+      },
+      {
+        "food_id": "soy",
+        "name_he": "סויה מופחתת נתרן",
+        "name_en": "Reduced sodium soy sauce",
+        "quantity": 1,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 16,
+        "nutrition_per_100g": {
+          "kcal": 53,
+          "protein_g": 8,
+          "carbs_g": 4.9,
+          "fat_g": 0.6
+        },
+        "estimated_nutrition": {
+          "kcal": 8.48,
+          "protein_g": 1.28,
+          "carbs_g": 0.784,
+          "fat_g": 0.096
+        }
+      },
+      {
+        "food_id": "pb",
+        "name_he": "חמאת בוטנים טבעית",
+        "name_en": "Natural peanut butter",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 5,
+        "nutrition_per_100g": {
+          "kcal": 590,
+          "protein_g": 25,
+          "carbs_g": 20,
+          "fat_g": 50
+        },
+        "estimated_nutrition": {
+          "kcal": 29.5,
+          "protein_g": 1.25,
+          "carbs_g": 1,
+          "fat_g": 2.5
+        }
+      },
+      {
+        "food_id": "lemon",
+        "name_he": "מיץ לימון",
+        "name_en": "Lemon juice",
+        "quantity": 1,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 15,
+        "nutrition_per_100g": {
+          "kcal": 22,
+          "protein_g": 0.4,
+          "carbs_g": 7,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 3.3,
+          "protein_g": 0.06,
+          "carbs_g": 1.05,
+          "fat_g": 0.03
+        }
+      },
+      {
+        "food_id": "water",
+        "name_he": "מים",
+        "name_en": "Water",
+        "quantity": 2,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 15,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        },
+        "estimated_nutrition": {
+          "kcal": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        }
+      }
+    ],
+    "steps_he": [
+      "מכינים אטריות לפי האריזה.",
+      "צורבים עוף בשמן עם שום וג׳ינג׳ר אופציונלי; מוסיפים ירקות ומבשלים היטב.",
+      "מערבבים סויה, חמאת בוטנים, לימון ומים ומוסיפים עם האטריות."
+    ],
+    "steps_en": [
+      "Cook noodles according to the package.",
+      "Sear chicken in oil with garlic and optional ginger; add vegetables and cook through.",
+      "Mix soy sauce, peanut butter, lemon and water; toss with noodles."
+    ],
+    "estimated_nutrition": {
+      "kcal": 668,
+      "protein_g": 50.9,
+      "carbs_g": 85.3,
+      "fat_g": 12.8
+    },
+    "nutrition_status": "provisional_generic_estimates_not_verified",
+    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available."
+  },
+  {
+    "id": "thai-beef-salad",
+    "title_he": "סלט בקר תאילנדי",
+    "title_en": "Thai Beef Salad",
+    "category": "Lunch & Dinner",
+    "collection": "Asian Kitchen",
+    "servings": 1,
+    "prep_minutes": 15,
+    "image": null,
+    "image_status": "pending",
+    "ingredients": [
+      {
+        "food_id": "steak",
+        "name_he": "סטייק סינטה בינוני לפני בישול",
+        "name_en": "Medium raw trimmed sirloin steak",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 180,
+        "nutrition_per_100g": {
+          "kcal": 150,
+          "protein_g": 22,
+          "carbs_g": 0,
+          "fat_g": 6.5
+        },
+        "estimated_nutrition": {
+          "kcal": 270,
+          "protein_g": 39.6,
+          "carbs_g": 0,
+          "fat_g": 11.7
+        }
+      },
+      {
+        "food_id": "greens",
+        "name_he": "חסה וכרוב חתוכים",
+        "name_en": "Chopped lettuce and cabbage",
+        "quantity": 2,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 65,
+        "nutrition_per_100g": {
+          "kcal": 20,
+          "protein_g": 1.3,
+          "carbs_g": 4,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 26,
+          "protein_g": 1.69,
+          "carbs_g": 5.2,
+          "fat_g": 0.26
+        }
+      },
+      {
+        "food_id": "cucumber",
+        "name_he": "מלפפון",
+        "name_en": "Cucumber",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 100,
+        "nutrition_per_100g": {
+          "kcal": 15,
+          "protein_g": 0.7,
+          "carbs_g": 3.6,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 15,
+          "protein_g": 0.7,
+          "carbs_g": 3.6,
+          "fat_g": 0.1
+        }
+      },
+      {
+        "food_id": "tomato",
+        "name_he": "עגבנייה",
+        "name_en": "Tomato",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 120,
+        "nutrition_per_100g": {
+          "kcal": 18,
+          "protein_g": 0.9,
+          "carbs_g": 3.9,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 21.6,
+          "protein_g": 1.08,
+          "carbs_g": 4.68,
+          "fat_g": 0.24
+        }
+      },
+      {
+        "food_id": "carrot",
+        "name_he": "גזר בינוני",
+        "name_en": "Medium carrot",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 61,
+        "nutrition_per_100g": {
+          "kcal": 41,
+          "protein_g": 0.9,
+          "carbs_g": 9.6,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 12.505,
+          "protein_g": 0.274,
+          "carbs_g": 2.928,
+          "fat_g": 0.061
+        }
+      },
+      {
+        "food_id": "redonion",
+        "name_he": "בצל סגול",
+        "name_en": "Red onion",
+        "quantity": 0.25,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 110,
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.1,
+          "carbs_g": 9.3,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 11,
+          "protein_g": 0.303,
+          "carbs_g": 2.558,
+          "fat_g": 0.028
+        }
+      },
+      {
+        "food_id": "herbs",
+        "name_he": "נענע וכוסברה",
+        "name_en": "Mint and cilantro",
+        "quantity": 1,
+        "unit": "handful",
+        "unit_he": "חופן",
+        "unit_en": "handful",
+        "internal_grams_per_unit": 10,
+        "nutrition_per_100g": {
+          "kcal": 30,
+          "protein_g": 2.5,
+          "carbs_g": 5,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 3,
+          "protein_g": 0.25,
+          "carbs_g": 0.5,
+          "fat_g": 0.05
+        }
+      },
+      {
+        "food_id": "rice",
+        "name_he": "אורז מבושל",
+        "name_en": "Cooked rice",
+        "quantity": 0.75,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 158,
+        "nutrition_per_100g": {
+          "kcal": 130,
+          "protein_g": 2.7,
+          "carbs_g": 28.2,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 154.05,
+          "protein_g": 3.2,
+          "carbs_g": 33.417,
+          "fat_g": 0.355
+        }
+      },
+      {
+        "food_id": "oil",
+        "name_he": "שמן זית",
+        "name_en": "Olive oil",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 4.5,
+        "nutrition_per_100g": {
+          "kcal": 884,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 100
+        },
+        "estimated_nutrition": {
+          "kcal": 39.78,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 4.5
+        }
+      },
+      {
+        "food_id": "lemon",
+        "name_he": "מיץ לימון",
+        "name_en": "Lemon juice",
+        "quantity": 2,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 15,
+        "nutrition_per_100g": {
+          "kcal": 22,
+          "protein_g": 0.4,
+          "carbs_g": 7,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 6.6,
+          "protein_g": 0.12,
+          "carbs_g": 2.1,
+          "fat_g": 0.06
+        }
+      },
+      {
+        "food_id": "soy",
+        "name_he": "סויה מופחתת נתרן",
+        "name_en": "Reduced sodium soy sauce",
+        "quantity": 1,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 16,
+        "nutrition_per_100g": {
+          "kcal": 53,
+          "protein_g": 8,
+          "carbs_g": 4.9,
+          "fat_g": 0.6
+        },
+        "estimated_nutrition": {
+          "kcal": 8.48,
+          "protein_g": 1.28,
+          "carbs_g": 0.784,
+          "fat_g": 0.096
+        }
+      },
+      {
+        "food_id": "garlic",
+        "name_he": "שום",
+        "name_en": "Garlic",
+        "quantity": 1,
+        "unit": "clove",
+        "unit_he": "שן",
+        "unit_en": "clove",
+        "internal_grams_per_unit": 3,
+        "nutrition_per_100g": {
+          "kcal": 149,
+          "protein_g": 6.4,
+          "carbs_g": 33,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 4.47,
+          "protein_g": 0.192,
+          "carbs_g": 0.99,
+          "fat_g": 0.015
+        }
+      },
+      {
+        "food_id": "honey",
+        "name_he": "דבש",
+        "name_en": "Honey",
+        "quantity": 0.5,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 7,
+        "nutrition_per_100g": {
+          "kcal": 304,
+          "protein_g": 0.3,
+          "carbs_g": 82.4,
+          "fat_g": 0
+        },
+        "estimated_nutrition": {
+          "kcal": 10.64,
+          "protein_g": 0.011,
+          "carbs_g": 2.884,
+          "fat_g": 0
+        }
+      }
+    ],
+    "steps_he": [
+      "צורבים סינטה בשמן, מניחים לנוח ופורסים.",
+      "מערבבים ירקות ועשבי תיבול.",
+      "מערבבים לימון, סויה, שום ודבש, צ׳ילי לפי הטעם; מוסיפים לסלט ומגישים אורז בצד."
+    ],
+    "steps_en": [
+      "Sear sirloin in oil, rest and slice.",
+      "Toss vegetables and herbs.",
+      "Mix lemon, soy sauce, garlic and honey with chili to taste; dress salad and serve rice on the side."
+    ],
+    "estimated_nutrition": {
+      "kcal": 583.1,
+      "protein_g": 48.7,
+      "carbs_g": 59.6,
+      "fat_g": 17.5
+    },
+    "nutrition_status": "provisional_generic_estimates_not_verified",
+    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available."
+  },
+  {
+    "id": "thai-chicken-curry",
+    "title_he": "קארי עוף ביתי",
+    "title_en": "Thai-Inspired Chicken Curry",
+    "category": "Lunch & Dinner",
+    "collection": "Asian Kitchen",
+    "servings": 1,
+    "prep_minutes": 25,
+    "image": null,
+    "image_status": "pending",
+    "ingredients": [
+      {
+        "food_id": "chicken",
+        "name_he": "נתח חזה עוף בינוני לפני בישול",
+        "name_en": "Medium raw chicken breast portion",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 180,
+        "nutrition_per_100g": {
+          "kcal": 120,
+          "protein_g": 22.5,
+          "carbs_g": 0,
+          "fat_g": 2.6
+        },
+        "estimated_nutrition": {
+          "kcal": 216,
+          "protein_g": 40.5,
+          "carbs_g": 0,
+          "fat_g": 4.68
+        }
+      },
+      {
+        "food_id": "rice",
+        "name_he": "אורז מבושל",
+        "name_en": "Cooked rice",
+        "quantity": 1.25,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 158,
+        "nutrition_per_100g": {
+          "kcal": 130,
+          "protein_g": 2.7,
+          "carbs_g": 28.2,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 256.75,
+          "protein_g": 5.332,
+          "carbs_g": 55.695,
+          "fat_g": 0.593
+        }
+      },
+      {
+        "food_id": "coconut",
+        "name_he": "חלב קוקוס מופחת שומן",
+        "name_en": "Light coconut milk",
+        "quantity": 0.5,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 240,
+        "nutrition_per_100g": {
+          "kcal": 75,
+          "protein_g": 0.7,
+          "carbs_g": 2,
+          "fat_g": 7
+        },
+        "estimated_nutrition": {
+          "kcal": 90,
+          "protein_g": 0.84,
+          "carbs_g": 2.4,
+          "fat_g": 8.4
+        }
+      },
+      {
+        "food_id": "water",
+        "name_he": "מים",
+        "name_en": "Water",
+        "quantity": 8,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 15,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        },
+        "estimated_nutrition": {
+          "kcal": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        }
+      },
+      {
+        "food_id": "curry",
+        "name_he": "אבקת קארי",
+        "name_en": "Curry powder",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 2,
+        "nutrition_per_100g": {
+          "kcal": 325,
+          "protein_g": 14,
+          "carbs_g": 58,
+          "fat_g": 14
+        },
+        "estimated_nutrition": {
+          "kcal": 6.5,
+          "protein_g": 0.28,
+          "carbs_g": 1.16,
+          "fat_g": 0.28
+        }
+      },
+      {
+        "food_id": "garlic",
+        "name_he": "שום",
+        "name_en": "Garlic",
+        "quantity": 1,
+        "unit": "clove",
+        "unit_he": "שן",
+        "unit_en": "clove",
+        "internal_grams_per_unit": 3,
+        "nutrition_per_100g": {
+          "kcal": 149,
+          "protein_g": 6.4,
+          "carbs_g": 33,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 4.47,
+          "protein_g": 0.192,
+          "carbs_g": 0.99,
+          "fat_g": 0.015
+        }
+      },
+      {
+        "food_id": "paprika",
+        "name_he": "פפריקה",
+        "name_en": "Paprika",
+        "quantity": 0.5,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 2.3,
+        "nutrition_per_100g": {
+          "kcal": 282,
+          "protein_g": 14,
+          "carbs_g": 54,
+          "fat_g": 13
+        },
+        "estimated_nutrition": {
+          "kcal": 3.243,
+          "protein_g": 0.161,
+          "carbs_g": 0.621,
+          "fat_g": 0.149
+        }
+      },
+      {
+        "food_id": "pepper",
+        "name_he": "פלפל אדום",
+        "name_en": "Red bell pepper",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 120,
+        "nutrition_per_100g": {
+          "kcal": 31,
+          "protein_g": 1,
+          "carbs_g": 6,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 18.6,
+          "protein_g": 0.6,
+          "carbs_g": 3.6,
+          "fat_g": 0.18
+        }
+      },
+      {
+        "food_id": "zucchini",
+        "name_he": "קישוא",
+        "name_en": "Zucchini",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 180,
+        "nutrition_per_100g": {
+          "kcal": 17,
+          "protein_g": 1.2,
+          "carbs_g": 3.1,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 15.3,
+          "protein_g": 1.08,
+          "carbs_g": 2.79,
+          "fat_g": 0.27
+        }
+      },
+      {
+        "food_id": "beans",
+        "name_he": "שעועית ירוקה חתוכה",
+        "name_en": "Chopped green beans",
+        "quantity": 0.5,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 100,
+        "nutrition_per_100g": {
+          "kcal": 31,
+          "protein_g": 1.8,
+          "carbs_g": 7,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 15.5,
+          "protein_g": 0.9,
+          "carbs_g": 3.5,
+          "fat_g": 0.1
+        }
+      },
+      {
+        "food_id": "onion",
+        "name_he": "בצל",
+        "name_en": "Onion",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 110,
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.1,
+          "carbs_g": 9.3,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 22,
+          "protein_g": 0.605,
+          "carbs_g": 5.115,
+          "fat_g": 0.055
+        }
+      },
+      {
+        "food_id": "oil",
+        "name_he": "שמן זית",
+        "name_en": "Olive oil",
+        "quantity": 0.5,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 4.5,
+        "nutrition_per_100g": {
+          "kcal": 884,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 100
+        },
+        "estimated_nutrition": {
+          "kcal": 19.89,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 2.25
+        }
+      },
+      {
+        "food_id": "basil",
+        "name_he": "עלי בזיליקום",
+        "name_en": "Basil leaves",
+        "quantity": 1,
+        "unit": "handful",
+        "unit_he": "חופן",
+        "unit_en": "handful",
+        "internal_grams_per_unit": 10,
+        "nutrition_per_100g": {
+          "kcal": 23,
+          "protein_g": 3.2,
+          "carbs_g": 2.7,
+          "fat_g": 0.6
+        },
+        "estimated_nutrition": {
+          "kcal": 2.3,
+          "protein_g": 0.32,
+          "carbs_g": 0.27,
+          "fat_g": 0.06
+        }
+      },
+      {
+        "food_id": "lemon",
+        "name_he": "מיץ לימון",
+        "name_en": "Lemon juice",
+        "quantity": 1,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 15,
+        "nutrition_per_100g": {
+          "kcal": 22,
+          "protein_g": 0.4,
+          "carbs_g": 7,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 3.3,
+          "protein_g": 0.06,
+          "carbs_g": 1.05,
+          "fat_g": 0.03
+        }
+      }
+    ],
+    "steps_he": [
+      "מקפיצים בצל ושום בחצי כפית שמן ומוסיפים אבקת קארי ופפריקה.",
+      "מוסיפים חלב קוקוס ומים, עוף וירקות ומבשלים עד שהעוף מוכן והרוטב מסמיך.",
+      "מסיימים בבזיליקום ולימון ומגישים עם אורז."
+    ],
+    "steps_en": [
+      "Sauté onion and garlic in half a teaspoon of oil; add curry powder and paprika.",
+      "Add coconut milk, water, chicken and vegetables; simmer until chicken is cooked and sauce thickens.",
+      "Finish with basil and lemon and serve with rice."
+    ],
+    "estimated_nutrition": {
+      "kcal": 673.9,
+      "protein_g": 50.9,
+      "carbs_g": 77.2,
+      "fat_g": 17.1
+    },
+    "nutrition_status": "provisional_generic_estimates_not_verified",
+    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available."
+  },
+  {
+    "id": "teriyaki-chicken-bowl",
+    "title_he": "קערת עוף בטריאקי",
+    "title_en": "Teriyaki Chicken Bowl",
+    "category": "Lunch & Dinner",
+    "collection": "Asian Kitchen",
+    "servings": 1,
+    "prep_minutes": 20,
+    "image": null,
+    "image_status": "pending",
+    "ingredients": [
+      {
+        "food_id": "chicken",
+        "name_he": "נתח חזה עוף בינוני לפני בישול",
+        "name_en": "Medium raw chicken breast portion",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 180,
+        "nutrition_per_100g": {
+          "kcal": 120,
+          "protein_g": 22.5,
+          "carbs_g": 0,
+          "fat_g": 2.6
+        },
+        "estimated_nutrition": {
+          "kcal": 216,
+          "protein_g": 40.5,
+          "carbs_g": 0,
+          "fat_g": 4.68
+        }
+      },
+      {
+        "food_id": "rice",
+        "name_he": "אורז מבושל",
+        "name_en": "Cooked rice",
+        "quantity": 1.5,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 158,
+        "nutrition_per_100g": {
+          "kcal": 130,
+          "protein_g": 2.7,
+          "carbs_g": 28.2,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 308.1,
+          "protein_g": 6.399,
+          "carbs_g": 66.834,
+          "fat_g": 0.711
+        }
+      },
+      {
+        "food_id": "broccoli",
+        "name_he": "ברוקולי חתוך",
+        "name_en": "Chopped broccoli",
+        "quantity": 1,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 91,
+        "nutrition_per_100g": {
+          "kcal": 34,
+          "protein_g": 2.8,
+          "carbs_g": 6.6,
+          "fat_g": 0.4
+        },
+        "estimated_nutrition": {
+          "kcal": 30.94,
+          "protein_g": 2.548,
+          "carbs_g": 6.006,
+          "fat_g": 0.364
+        }
+      },
+      {
+        "food_id": "carrot",
+        "name_he": "גזר בינוני",
+        "name_en": "Medium carrot",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 61,
+        "nutrition_per_100g": {
+          "kcal": 41,
+          "protein_g": 0.9,
+          "carbs_g": 9.6,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 12.505,
+          "protein_g": 0.274,
+          "carbs_g": 2.928,
+          "fat_g": 0.061
+        }
+      },
+      {
+        "food_id": "peas",
+        "name_he": "אפונה ירוקה מבושלת",
+        "name_en": "Cooked green peas",
+        "quantity": 0.5,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 160,
+        "nutrition_per_100g": {
+          "kcal": 84,
+          "protein_g": 5.4,
+          "carbs_g": 15.6,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 67.2,
+          "protein_g": 4.32,
+          "carbs_g": 12.48,
+          "fat_g": 0.16
+        }
+      },
+      {
+        "food_id": "oil",
+        "name_he": "שמן זית",
+        "name_en": "Olive oil",
+        "quantity": 0.5,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 4.5,
+        "nutrition_per_100g": {
+          "kcal": 884,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 100
+        },
+        "estimated_nutrition": {
+          "kcal": 19.89,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 2.25
+        }
+      },
+      {
+        "food_id": "soy",
+        "name_he": "סויה מופחתת נתרן",
+        "name_en": "Reduced sodium soy sauce",
+        "quantity": 1,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 16,
+        "nutrition_per_100g": {
+          "kcal": 53,
+          "protein_g": 8,
+          "carbs_g": 4.9,
+          "fat_g": 0.6
+        },
+        "estimated_nutrition": {
+          "kcal": 8.48,
+          "protein_g": 1.28,
+          "carbs_g": 0.784,
+          "fat_g": 0.096
+        }
+      },
+      {
+        "food_id": "honey",
+        "name_he": "דבש",
+        "name_en": "Honey",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 7,
+        "nutrition_per_100g": {
+          "kcal": 304,
+          "protein_g": 0.3,
+          "carbs_g": 82.4,
+          "fat_g": 0
+        },
+        "estimated_nutrition": {
+          "kcal": 21.28,
+          "protein_g": 0.021,
+          "carbs_g": 5.768,
+          "fat_g": 0
+        }
+      },
+      {
+        "food_id": "garlic",
+        "name_he": "שום",
+        "name_en": "Garlic",
+        "quantity": 1,
+        "unit": "clove",
+        "unit_he": "שן",
+        "unit_en": "clove",
+        "internal_grams_per_unit": 3,
+        "nutrition_per_100g": {
+          "kcal": 149,
+          "protein_g": 6.4,
+          "carbs_g": 33,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 4.47,
+          "protein_g": 0.192,
+          "carbs_g": 0.99,
+          "fat_g": 0.015
+        }
+      },
+      {
+        "food_id": "cornstarch",
+        "name_he": "קורנפלור",
+        "name_en": "Cornstarch",
+        "quantity": 0.5,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 2.7,
+        "nutrition_per_100g": {
+          "kcal": 381,
+          "protein_g": 0.3,
+          "carbs_g": 91,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 5.144,
+          "protein_g": 0.004,
+          "carbs_g": 1.229,
+          "fat_g": 0.001
+        }
+      },
+      {
+        "food_id": "water",
+        "name_he": "מים",
+        "name_en": "Water",
+        "quantity": 3,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 15,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        },
+        "estimated_nutrition": {
+          "kcal": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        }
+      },
+      {
+        "food_id": "sesame",
+        "name_he": "שומשום",
+        "name_en": "Sesame seeds",
+        "quantity": 0.5,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 3,
+        "nutrition_per_100g": {
+          "kcal": 573,
+          "protein_g": 17.7,
+          "carbs_g": 23.4,
+          "fat_g": 49.7
+        },
+        "estimated_nutrition": {
+          "kcal": 8.595,
+          "protein_g": 0.265,
+          "carbs_g": 0.351,
+          "fat_g": 0.746
+        }
+      },
+      {
+        "food_id": "ginger",
+        "name_he": "ג׳ינג׳ר טחון (אופציונלי)",
+        "name_en": "Ground ginger (optional)",
+        "quantity": 0.25,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 1.8,
+        "nutrition_per_100g": {
+          "kcal": 335,
+          "protein_g": 9,
+          "carbs_g": 72,
+          "fat_g": 4.2
+        },
+        "estimated_nutrition": {
+          "kcal": 1.508,
+          "protein_g": 0.041,
+          "carbs_g": 0.324,
+          "fat_g": 0.019
+        }
+      }
+    ],
+    "steps_he": [
+      "צורבים עוף בחצי כפית שמן ומאדים ירקות.",
+      "מערבבים סויה, דבש, שום, קורנפלור, מים וג׳ינג׳ר אופציונלי.",
+      "מוסיפים לעוף עד להסמכה ובישול מלא; מגישים על אורז עם ירקות ושומשום."
+    ],
+    "steps_en": [
+      "Sear chicken in half a teaspoon of oil and steam vegetables.",
+      "Mix soy sauce, honey, garlic, cornstarch, water and optional ginger.",
+      "Add to chicken until thickened and cooked through; serve over rice with vegetables and sesame."
+    ],
+    "estimated_nutrition": {
+      "kcal": 704.1,
+      "protein_g": 55.8,
+      "carbs_g": 97.7,
+      "fat_g": 9.1
+    },
+    "nutrition_status": "provisional_generic_estimates_not_verified",
+    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available."
+  }
+]
