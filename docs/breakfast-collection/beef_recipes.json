@@ -1,0 +1,1420 @@
+[
+  {
+    "id": "sirloin-rice",
+    "title_he": "סינטה צרובה עם אורז וירקות",
+    "title_en": "Sirloin & Rice",
+    "category": "Lunch & Dinner",
+    "collection": "Beef Kitchen",
+    "servings": 1,
+    "prep_minutes": 15,
+    "image": null,
+    "image_status": "pending",
+    "ingredients": [
+      {
+        "food_id": "steak",
+        "name_he": "סטייק סינטה בינוני לפני בישול",
+        "name_en": "Medium raw trimmed sirloin",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 180,
+        "nutrition_per_100g": {
+          "kcal": 150,
+          "protein_g": 22,
+          "carbs_g": 0,
+          "fat_g": 6.5
+        },
+        "estimated_nutrition": {
+          "kcal": 270,
+          "protein_g": 39.6,
+          "carbs_g": 0,
+          "fat_g": 11.7
+        }
+      },
+      {
+        "food_id": "rice",
+        "name_he": "אורז מבושל",
+        "name_en": "Cooked rice",
+        "quantity": 1.25,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 158,
+        "nutrition_per_100g": {
+          "kcal": 130,
+          "protein_g": 2.7,
+          "carbs_g": 28.2,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 256.75,
+          "protein_g": 5.332,
+          "carbs_g": 55.695,
+          "fat_g": 0.593
+        }
+      },
+      {
+        "food_id": "onion",
+        "name_he": "בצל",
+        "name_en": "Onion",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 110,
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.1,
+          "carbs_g": 9.3,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 22,
+          "protein_g": 0.605,
+          "carbs_g": 5.115,
+          "fat_g": 0.055
+        }
+      },
+      {
+        "food_id": "pepper",
+        "name_he": "פלפל אדום",
+        "name_en": "Red bell pepper",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 120,
+        "nutrition_per_100g": {
+          "kcal": 31,
+          "protein_g": 1,
+          "carbs_g": 6,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 37.2,
+          "protein_g": 1.2,
+          "carbs_g": 7.2,
+          "fat_g": 0.36
+        }
+      },
+      {
+        "food_id": "zucchini",
+        "name_he": "קישוא",
+        "name_en": "Zucchini",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 180,
+        "nutrition_per_100g": {
+          "kcal": 17,
+          "protein_g": 1.2,
+          "carbs_g": 3.1,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 15.3,
+          "protein_g": 1.08,
+          "carbs_g": 2.79,
+          "fat_g": 0.27
+        }
+      },
+      {
+        "food_id": "oil",
+        "name_he": "שמן זית",
+        "name_en": "Olive oil",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 4.5,
+        "nutrition_per_100g": {
+          "kcal": 884,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 100
+        },
+        "estimated_nutrition": {
+          "kcal": 39.78,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 4.5
+        }
+      },
+      {
+        "food_id": "garlic",
+        "name_he": "שום",
+        "name_en": "Garlic",
+        "quantity": 2,
+        "unit": "clove",
+        "unit_he": "שן",
+        "unit_en": "clove",
+        "internal_grams_per_unit": 3,
+        "nutrition_per_100g": {
+          "kcal": 149,
+          "protein_g": 6.4,
+          "carbs_g": 33,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 8.94,
+          "protein_g": 0.384,
+          "carbs_g": 1.98,
+          "fat_g": 0.03
+        }
+      }
+    ],
+    "steps_he": [
+      "צורבים סינטה במחבת חמה עם חלק מהשמן, מניחים לנוח ופורסים.",
+      "מקפיצים ירקות ושום בשמן שנותר ומתבלים בפפריקה, מלח ופלפל.",
+      "מגישים עם האורז."
+    ],
+    "steps_en": [
+      "Sear sirloin in part of the oil, rest and slice.",
+      "Sauté vegetables and garlic in remaining oil; season with paprika, salt and pepper.",
+      "Serve with rice."
+    ],
+    "estimated_nutrition": {
+      "kcal": 650,
+      "protein_g": 48.2,
+      "carbs_g": 72.8,
+      "fat_g": 17.5
+    },
+    "nutrition_status": "provisional_generic_estimates_not_verified",
+    "notes": "Use kosher-certified ingredients and meat, pareve bread and meat equipment. Ground beef calculation uses 5% fat; 10% changes nutrition. Household measures only. Medium steak internally estimated 180 g raw. Salt, pepper and dry spices to taste excluded from estimates. Times assume cooked rice/pasta available. Cook ground beef to 71°C."
+  },
+  {
+    "id": "homemade-burger",
+    "title_he": "המבורגר ביתי עם תפוחי אדמה קריספיים",
+    "title_en": "Homemade Burger",
+    "category": "Lunch & Dinner",
+    "collection": "Beef Kitchen",
+    "servings": 1,
+    "prep_minutes": 30,
+    "image": null,
+    "image_status": "pending",
+    "ingredients": [
+      {
+        "food_id": "beef",
+        "name_he": "בקר טחון 5% שומן לפני בישול",
+        "name_en": "Raw 5% ground beef",
+        "quantity": 0.75,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 225,
+        "nutrition_per_100g": {
+          "kcal": 137,
+          "protein_g": 21.4,
+          "carbs_g": 0,
+          "fat_g": 5
+        },
+        "estimated_nutrition": {
+          "kcal": 231.188,
+          "protein_g": 36.112,
+          "carbs_g": 0,
+          "fat_g": 8.438
+        }
+      },
+      {
+        "food_id": "bun",
+        "name_he": "לחמניית המבורגר פרווה",
+        "name_en": "Pareve burger bun",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 75,
+        "nutrition_per_100g": {
+          "kcal": 275,
+          "protein_g": 9,
+          "carbs_g": 50,
+          "fat_g": 4
+        },
+        "estimated_nutrition": {
+          "kcal": 206.25,
+          "protein_g": 6.75,
+          "carbs_g": 37.5,
+          "fat_g": 3
+        }
+      },
+      {
+        "food_id": "potato",
+        "name_he": "תפוח אדמה בינוני",
+        "name_en": "Medium potato",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 170,
+        "nutrition_per_100g": {
+          "kcal": 77,
+          "protein_g": 2,
+          "carbs_g": 17.5,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 130.9,
+          "protein_g": 3.4,
+          "carbs_g": 29.75,
+          "fat_g": 0.17
+        }
+      },
+      {
+        "food_id": "lettuce",
+        "name_he": "חסה",
+        "name_en": "Lettuce",
+        "quantity": 1,
+        "unit": "handful",
+        "unit_he": "חופן",
+        "unit_en": "handful",
+        "internal_grams_per_unit": 30,
+        "nutrition_per_100g": {
+          "kcal": 15,
+          "protein_g": 1.4,
+          "carbs_g": 2.9,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 4.5,
+          "protein_g": 0.42,
+          "carbs_g": 0.87,
+          "fat_g": 0.06
+        }
+      },
+      {
+        "food_id": "tomato",
+        "name_he": "עגבנייה",
+        "name_en": "Tomato",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 120,
+        "nutrition_per_100g": {
+          "kcal": 18,
+          "protein_g": 0.9,
+          "carbs_g": 3.9,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 10.8,
+          "protein_g": 0.54,
+          "carbs_g": 2.34,
+          "fat_g": 0.12
+        }
+      },
+      {
+        "food_id": "redonion",
+        "name_he": "בצל סגול",
+        "name_en": "Red onion",
+        "quantity": 0.25,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 110,
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.1,
+          "carbs_g": 9.3,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 11,
+          "protein_g": 0.303,
+          "carbs_g": 2.558,
+          "fat_g": 0.028
+        }
+      },
+      {
+        "food_id": "pickle",
+        "name_he": "מלפפון חמוץ",
+        "name_en": "Pickle",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 35,
+        "nutrition_per_100g": {
+          "kcal": 12,
+          "protein_g": 0.5,
+          "carbs_g": 2.4,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 4.2,
+          "protein_g": 0.175,
+          "carbs_g": 0.84,
+          "fat_g": 0.07
+        }
+      },
+      {
+        "food_id": "mustard",
+        "name_he": "חרדל",
+        "name_en": "Mustard",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 5,
+        "nutrition_per_100g": {
+          "kcal": 66,
+          "protein_g": 4,
+          "carbs_g": 6,
+          "fat_g": 4
+        },
+        "estimated_nutrition": {
+          "kcal": 3.3,
+          "protein_g": 0.2,
+          "carbs_g": 0.3,
+          "fat_g": 0.2
+        }
+      },
+      {
+        "food_id": "ketchup",
+        "name_he": "קטשופ",
+        "name_en": "Ketchup",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 5,
+        "nutrition_per_100g": {
+          "kcal": 112,
+          "protein_g": 1.3,
+          "carbs_g": 26,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 5.6,
+          "protein_g": 0.065,
+          "carbs_g": 1.3,
+          "fat_g": 0.01
+        }
+      },
+      {
+        "food_id": "oil",
+        "name_he": "שמן זית",
+        "name_en": "Olive oil",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 4.5,
+        "nutrition_per_100g": {
+          "kcal": 884,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 100
+        },
+        "estimated_nutrition": {
+          "kcal": 39.78,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 4.5
+        }
+      }
+    ],
+    "steps_he": [
+      "חותכים תפוח אדמה לפלחים, מערבבים עם שמן, פפריקה, מלח ופלפל ואופים ב־220 מעלות עד להזהבה.",
+      "יוצרים קציצת בקר וצורבים במחבת עד לבישול מלא.",
+      "מרכיבים בלחמנייה עם ירקות, חרדל וקטשופ."
+    ],
+    "steps_en": [
+      "Cut potato into wedges, toss with oil, paprika, salt and pepper and bake at 220°C until golden.",
+      "Shape beef into a patty and cook through in a pan.",
+      "Assemble in bun with vegetables, mustard and ketchup."
+    ],
+    "estimated_nutrition": {
+      "kcal": 647.5,
+      "protein_g": 48,
+      "carbs_g": 75.5,
+      "fat_g": 16.6
+    },
+    "nutrition_status": "provisional_generic_estimates_not_verified",
+    "notes": "Use kosher-certified ingredients and meat, pareve bread and meat equipment. Ground beef calculation uses 5% fat; 10% changes nutrition. Household measures only. Medium steak internally estimated 180 g raw. Salt, pepper and dry spices to taste excluded from estimates. Times assume cooked rice/pasta available. Cook ground beef to 71°C."
+  },
+  {
+    "id": "pasta-bolognese",
+    "title_he": "פסטה בולונז",
+    "title_en": "Pasta Bolognese",
+    "category": "Lunch & Dinner",
+    "collection": "Beef Kitchen",
+    "servings": 1,
+    "prep_minutes": 25,
+    "image": null,
+    "image_status": "pending",
+    "ingredients": [
+      {
+        "food_id": "beef",
+        "name_he": "בקר טחון 5% שומן לפני בישול",
+        "name_en": "Raw 5% ground beef",
+        "quantity": 0.75,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 225,
+        "nutrition_per_100g": {
+          "kcal": 137,
+          "protein_g": 21.4,
+          "carbs_g": 0,
+          "fat_g": 5
+        },
+        "estimated_nutrition": {
+          "kcal": 231.188,
+          "protein_g": 36.112,
+          "carbs_g": 0,
+          "fat_g": 8.438
+        }
+      },
+      {
+        "food_id": "pasta",
+        "name_he": "פסטה מלאה מבושלת",
+        "name_en": "Cooked whole wheat pasta",
+        "quantity": 1.5,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 140,
+        "nutrition_per_100g": {
+          "kcal": 149,
+          "protein_g": 6,
+          "carbs_g": 30,
+          "fat_g": 1.7
+        },
+        "estimated_nutrition": {
+          "kcal": 312.9,
+          "protein_g": 12.6,
+          "carbs_g": 63,
+          "fat_g": 3.57
+        }
+      },
+      {
+        "food_id": "crushed",
+        "name_he": "עגבניות מרוסקות",
+        "name_en": "Crushed tomatoes",
+        "quantity": 0.75,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 240,
+        "nutrition_per_100g": {
+          "kcal": 32,
+          "protein_g": 1.6,
+          "carbs_g": 7,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 57.6,
+          "protein_g": 2.88,
+          "carbs_g": 12.6,
+          "fat_g": 0.54
+        }
+      },
+      {
+        "food_id": "paste",
+        "name_he": "רסק עגבניות",
+        "name_en": "Tomato paste",
+        "quantity": 1,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 16,
+        "nutrition_per_100g": {
+          "kcal": 82,
+          "protein_g": 4.3,
+          "carbs_g": 19,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 13.12,
+          "protein_g": 0.688,
+          "carbs_g": 3.04,
+          "fat_g": 0.08
+        }
+      },
+      {
+        "food_id": "onion",
+        "name_he": "בצל",
+        "name_en": "Onion",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 110,
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.1,
+          "carbs_g": 9.3,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 22,
+          "protein_g": 0.605,
+          "carbs_g": 5.115,
+          "fat_g": 0.055
+        }
+      },
+      {
+        "food_id": "carrot",
+        "name_he": "גזר",
+        "name_en": "Carrot",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 61,
+        "nutrition_per_100g": {
+          "kcal": 41,
+          "protein_g": 0.9,
+          "carbs_g": 9.6,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 12.505,
+          "protein_g": 0.274,
+          "carbs_g": 2.928,
+          "fat_g": 0.061
+        }
+      },
+      {
+        "food_id": "garlic",
+        "name_he": "שום",
+        "name_en": "Garlic",
+        "quantity": 2,
+        "unit": "clove",
+        "unit_he": "שן",
+        "unit_en": "clove",
+        "internal_grams_per_unit": 3,
+        "nutrition_per_100g": {
+          "kcal": 149,
+          "protein_g": 6.4,
+          "carbs_g": 33,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 8.94,
+          "protein_g": 0.384,
+          "carbs_g": 1.98,
+          "fat_g": 0.03
+        }
+      },
+      {
+        "food_id": "oil",
+        "name_he": "שמן זית",
+        "name_en": "Olive oil",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 4.5,
+        "nutrition_per_100g": {
+          "kcal": 884,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 100
+        },
+        "estimated_nutrition": {
+          "kcal": 39.78,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 4.5
+        }
+      }
+    ],
+    "steps_he": [
+      "מקפיצים בצל ושום בשמן, מוסיפים בקר ומפוררים.",
+      "מוסיפים גזר מגורר, עגבניות, רסק, אורגנו, בזיליקום, מלח ופלפל ומבשלים כ־15 דקות עד לבישול מלא.",
+      "מגישים עם הפסטה."
+    ],
+    "steps_en": [
+      "Sauté onion and garlic in oil, add beef and crumble.",
+      "Add grated carrot, tomatoes, paste, oregano, basil, salt and pepper; simmer about 15 minutes until cooked through.",
+      "Serve with pasta."
+    ],
+    "estimated_nutrition": {
+      "kcal": 698,
+      "protein_g": 53.5,
+      "carbs_g": 88.7,
+      "fat_g": 17.3
+    },
+    "nutrition_status": "provisional_generic_estimates_not_verified",
+    "notes": "Use kosher-certified ingredients and meat, pareve bread and meat equipment. Ground beef calculation uses 5% fat; 10% changes nutrition. Household measures only. Medium steak internally estimated 180 g raw. Salt, pepper and dry spices to taste excluded from estimates. Times assume cooked rice/pasta available. Cook ground beef to 71°C."
+  },
+  {
+    "id": "mediterranean-beef-rice",
+    "title_he": "בקר טחון ברוטב עגבניות ואורז",
+    "title_en": "Mediterranean Beef & Rice",
+    "category": "Lunch & Dinner",
+    "collection": "Beef Kitchen",
+    "servings": 1,
+    "prep_minutes": 20,
+    "image": null,
+    "image_status": "pending",
+    "ingredients": [
+      {
+        "food_id": "beef",
+        "name_he": "בקר טחון 5% שומן לפני בישול",
+        "name_en": "Raw 5% ground beef",
+        "quantity": 0.75,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 225,
+        "nutrition_per_100g": {
+          "kcal": 137,
+          "protein_g": 21.4,
+          "carbs_g": 0,
+          "fat_g": 5
+        },
+        "estimated_nutrition": {
+          "kcal": 231.188,
+          "protein_g": 36.112,
+          "carbs_g": 0,
+          "fat_g": 8.438
+        }
+      },
+      {
+        "food_id": "rice",
+        "name_he": "אורז מבושל",
+        "name_en": "Cooked rice",
+        "quantity": 1.25,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 158,
+        "nutrition_per_100g": {
+          "kcal": 130,
+          "protein_g": 2.7,
+          "carbs_g": 28.2,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 256.75,
+          "protein_g": 5.332,
+          "carbs_g": 55.695,
+          "fat_g": 0.593
+        }
+      },
+      {
+        "food_id": "crushed",
+        "name_he": "עגבניות מרוסקות",
+        "name_en": "Crushed tomatoes",
+        "quantity": 0.5,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 240,
+        "nutrition_per_100g": {
+          "kcal": 32,
+          "protein_g": 1.6,
+          "carbs_g": 7,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 38.4,
+          "protein_g": 1.92,
+          "carbs_g": 8.4,
+          "fat_g": 0.36
+        }
+      },
+      {
+        "food_id": "onion",
+        "name_he": "בצל",
+        "name_en": "Onion",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 110,
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.1,
+          "carbs_g": 9.3,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 22,
+          "protein_g": 0.605,
+          "carbs_g": 5.115,
+          "fat_g": 0.055
+        }
+      },
+      {
+        "food_id": "pepper",
+        "name_he": "פלפל אדום",
+        "name_en": "Red bell pepper",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 120,
+        "nutrition_per_100g": {
+          "kcal": 31,
+          "protein_g": 1,
+          "carbs_g": 6,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 18.6,
+          "protein_g": 0.6,
+          "carbs_g": 3.6,
+          "fat_g": 0.18
+        }
+      },
+      {
+        "food_id": "zucchini",
+        "name_he": "קישוא",
+        "name_en": "Zucchini",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 180,
+        "nutrition_per_100g": {
+          "kcal": 17,
+          "protein_g": 1.2,
+          "carbs_g": 3.1,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 15.3,
+          "protein_g": 1.08,
+          "carbs_g": 2.79,
+          "fat_g": 0.27
+        }
+      },
+      {
+        "food_id": "garlic",
+        "name_he": "שום",
+        "name_en": "Garlic",
+        "quantity": 2,
+        "unit": "clove",
+        "unit_he": "שן",
+        "unit_en": "clove",
+        "internal_grams_per_unit": 3,
+        "nutrition_per_100g": {
+          "kcal": 149,
+          "protein_g": 6.4,
+          "carbs_g": 33,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 8.94,
+          "protein_g": 0.384,
+          "carbs_g": 1.98,
+          "fat_g": 0.03
+        }
+      },
+      {
+        "food_id": "oil",
+        "name_he": "שמן זית",
+        "name_en": "Olive oil",
+        "quantity": 1,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 4.5,
+        "nutrition_per_100g": {
+          "kcal": 884,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 100
+        },
+        "estimated_nutrition": {
+          "kcal": 39.78,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 4.5
+        }
+      },
+      {
+        "food_id": "parsley",
+        "name_he": "פטרוזיליה",
+        "name_en": "Parsley",
+        "quantity": 0.5,
+        "unit": "handful",
+        "unit_he": "חופן",
+        "unit_en": "handful",
+        "internal_grams_per_unit": 10,
+        "nutrition_per_100g": {
+          "kcal": 36,
+          "protein_g": 3,
+          "carbs_g": 6.3,
+          "fat_g": 0.8
+        },
+        "estimated_nutrition": {
+          "kcal": 1.8,
+          "protein_g": 0.15,
+          "carbs_g": 0.315,
+          "fat_g": 0.04
+        }
+      }
+    ],
+    "steps_he": [
+      "מקפיצים בצל ושום בשמן ומוסיפים בקר וירקות.",
+      "מוסיפים עגבניות, כמון, פפריקה, מלח ופלפל ומבשלים עד להסמכה ובישול מלא.",
+      "מגישים מעל אורז עם פטרוזיליה."
+    ],
+    "steps_en": [
+      "Sauté onion and garlic in oil, then add beef and vegetables.",
+      "Add tomatoes, cumin, paprika, salt and pepper; simmer until thickened and cooked through.",
+      "Serve over rice with parsley."
+    ],
+    "estimated_nutrition": {
+      "kcal": 632.8,
+      "protein_g": 46.2,
+      "carbs_g": 77.9,
+      "fat_g": 14.5
+    },
+    "nutrition_status": "provisional_generic_estimates_not_verified",
+    "notes": "Use kosher-certified ingredients and meat, pareve bread and meat equipment. Ground beef calculation uses 5% fat; 10% changes nutrition. Household measures only. Medium steak internally estimated 180 g raw. Salt, pepper and dry spices to taste excluded from estimates. Times assume cooked rice/pasta available. Cook ground beef to 71°C."
+  },
+  {
+    "id": "mexican-beef-wrap",
+    "title_he": "טורטייה מקסיקנית עם בקר",
+    "title_en": "Mexican Beef Wrap",
+    "category": "Lunch & Dinner",
+    "collection": "Beef Kitchen",
+    "servings": 1,
+    "prep_minutes": 15,
+    "image": null,
+    "image_status": "pending",
+    "ingredients": [
+      {
+        "food_id": "beef",
+        "name_he": "בקר טחון 5% שומן לפני בישול",
+        "name_en": "Raw 5% ground beef",
+        "quantity": 0.75,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 225,
+        "nutrition_per_100g": {
+          "kcal": 137,
+          "protein_g": 21.4,
+          "carbs_g": 0,
+          "fat_g": 5
+        },
+        "estimated_nutrition": {
+          "kcal": 231.188,
+          "protein_g": 36.112,
+          "carbs_g": 0,
+          "fat_g": 8.438
+        }
+      },
+      {
+        "food_id": "wrap",
+        "name_he": "טורטייה גדולה מחיטה מלאה פרווה",
+        "name_en": "Large pareve whole wheat tortilla",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 60,
+        "nutrition_per_100g": {
+          "kcal": 310,
+          "protein_g": 9,
+          "carbs_g": 50,
+          "fat_g": 8
+        },
+        "estimated_nutrition": {
+          "kcal": 186,
+          "protein_g": 5.4,
+          "carbs_g": 30,
+          "fat_g": 4.8
+        }
+      },
+      {
+        "food_id": "beans",
+        "name_he": "שעועית אדומה מבושלת",
+        "name_en": "Cooked kidney beans",
+        "quantity": 0.25,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 177,
+        "nutrition_per_100g": {
+          "kcal": 127,
+          "protein_g": 8.7,
+          "carbs_g": 22.8,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 56.197,
+          "protein_g": 3.85,
+          "carbs_g": 10.089,
+          "fat_g": 0.221
+        }
+      },
+      {
+        "food_id": "avocado",
+        "name_he": "אבוקדו",
+        "name_en": "Avocado",
+        "quantity": 0.25,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 150,
+        "nutrition_per_100g": {
+          "kcal": 160,
+          "protein_g": 2,
+          "carbs_g": 8.5,
+          "fat_g": 14.7
+        },
+        "estimated_nutrition": {
+          "kcal": 60,
+          "protein_g": 0.75,
+          "carbs_g": 3.188,
+          "fat_g": 5.513
+        }
+      },
+      {
+        "food_id": "pepper",
+        "name_he": "פלפל אדום",
+        "name_en": "Red bell pepper",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 120,
+        "nutrition_per_100g": {
+          "kcal": 31,
+          "protein_g": 1,
+          "carbs_g": 6,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 18.6,
+          "protein_g": 0.6,
+          "carbs_g": 3.6,
+          "fat_g": 0.18
+        }
+      },
+      {
+        "food_id": "onion",
+        "name_he": "בצל",
+        "name_en": "Onion",
+        "quantity": 0.25,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 110,
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.1,
+          "carbs_g": 9.3,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 11,
+          "protein_g": 0.303,
+          "carbs_g": 2.558,
+          "fat_g": 0.028
+        }
+      },
+      {
+        "food_id": "tomato",
+        "name_he": "עגבנייה",
+        "name_en": "Tomato",
+        "quantity": 0.5,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 120,
+        "nutrition_per_100g": {
+          "kcal": 18,
+          "protein_g": 0.9,
+          "carbs_g": 3.9,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 10.8,
+          "protein_g": 0.54,
+          "carbs_g": 2.34,
+          "fat_g": 0.12
+        }
+      },
+      {
+        "food_id": "lettuce",
+        "name_he": "חסה",
+        "name_en": "Lettuce",
+        "quantity": 1,
+        "unit": "handful",
+        "unit_he": "חופן",
+        "unit_en": "handful",
+        "internal_grams_per_unit": 30,
+        "nutrition_per_100g": {
+          "kcal": 15,
+          "protein_g": 1.4,
+          "carbs_g": 2.9,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 4.5,
+          "protein_g": 0.42,
+          "carbs_g": 0.87,
+          "fat_g": 0.06
+        }
+      },
+      {
+        "food_id": "oil",
+        "name_he": "שמן זית",
+        "name_en": "Olive oil",
+        "quantity": 0.5,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 4.5,
+        "nutrition_per_100g": {
+          "kcal": 884,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 100
+        },
+        "estimated_nutrition": {
+          "kcal": 19.89,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 2.25
+        }
+      },
+      {
+        "food_id": "lemon",
+        "name_he": "מיץ לימון",
+        "name_en": "Lemon juice",
+        "quantity": 1,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 15,
+        "nutrition_per_100g": {
+          "kcal": 22,
+          "protein_g": 0.4,
+          "carbs_g": 7,
+          "fat_g": 0.2
+        },
+        "estimated_nutrition": {
+          "kcal": 3.3,
+          "protein_g": 0.06,
+          "carbs_g": 1.05,
+          "fat_g": 0.03
+        }
+      },
+      {
+        "food_id": "garlic",
+        "name_he": "שום",
+        "name_en": "Garlic",
+        "quantity": 1,
+        "unit": "clove",
+        "unit_he": "שן",
+        "unit_en": "clove",
+        "internal_grams_per_unit": 3,
+        "nutrition_per_100g": {
+          "kcal": 149,
+          "protein_g": 6.4,
+          "carbs_g": 33,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 4.47,
+          "protein_g": 0.192,
+          "carbs_g": 0.99,
+          "fat_g": 0.015
+        }
+      }
+    ],
+    "steps_he": [
+      "צורבים בקר עם שמן, בצל, פלפל, שום, כמון ופפריקה עד לבישול מלא.",
+      "מוסיפים שעועית; מועכים אבוקדו עם לימון.",
+      "ממלאים את הטורטייה בבקר, אבוקדו וירקות טריים, מקפלים וצורבים במחבת יבשה."
+    ],
+    "steps_en": [
+      "Cook beef through with oil, onion, pepper, garlic, cumin and paprika.",
+      "Add beans; mash avocado with lemon.",
+      "Fill tortilla with beef, avocado and fresh vegetables, fold and toast in a dry pan."
+    ],
+    "estimated_nutrition": {
+      "kcal": 605.9,
+      "protein_g": 48.2,
+      "carbs_g": 54.7,
+      "fat_g": 21.7
+    },
+    "nutrition_status": "provisional_generic_estimates_not_verified",
+    "notes": "Use kosher-certified ingredients and meat, pareve bread and meat equipment. Ground beef calculation uses 5% fat; 10% changes nutrition. Household measures only. Medium steak internally estimated 180 g raw. Salt, pepper and dry spices to taste excluded from estimates. Times assume cooked rice/pasta available. Cook ground beef to 71°C."
+  },
+  {
+    "id": "beef-meatballs",
+    "title_he": "קציצות בקר ברוטב עגבניות",
+    "title_en": "Homemade Beef Meatballs",
+    "category": "Lunch & Dinner",
+    "collection": "Beef Kitchen",
+    "servings": 1,
+    "prep_minutes": 35,
+    "image": null,
+    "image_status": "pending",
+    "ingredients": [
+      {
+        "food_id": "beef",
+        "name_he": "בקר טחון 5% שומן לפני בישול",
+        "name_en": "Raw 5% ground beef",
+        "quantity": 0.75,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 225,
+        "nutrition_per_100g": {
+          "kcal": 137,
+          "protein_g": 21.4,
+          "carbs_g": 0,
+          "fat_g": 5
+        },
+        "estimated_nutrition": {
+          "kcal": 231.188,
+          "protein_g": 36.112,
+          "carbs_g": 0,
+          "fat_g": 8.438
+        }
+      },
+      {
+        "food_id": "egg",
+        "name_he": "ביצה קטנה",
+        "name_en": "Small egg",
+        "quantity": 1,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 38,
+        "nutrition_per_100g": {
+          "kcal": 143,
+          "protein_g": 12.6,
+          "carbs_g": 0.7,
+          "fat_g": 9.5
+        },
+        "estimated_nutrition": {
+          "kcal": 54.34,
+          "protein_g": 4.788,
+          "carbs_g": 0.266,
+          "fat_g": 3.61
+        }
+      },
+      {
+        "food_id": "oats",
+        "name_he": "שיבולת שועל יבשה",
+        "name_en": "Dry oats",
+        "quantity": 2,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 5.06,
+        "nutrition_per_100g": {
+          "kcal": 379,
+          "protein_g": 13.2,
+          "carbs_g": 67.7,
+          "fat_g": 6.5
+        },
+        "estimated_nutrition": {
+          "kcal": 38.355,
+          "protein_g": 1.336,
+          "carbs_g": 6.851,
+          "fat_g": 0.658
+        }
+      },
+      {
+        "food_id": "onion",
+        "name_he": "בצל",
+        "name_en": "Onion",
+        "quantity": 0.25,
+        "unit": "unit",
+        "unit_he": "יחידה",
+        "unit_en": "piece",
+        "internal_grams_per_unit": 110,
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.1,
+          "carbs_g": 9.3,
+          "fat_g": 0.1
+        },
+        "estimated_nutrition": {
+          "kcal": 11,
+          "protein_g": 0.303,
+          "carbs_g": 2.558,
+          "fat_g": 0.028
+        }
+      },
+      {
+        "food_id": "garlic",
+        "name_he": "שום",
+        "name_en": "Garlic",
+        "quantity": 2,
+        "unit": "clove",
+        "unit_he": "שן",
+        "unit_en": "clove",
+        "internal_grams_per_unit": 3,
+        "nutrition_per_100g": {
+          "kcal": 149,
+          "protein_g": 6.4,
+          "carbs_g": 33,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 8.94,
+          "protein_g": 0.384,
+          "carbs_g": 1.98,
+          "fat_g": 0.03
+        }
+      },
+      {
+        "food_id": "parsley",
+        "name_he": "פטרוזיליה",
+        "name_en": "Parsley",
+        "quantity": 0.5,
+        "unit": "handful",
+        "unit_he": "חופן",
+        "unit_en": "handful",
+        "internal_grams_per_unit": 10,
+        "nutrition_per_100g": {
+          "kcal": 36,
+          "protein_g": 3,
+          "carbs_g": 6.3,
+          "fat_g": 0.8
+        },
+        "estimated_nutrition": {
+          "kcal": 1.8,
+          "protein_g": 0.15,
+          "carbs_g": 0.315,
+          "fat_g": 0.04
+        }
+      },
+      {
+        "food_id": "crushed",
+        "name_he": "עגבניות מרוסקות",
+        "name_en": "Crushed tomatoes",
+        "quantity": 0.75,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 240,
+        "nutrition_per_100g": {
+          "kcal": 32,
+          "protein_g": 1.6,
+          "carbs_g": 7,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 57.6,
+          "protein_g": 2.88,
+          "carbs_g": 12.6,
+          "fat_g": 0.54
+        }
+      },
+      {
+        "food_id": "paste",
+        "name_he": "רסק עגבניות",
+        "name_en": "Tomato paste",
+        "quantity": 1,
+        "unit": "tbsp",
+        "unit_he": "כף",
+        "unit_en": "tbsp",
+        "internal_grams_per_unit": 16,
+        "nutrition_per_100g": {
+          "kcal": 82,
+          "protein_g": 4.3,
+          "carbs_g": 19,
+          "fat_g": 0.5
+        },
+        "estimated_nutrition": {
+          "kcal": 13.12,
+          "protein_g": 0.688,
+          "carbs_g": 3.04,
+          "fat_g": 0.08
+        }
+      },
+      {
+        "food_id": "oil",
+        "name_he": "שמן זית",
+        "name_en": "Olive oil",
+        "quantity": 0.5,
+        "unit": "tsp",
+        "unit_he": "כפית",
+        "unit_en": "tsp",
+        "internal_grams_per_unit": 4.5,
+        "nutrition_per_100g": {
+          "kcal": 884,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 100
+        },
+        "estimated_nutrition": {
+          "kcal": 19.89,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 2.25
+        }
+      },
+      {
+        "food_id": "water",
+        "name_he": "מים",
+        "name_en": "Water",
+        "quantity": 0.5,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 240,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        },
+        "estimated_nutrition": {
+          "kcal": 0,
+          "protein_g": 0,
+          "carbs_g": 0,
+          "fat_g": 0
+        }
+      },
+      {
+        "food_id": "rice",
+        "name_he": "אורז מבושל",
+        "name_en": "Cooked rice",
+        "quantity": 1.25,
+        "unit": "cup",
+        "unit_he": "כוס",
+        "unit_en": "cup",
+        "internal_grams_per_unit": 158,
+        "nutrition_per_100g": {
+          "kcal": 130,
+          "protein_g": 2.7,
+          "carbs_g": 28.2,
+          "fat_g": 0.3
+        },
+        "estimated_nutrition": {
+          "kcal": 256.75,
+          "protein_g": 5.332,
+          "carbs_g": 55.695,
+          "fat_g": 0.593
+        }
+      }
+    ],
+    "steps_he": [
+      "מערבבים בקר, ביצה, שיבולת שועל, בצל מגורר, שן שום, פטרוזיליה, כמון, מלח ופלפל ויוצרים קציצות.",
+      "מכינים רוטב מעגבניות, רסק, שן שום נוספת, שמן ומים.",
+      "מבשלים את הקציצות ברוטב עד לבישול מלא ומגישים לצד אורז."
+    ],
+    "steps_en": [
+      "Mix beef, egg, oats, grated onion, one garlic clove, parsley, cumin, salt and pepper; shape meatballs.",
+      "Prepare sauce from tomatoes, paste, remaining garlic, oil and water.",
+      "Simmer meatballs in sauce until fully cooked; serve with rice."
+    ],
+    "estimated_nutrition": {
+      "kcal": 693,
+      "protein_g": 52,
+      "carbs_g": 83.3,
+      "fat_g": 16.3
+    },
+    "nutrition_status": "provisional_generic_estimates_not_verified",
+    "notes": "Use kosher-certified ingredients and meat, pareve bread and meat equipment. Ground beef calculation uses 5% fat; 10% changes nutrition. Household measures only. Medium steak internally estimated 180 g raw. Salt, pepper and dry spices to taste excluded from estimates. Times assume cooked rice/pasta available. Cook ground beef to 71°C."
+  }
+]
