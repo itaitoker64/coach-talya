@@ -188,6 +188,15 @@ const DELAY = 800;
   await page.locator('.water-row').waitFor();
   check((await label()).includes('1.25'), 'the next screen uses the newer data (1.25 L)');
 
+  // ---- a screen that must wait for the server shows that it is loading
+  await page.evaluate(() => (location.hash = '#challenges'));
+  await page.waitForTimeout(400);
+  const loadingShown = await page.locator('main .spinner').count();
+  await page.locator('main h1').first().waitFor({ timeout: 10000 });
+  check(loadingShown === 1 && (await page.locator('main .spinner').count()) === 0, 'a screen waiting for the server shows a loading sign, then the screen');
+  await page.evaluate(() => (location.hash = '#today'));
+  await page.locator('.water-row').waitFor();
+
   // ---- a write the server refuses is kept and shown, not lost
   refuse = 'hydration_logs';
   await page.click('.add-water[data-ml="250"]');

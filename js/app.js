@@ -84,6 +84,7 @@ function parseHash() {
 const EDITOR_ROUTES = { 'plan-workout': '#training', exercises: '#training', exercise: '#training', 'challenge-edit': '#challenges' };
 
 let ready = false;
+let navToken = 0;
 async function route(keepScroll = false) {
   if (!ready) return;
   const { name, params } = parseHash();
@@ -95,6 +96,13 @@ async function route(keepScroll = false) {
   releaseUrls();
   touchedSinceDraw = false;
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.route === (TAB_OF[name] || name)));
+  // Moving to a screen that has to wait for the server: after a moment show that it is loading, instead of leaving
+  // the previous screen up (which looks stuck). Redraws of the same screen never flash.
+  const nav = ++navToken;
+  const before = main().firstElementChild; // a screen that has started drawing (even partly) is left alone
+  const slow = keepScroll === true ? null : setTimeout(() => {
+    if (nav === navToken && main().firstElementChild === before) main().innerHTML = `<div class="loading-screen"><div class="spinner" role="status" aria-label="${esc(t('loading'))}"></div></div>`;
+  }, 250);
   try {
     if (ctx.coach && !ctx.coach.current && name !== 'profile') await renderNoAthlete();
     else if (!ctx.bundle && name !== 'profile') await (ctx.coach ? renderNoAthlete() : renderWelcome());
@@ -102,6 +110,8 @@ async function route(keepScroll = false) {
   } catch (e) {
     console.error(e);
     main().innerHTML = `<div class="card error-card">${esc(errorText(e))}</div>`;
+  } finally {
+    clearTimeout(slow);
   }
   if (keepScroll !== true) window.scrollTo(0, 0);
 }

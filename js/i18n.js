@@ -7,7 +7,7 @@ const en = {
   weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
 
   // common
-  save: 'Save', saving: 'Saving…', saved: 'Saved', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', add: 'Add', undo: 'Undo',
+  save: 'Save', saving: 'Saving…', loading: 'Loading…', saved: 'Saved', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', add: 'Add', undo: 'Undo',
   confirmDelete: 'Delete this?', notes: 'Notes', search: 'Search', details: 'Details', next: 'Next',
   kg: 'kg', g: 'g', cm: 'cm', liters: 'L',
   calories: 'Calories', kcal: 'kcal', protein: 'Protein', carbs: 'Carbs', fat: 'Fat',
@@ -449,7 +449,7 @@ const he = {
   navToday: 'היום', navTraining: 'אימון', navNutrition: 'תזונה', navProgress: 'התקדמות', navProfile: 'פרופיל',
   weekdays: ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'],
 
-  save: 'שמירה', saving: 'שומר…', saved: 'נשמר', cancel: 'ביטול', delete: 'מחיקה', edit: 'עריכה', add: 'הוספה', undo: 'ביטול',
+  save: 'שמירה', saving: 'שומר…', loading: 'טוען…', saved: 'נשמר', cancel: 'ביטול', delete: 'מחיקה', edit: 'עריכה', add: 'הוספה', undo: 'ביטול',
   confirmDelete: 'למחוק?', notes: 'הערות', search: 'חיפוש', details: 'פירוט', next: 'הבא',
   kg: 'ק״ג', g: 'ג׳', cm: 'ס״מ', liters: 'ליטר',
   calories: 'קלוריות', kcal: 'קק״ל', protein: 'חלבון', carbs: 'פחמימות', fat: 'שומן',
