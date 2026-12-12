@@ -101,7 +101,9 @@ async function recovery(browser, base, lang) {
   check(hero.startsWith('Recovery Day') && hero.includes('Rest. Restore. Recharge.'), `${tag} hero: Recovery Day · Rest. Restore. Recharge.`);
   check((await page.locator('.session-hero h1').evaluate((e) => getComputedStyle(e).color)) !== 'rgb(255, 255, 255)', `${tag} title readable on the sage hero (not white)`);
   const intro = await H.text('#gd-rec-intro');
-  check(he ? intro.startsWith('היום הגוף מקבל זמן להתאושש') : intro.startsWith('Today your body gets time to recover'), `${tag} intro in the interface language (${intro.slice(0, 40)})`);
+  check(intro === 'ההתאוששות חלק מהתהליך, לא חובה נוספת. פעילות קלה: הליכה, שחייה, רכיבה או קיאק. תנועה מבוקרת, ללא עייפות משמעותית וללא דחיפה לטווח קיצוני. אפשר לנוח באופן מלא, ללא פגיעה בהתמדה.', `${tag} the approved Recovery Day paragraph, verbatim (${intro.slice(0, 40)})`);
+  const recText = await page.locator('main').innerText();
+  check(!['היום הגוף מקבל', 'בעצימות נמוכה', 'עצימות נמוכה, ללא דחיפה', 'Today your body', 'Walking, swimming', 'extra obligation', 'no forcing range'].some((x) => recText.includes(x)), `${tag} no unapproved recovery wording on the screen`);
   const opts = await page.locator('.rec-opt').evaluateAll((els) => els.map((e) => e.dataset.mode + ':' + e.innerText.replace(/\s+/g, ' ').trim()));
   check(opts.length === 3, `${tag} three choices`);
   check(opts[0]?.startsWith('active:Active Recovery 20–40 min · easy activity'), `${tag} Active Recovery · 20–40 min · easy activity`);
@@ -130,6 +132,16 @@ async function recovery(browser, base, lang) {
   await H.open(ids.fri, '2026-12-11');
   const friFlow = await H.text('#gd-rec-flow');
   check(friFlow.startsWith('Recharge — Full Body Mobility Flow') && ['Cat Cow', 'Shoulder CARs', 'Thread the Needle to Reach', 'Downward Dog to Cobra', 'Deep Squat with Rotation', 'Mermaid with Rotation', 'Supine Breathing'].every((x) => friFlow.includes(x)), `${tag} Friday flow: Recharge — Full Body Mobility Flow, seven exercises`);
+
+  // Plan editor (solo athlete may edit): "10/side" keeps its order in Hebrew; the exercise library hides equipment "None".
+  await page.evaluate((h) => (location.hash = h), `#plan-workout?id=${ids.tue}`);
+  await page.locator('.pres').first().waitFor();
+  const repsDir = await page.evaluate(() => [...document.querySelectorAll('.pres input[data-f=reps]')].map((i) => getComputedStyle(i).direction + ':' + i.value));
+  check(repsDir.length && repsDir.every((x) => x.startsWith('ltr:')) && repsDir.some((x) => x.includes('/side')), `${tag} plan editor: reps read left to right (${repsDir.slice(0, 2).join(' ')})`);
+  await page.evaluate(() => (location.hash = '#exercises'));
+  await page.waitForTimeout(400);
+  check(!/\bNone\b/.test(await page.locator('main').innerText()), `${tag} exercise library: no "None" under exercise names`);
+  await H.open(ids.fri, '2026-12-11');
 
   // Mobility Flow on Friday: step through, end, summary without running numbers.
   await page.click('[data-mode=mobility]');

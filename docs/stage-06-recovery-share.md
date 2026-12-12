@@ -32,9 +32,14 @@ one stage.
 - **Active Recovery from the watch.** A swim/kayak/walk that the Garmin sync matches to the recovery day shows its
   duration on the summary, but no live data and no new matching were added.
 
+## Approved text restored (12 Dec 2026, validation)
+The Recovery Day screen shows the approved paragraph verbatim ("ההתאוששות חלק מהתהליך, לא חובה נוספת. פעילות קלה: …"),
+in Hebrew in both languages (no approved English). Removed my wording: the intro sentence (Hebrew and English), the
+lines under the three choices, the flow line and the Active Recovery stage line (now the approved "20–40 min · easy
+activity"). `tests/recovery-share.cjs` checks the paragraph and that the removed sentences are gone.
+
 ## Wording that is mine (needs approval)
-English intro, the English lines under the three choices, "Recovery is part of the process, not an extra
-obligation." (from the Hebrew spec), the English reminder copy, all control labels in Hebrew ("צורת המסלול",
+The English reminder copy, all control labels in Hebrew ("צורת המסלול",
 "הסתרת תחילת המסלול וסופו", "שמירת PNG", …), and the reminder status/permission sentences in both languages.
 
 ## Tests

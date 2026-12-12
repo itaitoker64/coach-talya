@@ -186,7 +186,7 @@ export async function renderPlanWorkout(params) {
   const presRow = (p) => {
     const ex = b.exerciseById.get(p.exercise_id);
     const f = (k, label, type = 'text', w2 = '') =>
-      `<label class="mini ${w2}"><span>${esc(label)}</span><input data-f="${k}" type="${type}" ${type === 'number' ? 'inputmode="decimal" min="0"' : ''} value="${esc(p[k] ?? '')}"></label>`;
+      `<label class="mini ${w2}"><span>${esc(label)}</span><input data-f="${k}" type="${type}" dir="ltr" ${type === 'number' ? 'inputmode="decimal" min="0"' : ''} value="${esc(p[k] ?? '')}"></label>`;
     return `<div class="pres" data-id="${p.id}">
         <div class="pres-head"><b>${esc(nameOf(ex))}</b> ${statusChip(p.status)}
           <span class="pres-tools">
@@ -329,7 +329,7 @@ export async function renderExercises(params) {
       <input id="ex-search" type="search" placeholder="${esc(t('search'))}" value="${esc(q)}">
       <a class="btn small secondary block" href="#exercise?id=new">${icon('plus')} ${esc(t('newExercise'))}</a>
       ${list.map((e) => `<a class="list-row" href="#exercise?id=${e.id}">
-          <span class="grow"><b>${esc(nameOf(e))}</b><span class="small muted">${esc([e.equipment, e.primary_muscles.join(', ')].filter(Boolean).join(' · '))}</span></span>
+          <span class="grow"><b>${esc(nameOf(e))}</b><span class="small muted">${esc([e.equipment && e.equipment !== 'None' ? e.equipment : '', e.primary_muscles.join(', ')].filter(Boolean).join(' · '))}</span></span>
           ${icon(document.dir === 'rtl' ? 'chevronL' : 'chevronR')}</a>`).join('')}
     </section>`;
   const s = document.getElementById('ex-search');

@@ -8,6 +8,8 @@ import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, num, numOrNull, fmt, mmss, parseMmss, statusChip, cue, keepAwake, ltr, runChart } from '../ui.js';
 import { parseTcx, intervalStats } from '../wearables.js';
 import { KIND_ICON } from './today.js';
+// Approved Recovery Day text (Master Specification, Recovery Day), verbatim. No approved English version exists, so it is shown in Hebrew in both languages.
+const RECOVERY_APPROVED_HE = 'ההתאוששות חלק מהתהליך, לא חובה נוספת. פעילות קלה: הליכה, שחייה, רכיבה או קיאק. תנועה מבוקרת, ללא עייפות משמעותית וללא דחיפה לטווח קיצוני. אפשר לנוח באופן מלא, ללא פגיעה בהתמדה.';
 
 export async function renderSession(params) {
   guidedCleanup();
@@ -378,7 +380,7 @@ async function renderGuided(item) {
   const recoveryStages = (m) =>
     m === 'mobility'
       ? flow.map((p) => seg(p.exercise?.name || '', (p.reps || '') + ' ' + (p.exercise?.notes || ''), p.duration_sec || 0, 'mobility'))
-      : [seg('Active Recovery', L('הליכה, שחייה, רכיבה קלה או קיאק. 20–40 דקות, עצימות נמוכה.', 'Walk, swim, easy ride or kayak. 20–40 min, low intensity.'), 0, 'mobility')];
+      : [seg('Active Recovery', '20–40 min · easy activity', 0, 'mobility')];
   let stages = [...prep, ...work, ...cool];
   // An active run survives closing or reloading the app: its clock state is kept on this device until it ends.
   const stateKey = () => 'movement-guided:' + data.userId() + ':' + (item.session?.id || '');
@@ -844,7 +846,7 @@ async function renderGuided(item) {
       const est = runSegments(plan).reduce((a, x) => a + x.sec, 0);
       const pendingWeek = !recovery && plan.weekPending;
       const heroInfo = recovery
-        ? `<p id="gd-rec-intro">${L('היום הגוף מקבל זמן להתאושש ולהסתגל לעומסים של האימונים האחרונים. בחר את סוג ההתאוששות שמתאים לך היום.', 'Today your body gets time to recover and adapt to the load of recent workouts. Choose the recovery that suits you today.')}</p>`
+        ? `<p id="gd-rec-intro" dir="rtl" lang="he">${RECOVERY_APPROVED_HE}</p>`
         : pendingWeek
           ? `<p id="gd-week-pending">${L(`שבוע ${plan.week}: תוכנית הריצה טרם אושרה על ידי המאמנת. אין להתחיל.`, `Week ${plan.week}: the run plan is not approved by the coach yet. Do not start.`)}</p>`
           : `<p class="gd-est" dir="ltr" style="font-size:40px;font-weight:700;margin:8px 0">${mmss(est)}</p>${
@@ -874,15 +876,15 @@ async function renderGuided(item) {
           section(`${L('שחרור', 'Cooldown')}${coolSec ? ' · ' + minTxt(coolSec / 60) : ''}`, '', cool);
       const recoveryCard = () => {
         const opt = (m, title, line, desc) =>
-          `<button class="btn secondary block rec-opt" data-mode="${m}"><b dir="ltr">${title}</b><span class="small" dir="ltr">${line}</span><span class="small muted">${desc}</span></button>`;
+          `<button class="btn secondary block rec-opt" data-mode="${m}"><b dir="ltr">${title}</b><span class="small" dir="ltr">${line}</span></button>`;
         const flowName = workoutTree(b, item.template.id).find((x) => x.items.length)?.name || '';
         return (
           `<section class="card" id="gd-rec-choose"><h2 dir="ltr">Choose Your Recovery</h2>` +
-          opt('active', 'Active Recovery', '20–40 min · easy activity', L('הליכה, שחייה, רכיבה או קיאק בעצימות נמוכה.', 'Walking, swimming, cycling or kayaking at low intensity.')) +
-          opt('mobility', 'Mobility Flow', '10–15 min · controlled movement', L('תנועה מבוקרת, ללא עייפות משמעותית וללא דחיפה לטווח קיצוני.', 'Controlled movement, no significant fatigue, no forcing range.')) +
-          opt('rest', 'Full Rest', 'No workout required', L('אפשר לנוח באופן מלא, ללא פגיעה בהתמדה.', 'You can rest fully; it does not affect your consistency.')) +
-          `<p class="small muted" id="gd-rec-note"><span dir="ltr">Recovery Check-in · Optional</span><br>${L('ההתאוששות חלק מהתהליך, לא חובה נוספת.', 'Recovery is part of the process, not an extra obligation.')}</p></section>` +
-          `<section class="card" id="gd-rec-flow"><h2 dir="ltr">${esc(flowName)}</h2><p>${L('תנועה מבוקרת, עצימות נמוכה, ללא דחיפה לטווח קיצוני.', 'Controlled movement, low intensity, no forcing range.')}</p>${list(flow.map((p) => ({ ...seg(p.exercise?.name || '', p.reps || p.exercise?.notes || '', p.duration_sec || 0, 'mobility'), auto: true })))}</section>`
+          opt('active', 'Active Recovery', '20–40 min · easy activity') +
+          opt('mobility', 'Mobility Flow', '10–15 min · controlled movement') +
+          opt('rest', 'Full Rest', 'No workout required') +
+          `<p class="small muted" id="gd-rec-note"><span dir="ltr">Recovery Check-in · Optional</span></p></section>` +
+          `<section class="card" id="gd-rec-flow"><h2 dir="ltr">${esc(flowName)}</h2>${list(flow.map((p) => ({ ...seg(p.exercise?.name || '', p.reps || p.exercise?.notes || '', p.duration_sec || 0, 'mobility'), auto: true })))}</section>`
         );
       };
       main().innerHTML =
