@@ -977,12 +977,14 @@ async function renderGuided(item) {
         L(`אינטרוול ${n} מתוך ${total}, ${st.sec} שניות.`, `Interval ${n} of ${total}, ${st.sec} seconds.`)
       );
     }
-    if (st.phase === 'recovery') return L('התאוששות. ', 'Recover. ') + st.he;
+    // The stage instructions are approved Hebrew: spoken in Hebrew only, never read out by an English voice.
+    const ins = settings.lang === 'he' ? st.he : '';
+    if (st.phase === 'recovery') return L('התאוששות. ', 'Recover. ') + ins;
     const prev = stages[stages.indexOf(st) - 1];
     if (st.phase === 'cooldown' && prev?.phase !== 'cooldown')
-      return (easy ? L('סיימת את החלק העיקרי. ', 'Main run done. ') : '') + L('הגענו לשחרור. ', 'Cooldown. ') + st.he;
-    if (st === stages[0] && st.phase === 'warmup') return L('חימום. ', 'Warm-up. ') + st.he;
-    return settings.lang === 'he' ? st.he : st.name + '. ' + st.he;
+      return (easy ? L('סיימת את החלק העיקרי. ', 'Main run done. ') : '') + L('הגענו לשחרור. ', 'Cooldown. ') + ins;
+    if (st === stages[0] && st.phase === 'warmup') return L('חימום. ', 'Warm-up. ') + ins;
+    return settings.lang === 'he' ? st.he : st.name + '.';
   }
   async function start() {
     if (saveBusy || active) return;

@@ -171,6 +171,7 @@ async function run(browser, base, lang) {
   const said = await H.said();
   check(said.some((x) => x.startsWith(L('חצי מהאינטרוולים מאחוריך', 'Halfway through the intervals')) && x.includes(L('אינטרוול 4', 'Interval 4'))), `${P} voice: halfway at interval 4`);
   check(said.some((x) => x.startsWith(L('אינטרוול אחרון', 'Final interval')) && x.includes(L('אינטרוול 6', 'Interval 6'))), `${P} voice: final interval`);
+  if (P.includes('en')) check(said.every((x) => !/[\u0590-\u05FF]/.test(x)), `${P} voice: English mode speaks no Hebrew (${said.filter((x) => /[\u0590-\u05FF]/.test(x)).length} mixed cues)`);
   // mute: nothing more is said
   await page.click('#gd-mute');
   const n0 = (await H.said()).length;
