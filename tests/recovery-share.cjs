@@ -101,9 +101,10 @@ async function recovery(browser, base, lang) {
   check(hero.startsWith('Recovery Day') && hero.includes('Rest. Restore. Recharge.'), `${tag} hero: Recovery Day · Rest. Restore. Recharge.`);
   check((await page.locator('.session-hero h1').evaluate((e) => getComputedStyle(e).color)) !== 'rgb(255, 255, 255)', `${tag} title readable on the sage hero (not white)`);
   const intro = await H.text('#gd-rec-intro');
-  check(intro === 'ההתאוששות חלק מהתהליך, לא חובה נוספת. פעילות קלה: הליכה, שחייה, רכיבה או קיאק. תנועה מבוקרת, ללא עייפות משמעותית וללא דחיפה לטווח קיצוני. אפשר לנוח באופן מלא, ללא פגיעה בהתמדה.', `${tag} the approved Recovery Day paragraph, verbatim (${intro.slice(0, 40)})`);
+  check(intro === 'היום הגוף מקבל זמן להתאושש ולהסתגל לעומסים של האימונים האחרונים. בחר את סוג ההתאוששות שמתאים לך היום.', `${tag} the approved Recovery Day introduction, verbatim (${intro.slice(0, 40)})`);
+  check((await H.text('#gd-rec-para')) === 'ההתאוששות חלק מהתהליך, לא חובה נוספת. פעילות קלה: הליכה, שחייה, רכיבה או קיאק. תנועה מבוקרת, ללא עייפות משמעותית וללא דחיפה לטווח קיצוני. אפשר לנוח באופן מלא, ללא פגיעה בהתמדה.', `${tag} the approved Recovery Day paragraph from the specification, verbatim`);
   const recText = await page.locator('main').innerText();
-  check(!['היום הגוף מקבל', 'בעצימות נמוכה', 'עצימות נמוכה, ללא דחיפה', 'Today your body', 'Walking, swimming', 'extra obligation', 'no forcing range'].some((x) => recText.includes(x)), `${tag} no unapproved recovery wording on the screen`);
+  check(!['בעצימות נמוכה', 'עצימות נמוכה, ללא דחיפה', 'Today your body', 'Walking, swimming', 'extra obligation', 'no forcing range'].some((x) => recText.includes(x)), `${tag} no unapproved recovery wording on the screen`);
   const opts = await page.locator('.rec-opt').evaluateAll((els) => els.map((e) => e.dataset.mode + ':' + e.innerText.replace(/\s+/g, ' ').trim()));
   check(opts.length === 3, `${tag} three choices`);
   check(opts[0]?.startsWith('active:Active Recovery 20–40 min · easy activity'), `${tag} Active Recovery · 20–40 min · easy activity`);

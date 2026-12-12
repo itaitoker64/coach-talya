@@ -42,6 +42,7 @@ const SHELL = [
   '/js/screens/checkin.js',
   '/js/screens/coach.js',
   '/js/vendor/supabase.js',
+  '/js/training-approved.js',
   '/data/program-hybrid-12wk.json',
   '/data/recipes.json',
   '/data/ingredients.json',
@@ -57,10 +58,17 @@ const SHELL = [
   '/icons/apple-touch-icon.png',
 ];
 
+// Install: fetch the whole shell fresh from the server (never from the browser's HTTP cache) into this version's cache.
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => Promise.all(SHELL.map((u) => fetch(new Request(u, { cache: 'reload' })).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return c.put(u, r); }))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
+// Activate: delete every older version's cache, then take over open pages (the page reloads itself on the change).
+// Only Cache Storage is touched: the athlete's data lives in IndexedDB and localStorage and is never cleared here.
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
@@ -69,26 +77,28 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// App files: answer from the cache at once and refresh the cached copy in the background, so opening the app does
-// not wait for ~45 files over the phone's network. A new deploy (new CACHE name) is fetched whole by the new
-// worker at install and used from the next open; files outside SHELL are still refreshed on every use.
+const SHELL_PATHS = new Set(SHELL);
+
+// Fetch: app files come from THIS version's cache only, as installed, so a page never mixes files of two versions.
+// Nothing is refreshed in the background into a version's cache: a new deploy is a new worker with a new cache.
+// Same-origin files outside the shell (e.g. images) go to the network first and fall back to this version's cache.
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
-  const network = fetch(e.request).then((res) => {
-    if (res.ok) {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(e.request, copy));
-    }
-    return res;
-  });
+  const path = e.request.mode === 'navigate' ? '/' : url.pathname;
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((hit) => {
-      if (hit) {
-        e.waitUntil(network.catch(() => {}));
-        return hit;
+    caches.open(CACHE).then(async (c) => {
+      if (SHELL_PATHS.has(path) || e.request.mode === 'navigate') {
+        const hit = await c.match(path === '/' && !SHELL_PATHS.has('/') ? '/index.html' : path);
+        if (hit) return hit;
       }
-      return network.catch(() => caches.match('/index.html'));
+      try {
+        const res = await fetch(e.request);
+        if (res.ok && !SHELL_PATHS.has(path)) c.put(e.request, res.clone());
+        return res;
+      } catch (err) {
+        return (await c.match(url.pathname)) || (await c.match('/index.html')) || Response.error();
+      }
     }),
   );
 });

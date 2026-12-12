@@ -8,7 +8,9 @@ import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, num, numOrNull, fmt, mmss, parseMmss, statusChip, cue, keepAwake, ltr, runChart } from '../ui.js';
 import { parseTcx, intervalStats } from '../wearables.js';
 import { KIND_ICON } from './today.js';
-// Approved Recovery Day text (Master Specification, Recovery Day), verbatim. No approved English version exists, so it is shown in Hebrew in both languages.
+// Approved Recovery Day texts, verbatim: the introduction (approved by the owner, 12 Dec 2026) and the paragraph from
+// the Master Specification (Recovery Day). No approved English version exists, so it is shown in Hebrew in both languages.
+const RECOVERY_INTRO_HE = 'היום הגוף מקבל זמן להתאושש ולהסתגל לעומסים של האימונים האחרונים. בחר את סוג ההתאוששות שמתאים לך היום.';
 const RECOVERY_APPROVED_HE = 'ההתאוששות חלק מהתהליך, לא חובה נוספת. פעילות קלה: הליכה, שחייה, רכיבה או קיאק. תנועה מבוקרת, ללא עייפות משמעותית וללא דחיפה לטווח קיצוני. אפשר לנוח באופן מלא, ללא פגיעה בהתמדה.';
 
 export async function renderSession(params) {
@@ -846,7 +848,7 @@ async function renderGuided(item) {
       const est = runSegments(plan).reduce((a, x) => a + x.sec, 0);
       const pendingWeek = !recovery && plan.weekPending;
       const heroInfo = recovery
-        ? `<p id="gd-rec-intro" dir="rtl" lang="he">${RECOVERY_APPROVED_HE}</p>`
+        ? `<p id="gd-rec-intro" dir="rtl" lang="he">${RECOVERY_INTRO_HE}</p>`
         : pendingWeek
           ? `<p id="gd-week-pending">${L(`שבוע ${plan.week}: תוכנית הריצה טרם אושרה על ידי המאמנת. אין להתחיל.`, `Week ${plan.week}: the run plan is not approved by the coach yet. Do not start.`)}</p>`
           : `<p class="gd-est" dir="ltr" style="font-size:40px;font-weight:700;margin:8px 0">${mmss(est)}</p>${
@@ -883,7 +885,7 @@ async function renderGuided(item) {
           opt('active', 'Active Recovery', '20–40 min · easy activity') +
           opt('mobility', 'Mobility Flow', '10–15 min · controlled movement') +
           opt('rest', 'Full Rest', 'No workout required') +
-          `<p class="small muted" id="gd-rec-note"><span dir="ltr">Recovery Check-in · Optional</span></p></section>` +
+          `<p class="small muted" id="gd-rec-note"><span dir="ltr">Recovery Check-in · Optional</span></p><p class="small" id="gd-rec-para" dir="rtl" lang="he">${RECOVERY_APPROVED_HE}</p></section>` +
           `<section class="card" id="gd-rec-flow"><h2 dir="ltr">${esc(flowName)}</h2>${list(flow.map((p) => ({ ...seg(p.exercise?.name || '', p.reps || p.exercise?.notes || '', p.duration_sec || 0, 'mobility'), auto: true })))}</section>`
         );
       };

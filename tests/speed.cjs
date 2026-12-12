@@ -221,6 +221,19 @@ const DELAY = 800;
   await page.locator('.water-row').waitFor();
   check((await label()).includes('1.25'), 'after discarding the refused glass, the total is back to 1.25 L');
 
+  // ---- rapid navigation across the main screens on the slow connection: the screen shown is always the last one asked for
+  const MAIN = ['#today', '#training', '#nutrition', '#progress', '#progress-details', '#progress-running', '#progress-training', '#recipes', '#guides', '#challenges', '#profile'];
+  const sig = () => page.evaluate(() => (document.querySelector('main h1, main h2')?.textContent || '').trim() + '|' + document.querySelectorAll('main section').length);
+  const expected = {};
+  for (const h of MAIN) { await page.evaluate((x) => (location.hash = x), h); await page.waitForTimeout(3 * DELAY + 1200); expected[h] = await sig(); }
+  const orders = [MAIN, [...MAIN].reverse(), ['#progress-running', '#today', '#challenges', '#nutrition', '#progress-training', '#training'], ['#recipes', '#progress', '#guides', '#profile', '#today']];
+  for (const [n, seq] of orders.entries()) {
+    for (const h of seq) { await page.evaluate((x) => (location.hash = x), h); await page.waitForTimeout(60 + (n * 37) % 120); }
+    await page.waitForTimeout(4 * DELAY + 2000);
+    const last = seq[seq.length - 1], got = await sig();
+    check(await page.evaluate(() => location.hash) === last && got === expected[last], `rapid navigation ${n + 1} (${seq.length} screens, ending on ${last}): the last screen asked for is shown (${got.slice(0, 40)})`);
+  }
+
   // ---- the coach's dashboard reopens from her phone too
   const COACH = '99999999-2222-4333-8444-555555555555';
   sb.db.profiles = [...(sb.db.profiles || []).filter((p) => p.id !== COACH), { id: COACH, display_name: 'Talya', role: 'coach', lang: 'en', settings: {} }];

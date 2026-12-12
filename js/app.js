@@ -85,8 +85,10 @@ const EDITOR_ROUTES = { 'plan-workout': '#training', exercises: '#training', exe
 
 let ready = false;
 let navToken = 0;
+let updateReady = false; // a new version took over this page (see the end of this file)
 let doneToken = 0; // the newest navigation whose screen has finished drawing
 async function route(keepScroll = false) {
+  if (updateReady && parseHash().name !== 'workout') return location.reload();
   if (!ready) return;
   const { name, params } = parseHash();
   // Program editing belongs to the coach once one is linked; the athlete's links to these screens are hidden too.
@@ -294,6 +296,24 @@ async function boot() {
 window.addEventListener('hashchange', () => route());
 boot();
 
+// App updates: a new deploy installs a new worker with its own cache; when it takes over, the page reloads once so it
+// runs the new version whole (never a mix of two versions). Not in the middle of a workout or while typing: then the
+// reload waits for the next screen change. Reloading never touches the athlete's data (IndexedDB / localStorage).
+const busy = () => parseHash().name === 'workout' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+const reloadForUpdateIfSafe = () => { if (updateReady && !busy()) location.reload(); };
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || updateReady) return; // first install: the page already runs the files the server sent
+    updateReady = true;
+    reloadForUpdateIfSafe();
+  });
+  navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((reg) => {
+    let last = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - last > 60_000) { last = Date.now(); reg.update().catch(() => {}); }
+      reloadForUpdateIfSafe();
+    });
+  }).catch(() => {});
 }
