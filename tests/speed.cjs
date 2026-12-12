@@ -204,6 +204,22 @@ const DELAY = 800;
   await page.locator('.water-row').waitFor();
   check((await label()).includes('1.25'), 'after discarding the refused glass, the total is back to 1.25 L');
 
+  // ---- the coach's dashboard reopens from her phone too
+  const COACH = '99999999-2222-4333-8444-555555555555';
+  sb.db.profiles = [...(sb.db.profiles || []).filter((p) => p.id !== COACH), { id: COACH, display_name: 'Talya', role: 'coach', lang: 'en', settings: {} }];
+  sb.db.coach_athletes = [{ coach_id: COACH, athlete_id: ATH }];
+  const cs = { ...s, access_token: `${b64({ alg: 'HS256' })}.${b64({ sub: COACH, exp, role: 'authenticated' })}.sig`, user: { ...s.user, id: COACH, email: 'c@x' } };
+  await page.evaluate(async (x) => { localStorage.clear(); localStorage.setItem('sb-localhost-auth-token', JSON.stringify(x)); localStorage.setItem('coach-talya.settings', JSON.stringify({ lang: 'en' })); await new Promise((r) => { const q = indexedDB.deleteDatabase('coach-talya-mirror'); q.onsuccess = q.onerror = q.onblocked = r; }); }, cs);
+  await page.reload();
+  await page.waitForFunction(() => location.hash === '#coach' && document.querySelector('main h1'), null, { timeout: 60000 });
+  await page.waitForTimeout(4 * DELAY);
+  t0 = Date.now();
+  await page.reload();
+  await page.waitForFunction(() => location.hash === '#coach' && document.querySelector('main h1'), null, { timeout: 60000 });
+  const coachMs = Date.now() - t0;
+  check(coachMs < 2 * DELAY, `the coach's dashboard reopens in ${coachMs} ms (one server round trip is ${DELAY} ms)`);
+  check((await page.locator('main').innerText()).includes('Itai'), "and it is the athlete's dashboard");
+
   check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close(); app.close(); sbServer.close();
   console.log(failed ? `\n${failed} FAILED` : '\nspeed ok');

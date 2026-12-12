@@ -156,12 +156,18 @@ async function afterLogin() {
     // A coach works on an athlete's data: every screen reads and writes the athlete she has open.
     // The athlete list is kept on the device so a coach can open the app without a connection.
     let ids;
-    try {
-      ids = await data.coachAthletes();
-      saveSettings({ coachAthletes: ids });
-    } catch (e) {
-      ids = settings.coachAthletes || [];
-      if (!ids.length) throw e;
+    const ask = data.coachAthletes().then((fresh) => { saveSettings({ coachAthletes: fresh }); return fresh; });
+    if (settings.coachAthletes?.length) {
+      // The list from the last visit opens the dashboard at once; a change shows on the next opening.
+      ids = settings.coachAthletes;
+      ask.catch(() => {});
+    } else {
+      try {
+        ids = await ask;
+      } catch (e) {
+        ids = [];
+        throw e;
+      }
     }
     const athletes = (await Promise.all(ids.map((id) => data.get('profiles', id)))).filter(Boolean);
     const current = athletes.find((a) => a.id === settings.athlete) || athletes[0] || null;
@@ -180,7 +186,7 @@ async function afterLogin() {
   if (ctx.coach) return; // the watch belongs to the athlete: only her own session syncs it
   // New watch data arrives quietly; redraw only when something changed.
   backgroundGarminSync().then((r) => {
-    if (r && !r.error && (r.linked || r.sync?.counts?.activities_new || r.sync?.counts?.metrics)) ctx.rerender?.();
+    if (r && !r.error && (r.linked || r.sync?.counts?.activities_new || r.sync?.counts?.metrics) && !touchedSinceDraw && FRESH_ROUTES.has(parseHash().name)) ctx.rerender?.();
   });
 }
 ctx.afterLogin = afterLogin;
@@ -190,7 +196,7 @@ async function linkedCoaches() {
   const ask = data.myCoaches().then((ids) => {
     const had = settings.hasCoach;
     saveSettings({ hasCoach: ids.length > 0 });
-    if (had !== undefined && had !== ids.length > 0 && ready) { ctx.hasCoach = ctx.me?.role !== 'coach' && ids.length > 0; route(true); }
+    if (had !== undefined && had !== ids.length > 0 && ready) { ctx.hasCoach = ctx.me?.role !== 'coach' && ids.length > 0; if (!touchedSinceDraw) route(true); }
     return ids;
   });
   // The answer from the last visit opens the app at once; the server's answer follows (and redraws if it changed).
