@@ -4,7 +4,7 @@ const CACHE = 'coach-talya-v37';
 const SHELL = [
   '/',
   '/index.html',
-  '/styles.css',
+  '/styles.css', '/typo-preview.css',
   '/js/app.js',
   '/js/ai.js',
   '/js/config.js',

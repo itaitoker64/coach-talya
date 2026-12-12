@@ -1,0 +1,12 @@
+/* Typography preview only — loaded when the address has ?typo=system|heebo|assistant. Not applied to the live app. */
+html.typo { --fw-h1: 600; --fw-h2: 500; --fw-body: 400; --fw-num: 500; --fw-secondary: 400; }
+html.typo-system { --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Hebrew", Arial, sans-serif; }
+html.typo-heebo { --font: Heebo, system-ui, sans-serif; }
+html.typo-assistant { --font: Assistant, system-ui, sans-serif; }
+html.typo body { line-height: 1.55; }
+html.typo h1 { font-weight: var(--fw-h1) !important; letter-spacing: -0.01em; }
+html.typo h2, html.typo .card-title { font-weight: var(--fw-h1) !important; }
+html.typo h3, html.typo legend, html.typo .section-head h2 small { font-weight: var(--fw-h2) !important; }
+html.typo b, html.typo strong, html.typo .btn, html.typo .chip, html.typo .tab, html.typo .tabbar a { font-weight: var(--fw-h2) !important; }
+html.typo .ring-center b, html.typo .watch-tile b, html.typo .macro-top b, html.typo .stat-row b, html.typo .hero-tile b, html.typo [class*="num"] { font-weight: var(--fw-num) !important; }
+html.typo .muted, html.typo small, html.typo .small { font-weight: var(--fw-secondary) !important; }
