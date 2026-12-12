@@ -83,6 +83,13 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   and `wellness_logs`, unlinks a matched `activities` row (the activity stays), clears its timer keys in localStorage, then
   deletes the session (back to planned on its planned day) — or, if it was moved, keeps it on the new day as `planned`.
   Nothing else is touched. Test: `tests/workout-reset.cjs`.
+- **One-tap sets (2026-12-12, owner's request):** in the strength workout, working sets come filled in —
+  `suggestWeight()`/`suggestReps()` in `program.js`, used by `wOf`/`rOf` in `renderStrengthScreen`: set 1 = the same set
+  last time (else the prescribed weight); each later set = the set before it; a pyramid ("increase") is not copied
+  (last time's weight for that set, else empty); the first back-off set = top × 0.875 rounded to 2.5 kg (the approved
+  "reduce 10–15%"); reps: exact target, else the previous set's reps with the same target, else last time, else the bottom
+  of the range. Untouched, unticked later sets follow when an earlier one changes (`refill`); anything typed or logged wins.
+  Warm-up sets are a tick only (weight/reps optional). No progression rule of our own (the coach's rules are pending).
 - **Scan = label or dish (2026-12-12, `review/workout-reset`):** Nutrition → Scan reads the photo as a label first
   (`ai.readLabel`, printed values only, temperature 0); if the model says it is not a label, `ai.analyzeMeal` estimates
   the dish. `reviewMeal()` in `nutrition.js` lists each food with its grams (editable, removable; values kept per 100 g so

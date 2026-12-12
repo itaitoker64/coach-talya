@@ -102,23 +102,23 @@ async function run(browser, base, lang) {
   check(heads.length === 4 && !heads.join(' ').match(/RIR/), `${P} four columns: ${heads.join(' / ')}`);
   const work = page.locator('.st-row[data-warm="0"]');
   check(await work.count() === 4 && (await work.locator('.st-r').evaluateAll((els) => els.map((e) => e.placeholder))).join(',') === '3–5,6–8,6–8,6–8', `${P} bench: top set 3–5, then 3 back-off sets of 6–8 (as placeholders)`);
-  // Done needs actual reps.
+  // Reps come filled in (bottom of the 3–5 range), so a set is one tap; the athlete can change them.
   await work.nth(0).locator('.st-w').fill('80');
   await work.nth(0).locator('.st-w').dispatchEvent('change');
-  await work.nth(0).locator('button').click();
   await page.waitForTimeout(200);
-  check(await work.nth(0).locator('button').getAttribute('aria-pressed') === 'false', `${P} a set is not marked done without actual reps`);
+  check(await work.nth(0).locator('.st-r').inputValue() === '3' && await work.nth(0).locator('button').getAttribute('aria-pressed') === 'false', `${P} top set reps filled in (3 of 3–5), nothing ticked yet`);
   await work.nth(0).locator('.st-r').fill('5');
   await work.nth(0).locator('.st-r').dispatchEvent('change');
   await work.nth(0).locator('button').click();
   await page.waitForTimeout(200);
   check((await page.locator('#st-backoff').innerText()).includes('68.0–72.0 kg'), `${P} back-off load: 85–90% of the actual top set (68.0–72.0 kg)`);
+  const backoff = await work.evaluateAll((els) => els.slice(1).map((e) => e.querySelector('.st-w').value + '/' + e.querySelector('.st-r').value));
+  check(backoff.join(' ') === '70/6 70/6 70/6', `${P} back-off sets filled in: 80 × 0.875 = 70 kg, 6 reps, carried to every back-off set (${backoff.join(' ')})`);
   const hint = await work.nth(1).locator('small').evaluate((e) => ({ t: e.textContent, dir: e.getAttribute('dir') }));
   check(hint.t.includes('⁦') && hint.dir === (lang === 'he' ? 'rtl' : 'ltr'), `${P} back-off hint keeps "10–15%" in reading order`);
-  // A warm-up set does not count.
-  await warm.nth(0).locator('.st-w').fill('40');
-  await warm.nth(0).locator('.st-r').fill('10');
-  await warm.nth(0).locator('.st-r').dispatchEvent('change');
+  // A warm-up set is one tap (nothing to type) and does not count.
+  await warm.nth(0).locator('.st-w').fill('');
+  await warm.nth(0).locator('.st-r').fill('');
   await warm.nth(0).locator('button').click();
   await page.waitForTimeout(200);
   check((await page.locator('#st-count').innerText()).startsWith('1/23'), `${P} warm-up set not counted: 1/23`);
@@ -128,7 +128,7 @@ async function run(browser, base, lang) {
   await page.waitForTimeout(300);
   const logs = await db('set_logs');
   const benchTop = logs.find((l) => !l.is_warmup && l.set_index === 0);
-  check(benchTop?.weight === 80 && benchTop.reps === 5 && benchTop.done === true && logs.some((l) => l.is_warmup && l.weight === 40 && l.done) && logs.some((l) => !l.is_warmup && l.set_index === 1 && l.weight === 70 && !l.done), `${P} sets autosave: top set, warm-up flagged as warm-up, a typed back-off weight kept before it is done`);
+  check(benchTop?.weight === 80 && benchTop.reps === 5 && benchTop.done === true && logs.some((l) => l.is_warmup && l.done) && logs.some((l) => !l.is_warmup && l.set_index === 1 && l.weight === 70 && !l.done), `${P} sets autosave: top set, warm-up ticked with nothing typed (flagged as warm-up), a typed back-off weight kept before it is done`);
   if (lang === 'he') { ex = await mainText(); check(COPY_HE.every((c) => ex.includes(c)), `${P} approved Hebrew method copy, word for word`); }
   // Rest timer: start, pause, reset.
   await page.locator('.st-rest').first().click();
@@ -240,7 +240,7 @@ async function run(browser, base, lang) {
 }
 
 async function prefill(browser, base) {
-  // A finished Upper Body offers its loads the next week; reps stay empty.
+  // A finished Upper Body fills next week's sets: weight and reps, so each set is one tap.
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Jerusalem', serviceWorkers: 'block' });
   await page.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export const SUPABASE_URL = ''; export const SUPABASE_ANON_KEY = ''; export const REAL_PHOTOS_OK = true;" }));
   await page.clock.install({ time: new Date('2026-12-13T09:00:00+02:00') });
@@ -272,7 +272,22 @@ async function prefill(browser, base) {
   await page.waitForTimeout(300);
   await go('2026-12-13');
   const vals = await page.locator('.st-row[data-warm="0"]').evaluateAll((els) => els.map((e) => e.querySelector('.st-w').value + '/' + e.querySelector('.st-r').value));
-  check(vals.join(' ') === '80/ 70/ / /', `next week: last week's loads offered, reps left to enter (${vals.join(' ')})`);
+  check(vals.join(' ') === '80/5 70/8 70/8 70/8', `next week: top set = last week (80 × 5), back-off = 80 − 12.5% = 70 kg with last week's 8 reps, carried down (${vals.join(' ')})`);
+  // Changing the top set moves the back-off sets that were not touched; a typed one stays.
+  const w2 = page.locator('.st-row[data-warm="0"]');
+  await w2.nth(3).locator('.st-w').fill('65');
+  await w2.nth(3).locator('.st-w').dispatchEvent('input');
+  await w2.nth(3).locator('.st-w').dispatchEvent('change');
+  await w2.nth(0).locator('.st-w').fill('90');
+  await w2.nth(0).locator('.st-w').dispatchEvent('input');
+  await w2.nth(0).locator('.st-w').dispatchEvent('change');
+  await page.waitForTimeout(300);
+  const vals2 = await w2.evaluateAll((els) => els.map((e) => e.querySelector('.st-w').value));
+  check(vals2.join(' ') === '90 80 80 65', `top set 90 kg → back-off 78.75 → 80 kg (nearest 2.5), followed by the next set; the typed 65 kept (${vals2.join(' ')})`);
+  await w2.nth(1).locator('button').click();
+  await page.waitForTimeout(200);
+  const ticked = (await page.evaluate(async () => (await import('/js/data.js')).list('set_logs', {}))).find((l) => !l.is_warmup && l.set_index === 1 && l.done && l.weight === 80 && l.reps === 8);
+  check(!!ticked, 'one tap logs the suggested set: 80 kg × 8');
   await page.close();
 }
 

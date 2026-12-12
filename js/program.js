@@ -313,6 +313,35 @@ export async function previousSets(exerciseIds, excludeSessionId) {
 }
 
 const REP_RANGE = /^\d+(?:\s*[–-]\s*\d+)?$/;
+
+/** Nearest weight that can be loaded with 1.25 kg plates on each side. */
+export const plateRound = (kg) => Math.round(kg / 2.5) * 2.5;
+
+/** Suggested weight for working set i, so the athlete only ticks it (always editable). No progression rule of our own:
+ *  set 1 = the same set last time (else the prescribed weight); every later set = the set before it, unless the method
+ *  says to change the load — a pyramid increases (last time's weight for that set, else empty: the athlete chooses), and
+ *  the first back-off set after a top set is the approved "reduce 10–15%": top × 0.875, to the nearest 2.5 kg.
+ *  null = no suggestion. */
+export function suggestWeight(p, i, { prevWeight = null, topWeight = null, history = [], prescribed = null } = {}) {
+  const known = (x) => (x === null || x === undefined || x === '' ? null : +x);
+  const h = (k) => known(history[k]);
+  if (i === 0) return h(0) ?? known(prescribed);
+  if (p.method === 'pyramid') return h(i);
+  if (p.method === 'top_backoff' && i === 1) return known(topWeight) > 0 ? plateRound(topWeight * 0.875) : null;
+  return known(prevWeight) ?? h(i) ?? known(prescribed);
+}
+
+/** Suggested reps for a set: an exact target as written; within a range, the previous set's reps when it has the same
+ *  target, else last time's reps for this set, else the bottom of the range. */
+export function suggestReps(target, i, { prevReps = null, prevTarget = null, historyReps = null } = {}) {
+  const tg = String(target ?? '').trim();
+  if (/^\d+$/.test(tg)) return +tg;
+  const known = (x) => (x === null || x === undefined || x === '' ? null : +x);
+  const range = tg.match(/^(\d+)\s*[–-]\s*(\d+)$/);
+  if (i > 0 && prevTarget != null && String(prevTarget).trim() === tg && known(prevReps) != null) return known(prevReps);
+  if (known(historyReps) != null) return known(historyReps);
+  return range ? +range[1] : null;
+}
 /** Rep target of each set when the prescription spells them out: "3–5; 3×6–8" (a top set, then back-off sets)
  *  → ['3–5', '6–8', '6–8', '6–8']; a pyramid "10/8/6" → ['10', '8', '6']. null = the same target for every set. */
 /** The approved rest range kept in the prescription's notes ("rest 120–180s") as [from, to] seconds, else null. */

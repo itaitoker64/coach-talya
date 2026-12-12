@@ -837,4 +837,25 @@ test('household: every breakfast total = sum of its ingredient lines; nothing in
   }
 });
 
+test('set suggestions: carry the previous set; pyramid and back-off follow their instruction; nothing invented', () => {
+  const straight = { method: 'straight' }, pyr = { method: 'pyramid' }, tb = { method: 'top_backoff' };
+  assert.equal(P.suggestWeight(straight, 0, { history: [60, 60, 57.5] }), 60, 'set 1 = same set last time');
+  assert.equal(P.suggestWeight(straight, 0, { history: [], prescribed: 40 }), 40, 'no history: prescribed weight');
+  assert.equal(P.suggestWeight(straight, 0, {}), null, 'nothing known: no suggestion');
+  assert.equal(P.suggestWeight(straight, 2, { prevWeight: 62.5, history: [60, 60, 57.5] }), 62.5, 'later set = the set before it, not last time');
+  assert.equal(P.suggestWeight(straight, 1, { prevWeight: null, history: [60, 55] }), 55, 'set before unknown: last time');
+  assert.equal(P.suggestWeight(pyr, 1, { prevWeight: 60, history: [60] }), null, 'pyramid: increase → not copied; no history → athlete chooses');
+  assert.equal(P.suggestWeight(pyr, 1, { prevWeight: 60, history: [60, 70] }), 70, 'pyramid: last time for that set');
+  assert.equal(P.suggestWeight(tb, 1, { topWeight: 100 }), 87.5, 'back-off 1 = top − 12.5%');
+  assert.equal(P.suggestWeight(tb, 1, { topWeight: 82.5 }), 72.5, '82.5 × 0.875 = 72.2 → 72.5 kg');
+  assert.equal(P.suggestWeight(tb, 1, { topWeight: null, history: [100, 87.5] }), null, 'no top weight today: no back-off guess');
+  assert.equal(P.suggestWeight(tb, 2, { prevWeight: 87.5 }), 87.5, 'back-off 2 = back-off 1 ("maintain")');
+  assert.equal(P.suggestReps('8', 0), 8, 'exact target');
+  assert.equal(P.suggestReps('6–8', 0, {}), 6, 'range, nothing known: bottom of range');
+  assert.equal(P.suggestReps('6–8', 0, { historyReps: 7 }), 7, 'range: last time');
+  assert.equal(P.suggestReps('6–8', 1, { prevReps: 8, prevTarget: '6–8', historyReps: 6 }), 8, 'range: previous set with the same target');
+  assert.equal(P.suggestReps('6–8', 1, { prevReps: 4, prevTarget: '3–5' }), 6, 'different target (top → back-off): not copied');
+  assert.equal(P.suggestReps('', 1, {}), null, 'no target, nothing known: empty');
+});
+
 console.log(`\n${passed} unit tests passed`);

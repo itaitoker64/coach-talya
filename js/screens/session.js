@@ -2,7 +2,7 @@ import { questionsFor, reflectionVersion } from '../training-approved.js';
 // Workout logging: strength / hybrid sets, run timer and run log, recovery.
 import * as data from '../data.js';
 import { ctx, nameOf, blockSubtitle } from '../ctx.js';
-import { itemsByDate, ensureSession, setStatus, reschedule, previousSets, workoutTree, runSegments, weekOf, planOf, repTargets, restRange, holdRange, warmupRange } from '../program.js';
+import { itemsByDate, ensureSession, setStatus, reschedule, previousSets, workoutTree, runSegments, weekOf, planOf, repTargets, restRange, holdRange, warmupRange, suggestWeight, suggestReps } from '../program.js';
 import { addDays, isoDate, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
 import { main, esc, icon, toast, num, numOrNull, fmt, mmss, parseMmss, statusChip, cue, keepAwake, ltr, runChart } from '../ui.js';
@@ -224,10 +224,15 @@ async function renderStrengthScreen(item) {
  const timeText=()=>mmss(Math.max(0,3600-elapsed()))+(elapsed()>3600?' +'+mmss(elapsed()-3600):'');
  const labels=()=>`<div dir="ltr" style="display:grid;grid-template-columns:1fr 1fr 1fr 48px;gap:8px;text-align:center;font-size:12px"><span>${L('סט','Set')}</span><span>${L('ק״ג','kg')}</span><span>${L('חזרות','Reps')}</span><span>${L('בוצע','Done')}</span></div>`;
  const rest=(sec,key,label='')=>{key=(selected<0?'overview':groups[selected][0].id)+':'+key;return sec?`<div class="row-actions" style="justify-content:space-between"><span class="small">${esc(label||L('מנוחה','Rest'))}: ${esc(mmss(sec))}</span><button class="btn small secondary st-rest" data-sec="${sec}" data-key="${esc(key)}">${icon('watch')} <span data-rest-display="${esc(key)}"></span></button><button class="btn small secondary st-rest-reset" data-key="${esc(key)}" aria-label="${L('איפוס מנוחה','Reset rest')}">↺</button></div>`:'';};
+ // Working sets come filled in: weight and reps from the set before (or last time / the approved back-off reduction),
+ // so a set is one tick. Whatever was typed or logged wins.
+ const hist=p=>prev.get(ex(p)?.id)||[];
+ const wOf=(p,i)=>{const l=logged(p,i);if(l.weight!=null)return l.weight;return suggestWeight(p,i,{prevWeight:i>0?wOf(p,i-1):null,topWeight:p.method==='top_backoff'&&i===1?wOf(p,0):null,history:hist(p).map(x=>x.weight),prescribed:ex(p)?.id===p.exercise_id?p.weight:null})};
+ const rOf=(p,i)=>{const l=logged(p,i);if(l.reps!=null)return l.reps;const tg=targets(p);return suggestReps(tg[i],i,{prevReps:i>0?rOf(p,i-1):null,prevTarget:i>0?tg[i-1]:null,historyReps:hist(p)[i]?.reps})};
  const row=(p,i,target,warmup=false,hint='')=>{
-  const l=logged(p,i), historical=prev.get(ex(p)?.id)||[];
-  const weight=l.weight??(finished?'':!warmup?(historical[i]?.weight??(p.method==='top_backoff'&&i>0?'':ex(p)?.id===p.exercise_id?p.weight??'':'')):'');
-  return `<div class="st-row" data-p="${p.id}" data-i="${i}" data-warm="${warmup?1:0}" dir="ltr" style="display:grid;grid-template-columns:1fr 1fr 1fr 48px;gap:8px;align-items:center;margin:8px 0"><span style="text-align:center;color:${warmup?'#ae792a':'#206b58'}"><b>${warmup?'W':''}${i+1}</b><small style="display:block" dir="${settings.lang==='he'?'rtl':'ltr'}">${esc(hint).replace(/\d+–\d+%?/g,(m)=>'\u2066'+m.replace('–','\u2060–\u2060')+'\u2069')}</small></span><input aria-label="kg" class="st-w" type="number" min="0" step="any" value="${esc(weight)}" placeholder="–" ${!started||finished?'disabled':''}><input aria-label="reps" class="st-r" type="number" min="0" step="1" value="${esc(l.reps??(finished?'':/^\d+$/.test(target)?target:''))}" placeholder="${esc(target)}" ${!started||finished?'disabled':''}><button class="set-check ${l.done?'on':''}" aria-label="Done" aria-pressed="${!!l.done}" ${!started||finished?'disabled':''}>${icon('check')}</button></div>`;
+  const l=logged(p,i);
+  const weight=l.weight??(finished||warmup?'':wOf(p,i)??'');
+  return `<div class="st-row" data-p="${p.id}" data-i="${i}" data-warm="${warmup?1:0}" dir="ltr" style="display:grid;grid-template-columns:1fr 1fr 1fr 48px;gap:8px;align-items:center;margin:8px 0"><span style="text-align:center;color:${warmup?'#ae792a':'#206b58'}"><b>${warmup?'W':''}${i+1}</b><small style="display:block" dir="${settings.lang==='he'?'rtl':'ltr'}">${esc(hint).replace(/\d+–\d+%?/g,(m)=>'\u2066'+m.replace('–','\u2060–\u2060')+'\u2069')}</small></span><input aria-label="kg" class="st-w" type="number" min="0" step="any" value="${esc(weight)}" placeholder="–" ${!started||finished?'disabled':''}><input aria-label="reps" class="st-r" type="number" min="0" step="1" value="${esc(l.reps??(finished?'':warmup?(/^\d+$/.test(target)?target:''):rOf(p,i)??''))}" placeholder="${esc(target)}" ${!started||finished?'disabled':''}><button class="set-check ${l.done?'on':''}" aria-label="Done" aria-pressed="${!!l.done}" ${!started||finished?'disabled':''}>${icon('check')}</button></div>`;
  };
  const mob=(p,phase='cooldown')=>{
   const range=String(p.notes||'').match(/(\d+–\d+) seconds/);const perSide=/per side/i.test(p.notes||'');const label=[p.reps,p.duration_sec?(range?range[1]+' s':mmss(p.duration_sec))+(perSide?' / side':''):''].filter(Boolean).join(' · ');
@@ -267,6 +272,8 @@ async function renderStrengthScreen(item) {
   bind();
  }
  const find=id=>tree.flatMap(bl=>bl.items).find(p=>p.id===id);
+ // After a set is saved, the later sets of the same exercise that were neither ticked nor typed in follow it.
+ const refill=p=>{if(!p||finished)return;main().querySelectorAll('.st-row[data-warm="0"]').forEach(el=>{if(el.dataset.p!==p.id||el.dataset.touched==='1'||el.querySelector('button')?.getAttribute('aria-pressed')==='true')return;const i=+el.dataset.i;if(logged(p,i).weight!=null||logged(p,i).reps!=null)return;const w=el.querySelector('.st-w'),r=el.querySelector('.st-r');w.value=wOf(p,i)??'';r.value=rOf(p,i)??''})};
  const on=(id,fn)=>document.getElementById(id)?.addEventListener('click',fn);
  function bind(){
   on('st-review',()=>{reviewing=true;selected=-1;draw()});
@@ -281,10 +288,12 @@ async function renderStrengthScreen(item) {
   main().querySelectorAll('.st-row').forEach(el=>{
    const p=find(el.dataset.p),i=+el.dataset.i,w=el.querySelector('.st-w'),r=el.querySelector('.st-r'),btn=el.querySelector('button');
    const values=()=>({weight:numOrNull(w.value),reps:numOrNull(r.value)});
-   const write=()=>{if(!w.checkValidity()||!r.checkValidity())return;save(p,i,values(),el.dataset.warm==='1').catch(()=>{})};
+   const warmRow=el.dataset.warm==='1';
+   w.oninput=r.oninput=()=>{el.dataset.touched='1'};
+   const write=()=>{if(!w.checkValidity()||!r.checkValidity())return;save(p,i,values(),warmRow).then(()=>refill(p)).catch(()=>{})};
    w.onchange=()=>{write();if(p.method==='top_backoff'&&i===0){const d=document.getElementById('st-backoff');if(d)d.textContent=+w.value>0?(+w.value*.85).toFixed(1)+'–'+(+w.value*.9).toFixed(1)+' kg':''}};
    r.onchange=write;
-   btn.onclick=async()=>{const d=btn.getAttribute('aria-pressed')!=='true';if(d&&(r.value===''||!r.checkValidity()||!w.checkValidity())){toast(L('הזן חזרות שבוצעו','Enter actual reps'),true);return}await save(p,i,{...values(),done:d},el.dataset.warm==='1');btn.setAttribute('aria-pressed',String(d));btn.classList.toggle('on',d);const bar=document.getElementById('st-bar'),txt=document.getElementById('st-count');if(bar)bar.style.width=(total?done()/total*100:0)+'%';if(txt)txt.textContent=done()+'/'+total+' '+L('סטים עיקריים','working sets')};
+   btn.onclick=async()=>{const d=btn.getAttribute('aria-pressed')!=='true';if(d&&!warmRow&&(r.value===''||!r.checkValidity()||!w.checkValidity())){toast(L('הזן חזרות שבוצעו','Enter actual reps'),true);return}if(warmRow&&(!r.checkValidity()||!w.checkValidity()))return;await save(p,i,{...values(),done:d},warmRow);if(!warmRow)refill(p);btn.setAttribute('aria-pressed',String(d));btn.classList.toggle('on',d);const bar=document.getElementById('st-bar'),txt=document.getElementById('st-count');if(bar)bar.style.width=(total?done()/total*100:0)+'%';if(txt)txt.textContent=done()+'/'+total+' '+L('סטים עיקריים','working sets')};
   });
   main().querySelectorAll('.st-mob').forEach(el=>el.onclick=async()=>{const d=el.getAttribute('aria-pressed')!=='true';await save(find(el.dataset.p),0,{done:d},true);el.setAttribute('aria-pressed',String(d))});
   main().querySelectorAll('.st-rest').forEach(el=>el.onclick=()=>{if(restKey===el.dataset.key&&restEnd){restPaused=Math.max(0,restEnd-Date.now());restEnd=0}else if(restKey===el.dataset.key&&restPaused){restEnd=Date.now()+restPaused;restPaused=0}else{restKey=el.dataset.key;restDuration=+el.dataset.sec;restEnd=Date.now()+restDuration*1000;restPaused=0}storeClock();tick()});
