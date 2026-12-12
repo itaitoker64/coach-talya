@@ -171,6 +171,14 @@ async function run(browser, base, lang) {
   const c3 = await page.locator('#st-clock').innerText();
   check(/^0:00 \+\d+:\d\d$/.test(c3), `${P} past 60 minutes the overrun shows (${c3})`);
 
+  // ---- the last exercise leads to the cooldown and the finish button (no dead end)
+  if (await page.locator('#st-back').count()) { await page.click('#st-back'); await page.waitForTimeout(200); }
+  await page.locator('.st-open').last().click();
+  await page.waitForTimeout(200);
+  check(await page.locator('#st-next').count() === 0 && await page.locator('#st-to-finish').count() === 1, `${P} last exercise: "Cooldown & finish" instead of a disabled Next`);
+  await page.click('#st-to-finish');
+  await page.waitForTimeout(300);
+  check(await page.locator('#st-cooldown').count() === 1 && await page.locator('#st-finish').isVisible(), `${P} "Cooldown & finish" opens the cooldown with the finish button`);
   // ---- cooldown and finish with partial sets
   const cool = page.locator('.st-mob').last();
   await cool.click();
