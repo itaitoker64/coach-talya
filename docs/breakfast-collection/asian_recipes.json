@@ -7,8 +7,8 @@
     "collection": "Asian Kitchen",
     "servings": 1,
     "prep_minutes": 15,
-    "image": null,
-    "image_status": "pending",
+    "image": "images/pad-kra-pao-beef.webp",
+    "image_status": "selected_generated_image_binary_pending_upload",
     "ingredients": [
       {
         "food_id": "beef",
@@ -226,7 +226,9 @@
       "fat_g": 14.1
     },
     "nutrition_status": "provisional_generic_estimates_not_verified",
-    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available."
+    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available.",
+    "image_source_filename": "a_close_up_food_photo_on_a_table_a_ceramic_plate.png",
+    "image_type": "AI-generated illustrative photo"
   },
   {
     "id": "thai-basil-chicken",
@@ -236,8 +238,8 @@
     "collection": "Asian Kitchen",
     "servings": 1,
     "prep_minutes": 15,
-    "image": null,
-    "image_status": "pending",
+    "image": "images/thai-basil-chicken.webp",
+    "image_status": "selected_generated_image_binary_pending_upload",
     "ingredients": [
       {
         "food_id": "chicken",
@@ -477,7 +479,9 @@
       "fat_g": 10.5
     },
     "nutrition_status": "provisional_generic_estimates_not_verified",
-    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available."
+    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available.",
+    "image_source_filename": "a_close_up_food_photography_scene_on_a_table_a_pl.png",
+    "image_type": "AI-generated illustrative photo"
   },
   {
     "id": "cashew-chicken",
@@ -487,8 +491,8 @@
     "collection": "Asian Kitchen",
     "servings": 1,
     "prep_minutes": 20,
-    "image": null,
-    "image_status": "pending",
+    "image": "images/cashew-chicken.webp",
+    "image_status": "selected_generated_image_binary_pending_upload",
     "ingredients": [
       {
         "food_id": "chicken",
@@ -750,7 +754,9 @@
       "fat_g": 17.4
     },
     "nutrition_status": "provisional_generic_estimates_not_verified",
-    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available."
+    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available.",
+    "image_source_filename": "a_crisp_close_up_food_photography_shot_on_a_kitch.png",
+    "image_type": "AI-generated illustrative photo"
   },
   {
     "id": "khao-pad-chicken",
@@ -760,8 +766,8 @@
     "collection": "Asian Kitchen",
     "servings": 1,
     "prep_minutes": 15,
-    "image": null,
-    "image_status": "pending",
+    "image": "images/khao-pad-chicken.webp",
+    "image_status": "selected_generated_image_binary_pending_upload",
     "ingredients": [
       {
         "food_id": "chicken",
@@ -1025,7 +1031,9 @@
       "fat_g": 15.1
     },
     "nutrition_status": "provisional_generic_estimates_not_verified",
-    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available."
+    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available.",
+    "image_source_filename": "a_close_up_well_lit_food_photography_scene_on_a_t.png",
+    "image_type": "AI-generated illustrative photo"
   },
   {
     "id": "asian-chicken-noodles",
@@ -1035,8 +1043,8 @@
     "collection": "Asian Kitchen",
     "servings": 1,
     "prep_minutes": 20,
-    "image": null,
-    "image_status": "pending",
+    "image": "images/asian-chicken-noodles.webp",
+    "image_status": "selected_generated_image_binary_pending_upload",
     "ingredients": [
       {
         "food_id": "chicken",
@@ -1342,7 +1350,9 @@
       "fat_g": 12.8
     },
     "nutrition_status": "provisional_generic_estimates_not_verified",
-    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available."
+    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available.",
+    "image_source_filename": "a_close_up_food_photography_scene_a_bowl_of_stir.png",
+    "image_type": "AI-generated illustrative photo"
   },
   {
     "id": "thai-beef-salad",
@@ -1352,8 +1362,8 @@
     "collection": "Asian Kitchen",
     "servings": 1,
     "prep_minutes": 15,
-    "image": null,
-    "image_status": "pending",
+    "image": "images/thai-beef-salad.webp",
+    "image_status": "selected_generated_image_binary_pending_upload",
     "ingredients": [
       {
         "food_id": "steak",
@@ -1659,7 +1669,9 @@
       "fat_g": 17.5
     },
     "nutrition_status": "provisional_generic_estimates_not_verified",
-    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available."
+    "notes": "Use kosher-certified ingredients and kosher meat, separate meat and dairy equipment. Household measures only. Medium raw chicken or sirloin portion is internally estimated at 180 g; actual size varies. Rice and noodles measured cooked. Salt, pepper and chili to taste are not quantified. Cooking times assume cooked starch available.",
+    "image_source_filename": "a_close_up_food_photography_scene_on_a_table_a_ru.png",
+    "image_type": "AI-generated illustrative photo"
   },
   {
     "id": "thai-chicken-curry",
@@ -1670,7 +1682,7 @@
     "servings": 1,
     "prep_minutes": 25,
     "image": null,
-    "image_status": "pending",
+    "image_status": "natural_style_revision_pending",
     "ingredients": [
       {
         "food_id": "chicken",
@@ -2009,7 +2021,7 @@
     "servings": 1,
     "prep_minutes": 20,
     "image": null,
-    "image_status": "pending",
+    "image_status": "natural_style_revision_pending",
     "ingredients": [
       {
         "food_id": "chicken",
