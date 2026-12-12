@@ -105,7 +105,9 @@ export const progress = (items) => ({ done: items.filter((x) => x.checked).lengt
 export function practical(amount, unit) {
   if (amount == null) return '';
   if (unit === 'g' || unit === 'ml') return String(Math.round(amount));
-  if (isHouseholdUnit(unit)) return fraction(amount); // ⅓ and ⅔ too: a third of a cup is how the recipe says it
+  // Cups, pieces, slices, tubs, squares: natural fractions (⅓ cup is how the recipe says it). Spoons keep the approved
+  // Stage 09 rounding to the nearest quarter (6⅓ tbsp → 6¼).
+  if (isHouseholdUnit(unit) && unit !== 'tbsp' && unit !== 'tsp') return fraction(amount);
   const q = Math.round(amount * 4) / 4;
   const whole = Math.floor(q), frac = q - whole;
   const f = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[frac] || '';

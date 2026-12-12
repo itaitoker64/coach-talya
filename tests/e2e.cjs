@@ -263,10 +263,11 @@ const REPLIES = {
   await page.locator('.recipe-row').first().waitFor();
   check((await page.locator('.recipe-row').count()) === realRecipes.recipes.length, `library has the ${realRecipes.recipes.length - 1} recipes from the content file + the test recipe`);
   await page.click('.chip[href="#recipes?f=breakfast"]');
-  await page.waitForFunction(() => document.querySelectorAll('.recipe-row').length === 4);
-  check(true, '4 breakfast recipes');
+  const nBreakfast = realRecipes.recipes.filter((r) => r.category === 'breakfast').length;
+  await page.waitForFunction((n) => document.querySelectorAll('.recipe-row').length === n, nBreakfast);
+  check(true, `${nBreakfast} breakfast recipes`);
   await page.click('.chip[href="#recipes?f=all"]');
-  await page.locator('.recipe-row a', { hasText: 'Israeli Breakfast' }).first().click();
+  await page.locator('.recipe-row a', { hasText: 'Homemade Burger' }).first().click();
   await page.locator('#rc-facts').waitFor();
   check((await page.locator('.pending', { hasText: 'Ingredients coming from the coach' }).count()) === 1, 'recipe without content says ingredients are coming, nothing invented');
   check((await text('main')).includes('pending coach approval'), 'missing nutrition marked pending coach approval');

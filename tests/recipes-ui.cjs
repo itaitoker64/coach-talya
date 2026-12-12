@@ -97,14 +97,16 @@ async function athlete(browser, base, lang) {
     `${tag} filters exactly All / Breakfast / Lunch & Dinner / Snacks (${chips.join(' | ')})`);
   check((await page.locator('a[href="#recipe-edit?id=new"]').count()) === 0, `${tag} no "New recipe" button (no recipes from scratch in the pilot)`);
   check((await H.cards()) === TOTAL, `${tag} every recipe in the library (${TOTAL})`);
-  check((await page.locator('.rc-grid img').count()) === 0 && (await page.locator('.rc-card .rc-ph.thumb').count()) === TOTAL,
-    `${tag} cards use the neutral placeholder — no unverified photos, no external images`);
+  // Only the supplied local photos (breakfast collection, 2026-12-12) are shown; reference photos from other sites never are.
+  const imgSrcs = await page.locator('.rc-grid img').evaluateAll((els) => els.map((e) => e.getAttribute('src')));
+  check(imgSrcs.every((x) => /^\/data\/images\/recipes\/[a-z-]+\.webp$/.test(x)) && (await page.locator('.rc-card .rc-ph.thumb').count()) === TOTAL - imgSrcs.length,
+    `${tag} cards: supplied local photos or the neutral placeholder — no unverified or external images (${imgSrcs.length} photos)`);
   const cols = await page.evaluate(() => getComputedStyle(document.querySelector('.rc-grid')).gridTemplateColumns.split(' ').length);
   check(cols === 2, `${tag} two-column cards on a phone (${cols})`);
   const testCard = plain(await page.locator('.rc-card', { hasText: he ? 'בדיקה עוף' : 'TEST chicken' }).innerText());
   check(/15/.test(testCard) && /600/.test(testCard) && /55/.test(testCard), `${tag} card: prep time 15, 600 kcal, 55 g protein per serving ("${testCard}")`);
   check(!/85|Lunch|צהריים ·/.test(testCard), `${tag} card shows nothing else (no carbs, no category)`);
-  const pendCard = plain(await page.locator('.rc-card').filter({ hasText: he ? 'ארוחת בוקר ישראלית' : 'Israeli Breakfast' }).innerText());
+  const pendCard = plain(await page.locator('.rc-card').filter({ hasText: he ? 'המבורגר ביתי' : 'Homemade Burger' }).innerText());
   check(/(Values pending|ערכים ממתינים)/.test(pendCard) && !/\b0 (kcal|קק״ל)/.test(pendCard), `${tag} recipe without verified values says pending, never 0`);
 
   // filters
@@ -240,7 +242,7 @@ async function athlete(browser, base, lang) {
   check(/\(my version\)|\(הגרסה שלי\)/.test(await H.text('#f-list')), `${tag} My Version listed in My Food`);
 
   // ---- a recipe still pending: no numbers, no customize, no shopping
-  const pend = all.find((r) => r.template_key === 'israeli-breakfast');
+  const pend = all.find((r) => r.template_key === 'homemade-burger');
   await H.go(`#recipe?id=${pend.id}`, '#rc-facts');
   facts = await H.text('#rc-facts');
   check(!/\d/.test(facts.replace(/\d+ (servings?|מנות|מנה)/, '').replace(/ל-\d/, '')) && /(pending coach approval|ממתינים לאישור)/.test(facts), `${tag} pending recipe: no numbers, pending note`);
