@@ -11,6 +11,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const waitTrue = async (page, fn, arg, timeout = 15000) => { const t0 = Date.now(); while (!(await page.evaluate(fn, arg))) { if (Date.now() - t0 > timeout) throw new Error('timed out waiting for: ' + String(fn).slice(0, 120)); await page.waitForTimeout(100); } }; // page.waitForFunction does not await an async predicate (a Promise is truthy)
 
 const ROOT = path.join(__dirname, '..');
 const SHOTS = process.env.SHOTS || path.join(__dirname, 'shots');
@@ -234,7 +235,7 @@ async function athlete(browser, base) {
   const victim = page.locator('.list-card', { hasText: 'Weekend shop' });
   await victim.locator('.overflow summary').click();
   await victim.locator('.l-del').click();
-  await page.waitForFunction(async (n) => (await (await import('/js/data.js')).list('shopping_lists', {})).length === n - 1, before);
+  await waitTrue(page, async (n) => (await (await import('/js/data.js')).list('shopping_lists', {})).length === n - 1, before);
   check(true, `${tag} delete asks for confirmation, then removes the list`);
   check(await H.noOverflow(), `${tag} lists fit the phone width`);
   await page.screenshot({ path: path.join(SHOTS, 'mp-04-lists-en.png'), fullPage: true });

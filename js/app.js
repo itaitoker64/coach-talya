@@ -85,6 +85,7 @@ const EDITOR_ROUTES = { 'plan-workout': '#training', exercises: '#training', exe
 
 let ready = false;
 let navToken = 0;
+let doneToken = 0; // the newest navigation whose screen has finished drawing
 async function route(keepScroll = false) {
   if (!ready) return;
   const { name, params } = parseHash();
@@ -109,10 +110,17 @@ async function route(keepScroll = false) {
     else await ROUTES[name](params);
   } catch (e) {
     console.error(e);
-    main().innerHTML = `<div class="card error-card">${esc(errorText(e))}</div>`;
+    if (nav === navToken) main().innerHTML = `<div class="card error-card">${esc(errorText(e))}</div>`;
   } finally {
     clearTimeout(slow);
   }
+  if (nav !== navToken) {
+    // A newer screen was asked for while this one was still loading. If that one has already been drawn, this late
+    // screen has just drawn over it: draw the current one again (from what the phone already has, so it is quick).
+    if (doneToken === navToken) route(true);
+    return;
+  }
+  doneToken = nav;
   if (keepScroll !== true) window.scrollTo(0, 0);
 }
 ctx.rerender = () => route(true);

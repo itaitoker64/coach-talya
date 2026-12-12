@@ -188,6 +188,14 @@ const DELAY = 800;
   await page.locator('.water-row').waitFor();
   check((await label()).includes('1.25'), 'the next screen uses the newer data (1.25 L)');
 
+  // ---- moving on before a slow screen has loaded: the slow screen must not draw over the newer one
+  await page.evaluate(() => (location.hash = '#progress-running'));
+  await page.waitForTimeout(150);
+  await page.evaluate(() => (location.hash = '#today'));
+  await page.waitForTimeout(3 * DELAY + 1500);
+  check(await page.evaluate(() => location.hash) === '#today' && await page.locator('.water-row').isVisible() && !(await page.locator('#garmin-box').count()),
+    'a slow screen left before it loaded does not cover the screen you moved to');
+
   // ---- a screen that must wait for the server shows that it is loading
   await page.evaluate(() => (location.hash = '#challenges'));
   await page.waitForTimeout(400);

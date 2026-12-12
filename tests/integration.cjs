@@ -8,6 +8,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const waitTrue = async (page, fn, arg, timeout = 15000) => { const t0 = Date.now(); while (!(await page.evaluate(fn, arg))) { if (Date.now() - t0 > timeout) throw new Error('timed out waiting for: ' + String(fn).slice(0, 120)); await page.waitForTimeout(100); } }; // page.waitForFunction does not await an async predicate (a Promise is truthy)
 
 const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
@@ -111,7 +112,7 @@ const TEST_RECIPE = {
   const text = async (sel) => plain(await page.locator(sel).first().innerText());
   const rows = (t) => (sb.db[t] || []);
   // Writes go out in the background: wait until the phone's outbox is empty before reading the server's copy.
-  const sent = () => page.waitForFunction(async () => (await (await import('/js/data.js')).queueState()).pending === 0, null, { timeout: 15000, polling: 100 });
+  const sent = () => waitTrue(page, async () => (await (await import('/js/data.js')).queueState()).pending === 0);
 
   await page.clock.install({ time: new Date('2026-12-10T07:00:00+02:00') });
   await page.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const SUPABASE_URL = '${sbUrl}'; export const SUPABASE_ANON_KEY = 'test-anon'; export const REAL_PHOTOS_OK = false;` }));

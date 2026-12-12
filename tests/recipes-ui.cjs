@@ -10,6 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const waitTrue = async (page, fn, arg, timeout = 15000) => { const t0 = Date.now(); while (!(await page.evaluate(fn, arg))) { if (Date.now() - t0 > timeout) throw new Error('timed out waiting for: ' + String(fn).slice(0, 120)); await page.waitForTimeout(100); } }; // page.waitForFunction does not await an async predicate (a Promise is truthy)
 
 const ROOT = path.join(__dirname, '..');
 const SHOTS = process.env.SHOTS || path.join(__dirname, 'shots');
@@ -165,7 +166,7 @@ async function athlete(browser, base, lang) {
   await page.fill('#rl-date', '2026-12-09');
   check(/900/.test(await H.text('#rl-sum')), `${tag} shows what 1.5 servings is (900 kcal)`);
   await page.click('#rl-confirm');
-  await page.waitForFunction(async (n) => (await (await import('/js/data.js')).list('meal_logs', {})).length > n, before);
+  await waitTrue(page, async (n) => (await (await import('/js/data.js')).list('meal_logs', {})).length > n, before);
   const log = (await H.rows('meal_logs')).find((m) => m.source === 'recipe');
   check(log && log.date === '2026-12-09' && log.slot === 'dinner' && log.servings === 1.5 && log.calories === 900 && log.protein === 82.5,
     `${tag} logged 1.5 servings to dinner on 9 Dec: 900 kcal, 82.5 g protein`);
@@ -219,7 +220,7 @@ async function athlete(browser, base, lang) {
   await page.waitForTimeout(150);
   check((await page.locator('.rc-ings .rc-tick').count()) === 3 && /1300/.test(await H.text('.rc-ings')), `${tag} Done keeps the change and shows the checklist again`);
   await page.click('#rc-save-version');
-  await page.waitForFunction(async () => (await (await import('/js/data.js')).list('recipes', {})).some((r) => r.variant_of));
+  await waitTrue(page, async () => (await (await import('/js/data.js')).list('recipes', {})).some((r) => r.variant_of));
   const all = await H.rows('recipes');
   const orig = all.find((r) => r.template_key === 'test-chicken-rice');
   const ver = all.find((r) => r.variant_of === orig.id);

@@ -7,6 +7,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const waitTrue = async (page, fn, arg, timeout = 15000) => { const t0 = Date.now(); while (!(await page.evaluate(fn, arg))) { if (Date.now() - t0 > timeout) throw new Error('timed out waiting for: ' + String(fn).slice(0, 120)); await page.waitForTimeout(100); } }; // page.waitForFunction does not await an async predicate (a Promise is truthy)
 
 const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
@@ -62,7 +63,7 @@ function serve() {
   const [favKey, editKey] = withPhoto;
   const favName = JSON.parse(OLD).recipes.find((r) => r.key === favKey).name;
   await page.locator('.recipe-row', { hasText: favName }).locator('.icon-btn.fav').click();
-  await page.waitForFunction(async (k) => (await (await import('/js/data.js')).list('recipes', {})).find((r) => r.template_key === k)?.favorite === true, favKey);
+  await waitTrue(page, async (k) => (await (await import('/js/data.js')).list('recipes', {})).find((r) => r.template_key === k)?.favorite === true, favKey);
   await page.evaluate(async (k) => {
     const data = await import('/js/data.js');
     const r = (await data.list('recipes', {})).find((x) => x.template_key === k);
@@ -73,7 +74,7 @@ function serve() {
   serveOld = false;
   await page.reload();
   await page.locator('.recipe-row').first().waitFor();
-  await page.waitForFunction(async (v) => (await (await import('/js/data.js')).list('recipes', {})).some((r) => r.content_version === v), NEW.version);
+  await waitTrue(page, async (v) => (await (await import('/js/data.js')).list('recipes', {})).some((r) => r.content_version === v), NEW.version);
   const after = await recipes();
   const now = (k) => after.find((r) => r.template_key === k);
   const was = (k) => before.find((r) => r.template_key === k);

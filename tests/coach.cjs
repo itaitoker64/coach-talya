@@ -6,6 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const waitTrue = async (page, fn, arg, timeout = 15000) => { const t0 = Date.now(); while (!(await page.evaluate(fn, arg))) { if (Date.now() - t0 > timeout) throw new Error('timed out waiting for: ' + String(fn).slice(0, 120)); await page.waitForTimeout(100); } }; // page.waitForFunction does not await an async predicate (a Promise is truthy)
 
 const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
@@ -94,7 +95,7 @@ function fakeSupabase() {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('dialog', (d) => d.accept());
   // Writes go out in the background: wait until the phone's outbox is empty before reading the server's copy.
-  const waitSent = () => page.waitForFunction(async () => (await (await import('/js/data.js')).queueState()).pending === 0, null, { timeout: 15000, polling: 100 });
+  const waitSent = () => waitTrue(page, async () => (await (await import('/js/data.js')).queueState()).pending === 0);
   const check = (cond, msg) => { if (!cond) throw new Error('FAILED: ' + msg); console.log('ok -', msg); };
   const waitText = (sel, s, timeout = 10000) => page.waitForFunction(([q, x]) => [...document.querySelectorAll(q)].some((e) => !e.hidden && e.textContent.includes(x)), [sel, s], { timeout });
 
