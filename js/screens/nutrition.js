@@ -6,7 +6,7 @@ import * as ai from '../ai.js';
 import { ctx, targetsOn, canEditProgram } from '../ctx.js';
 import { isoDate, addDays, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
-import { main, esc, icon, toast, num, numOrNull, ring, blobToB64, blobUrl, downscale, busy, ltr, statusChip } from '../ui.js';
+import { main, esc, icon, toast, num, numOrNull, ring, waterBar, blobToB64, blobUrl, downscale, busy, ltr, statusChip } from '../ui.js';
 import { loadGuides, loadIngredients, lx, saveProfileSetting } from '../content.js';
 import { programWeek } from '../inspiration.js';
 import { loadRecipes, logRecipe } from './recipes.js';
@@ -121,7 +121,7 @@ export async function renderNutrition(params) {
     <section class="card hydra-card" id="hydration">
       <div class="section-head"><h2 dir="ltr">${icon('water')} ${esc(n.hydration)}</h2>
         <b class="hydra-total">${ltr(`${(ml / 1000).toFixed(2)}${targets?.water_ml ? ` / ${(targets.water_ml / 1000).toFixed(1)}` : ''} L`)}</b></div>
-      ${targets?.water_ml ? `<div class="bar water"><i style="width:${F.barPct(ml, targets.water_ml)}%"></i></div>` : `<p class="small">${esc(n.noTarget)}</p>`}
+      ${targets?.water_ml ? waterBar(ml, targets.water_ml) : `<p class="small">${esc(n.noTarget)}</p>`}
       <div class="hydra-add">${[250, 500, 750].map((v) => `<button class="btn nt-water" data-ml="${v}">${ltr(`+${v} ml`)}</button>`).join('')}</div>
       ${water.length ? `<button class="btn small link" id="undo-water">${icon('undo')} ${esc(n.undo)}</button>` : ''}
       <details class="hydra-more"><summary class="small">${esc(n.more)}</summary>

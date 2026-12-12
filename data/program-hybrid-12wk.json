@@ -122,7 +122,10 @@
   "exercises": [
     {
       "key": "bench",
-      "name": "Barbell Bench Press",
+      "name": "Bench Press",
+      "former_names": [
+        "Barbell Bench Press"
+      ],
       "name_he": "לחיצת חזה במוט",
       "equipment": "Barbell, bench",
       "primary_muscles": [
@@ -137,7 +140,10 @@
     },
     {
       "key": "pullup",
-      "name": "Pull Ups",
+      "name": "Pull-up",
+      "former_names": [
+        "Pull Ups"
+      ],
       "name_he": "מתח",
       "equipment": "Pull-up bar",
       "primary_muscles": [
@@ -182,7 +188,10 @@
     },
     {
       "key": "pullover",
-      "name": "Cable Pullover",
+      "name": "High Cable Pullover",
+      "former_names": [
+        "Cable Pullover"
+      ],
       "name_he": "פולאובר בכבל",
       "equipment": "Cable",
       "primary_muscles": [
@@ -194,7 +203,10 @@
     },
     {
       "key": "lateral_raise",
-      "name": "Dumbbell Lateral Raise",
+      "name": "DB Lateral Raise",
+      "former_names": [
+        "Dumbbell Lateral Raise"
+      ],
       "name_he": "הרחקת כתפיים במשקולות",
       "equipment": "Dumbbells",
       "primary_muscles": [
@@ -206,7 +218,10 @@
     },
     {
       "key": "face_pull",
-      "name": "Face Pull",
+      "name": "Rope Face Pull",
+      "former_names": [
+        "Face Pull"
+      ],
       "name_he": "פייס פול",
       "equipment": "Cable, rope",
       "primary_muscles": [
@@ -220,7 +235,10 @@
     },
     {
       "key": "db_curl",
-      "name": "Dumbbell Biceps Curl",
+      "name": "Standing DB Curl",
+      "former_names": [
+        "Dumbbell Biceps Curl"
+      ],
       "name_he": "כפיפת מרפקים במשקולות",
       "equipment": "Dumbbells",
       "primary_muscles": [
@@ -232,7 +250,10 @@
     },
     {
       "key": "rope_pushdown",
-      "name": "Triceps Rope Pushdown",
+      "name": "Rope Triceps Pushdown",
+      "former_names": [
+        "Triceps Rope Pushdown"
+      ],
       "name_he": "פשיטת מרפקים בחבל",
       "equipment": "Cable, rope",
       "primary_muscles": [
@@ -244,7 +265,10 @@
     },
     {
       "key": "back_squat",
-      "name": "High Bar Back Squat",
+      "name": "High Bar Squat",
+      "former_names": [
+        "High Bar Back Squat"
+      ],
       "name_he": "סקוואט אחורי (מוט גבוה)",
       "equipment": "Barbell, rack",
       "primary_muscles": [
@@ -259,7 +283,10 @@
     },
     {
       "key": "leg_ext",
-      "name": "Leg Extension",
+      "name": "Seated Leg Extension",
+      "former_names": [
+        "Leg Extension"
+      ],
       "name_he": "פשיטת ברכיים",
       "equipment": "Machine",
       "primary_muscles": [
@@ -338,7 +365,10 @@
     },
     {
       "key": "joint_mobility",
-      "name": "Full Body Joint Mobility",
+      "name": "Joint Mobility",
+      "former_names": [
+        "Full Body Joint Mobility"
+      ],
       "name_he": "מוביליטי מפרקים לכל הגוף",
       "equipment": "None",
       "movement_pattern": "Mobility",
@@ -374,7 +404,10 @@
     },
     {
       "key": "db_hang_snatch",
-      "name": "Single Arm Dumbbell Hang Snatch",
+      "name": "Single Arm DB Hang Snatch",
+      "former_names": [
+        "Single Arm Dumbbell Hang Snatch"
+      ],
       "name_he": "סנאץ׳ תלוי במשקולת יד אחת",
       "equipment": "Dumbbell",
       "primary_muscles": [
@@ -406,7 +439,10 @@
     },
     {
       "key": "kb_swing",
-      "name": "Kettlebell Swing",
+      "name": "Russian KB Swing",
+      "former_names": [
+        "Kettlebell Swing"
+      ],
       "name_he": "סווינג בקטלבל",
       "equipment": "Kettlebell",
       "primary_muscles": [
@@ -420,7 +456,10 @@
     },
     {
       "key": "sl_rdl",
-      "name": "Single Leg Romanian Deadlift",
+      "name": "Single Leg RDL",
+      "former_names": [
+        "Single Leg Romanian Deadlift"
+      ],
       "name_he": "דדליפט רומני על רגל אחת",
       "equipment": "Dumbbell",
       "primary_muscles": [
@@ -502,7 +541,10 @@
     },
     {
       "key": "scap_wall",
-      "name": "Wall Scapular Protraction and Retraction",
+      "name": "Scapular Wall Protraction/Retraction",
+      "former_names": [
+        "Wall Scapular Protraction and Retraction"
+      ],
       "name_he": "פרוטרקציה ורטרקציה של השכמות על הקיר",
       "equipment": "Bodyweight",
       "primary_muscles": [],
@@ -663,6 +705,18 @@
       "counts_for_volume": false,
       "primary_muscles": [],
       "secondary_muscles": []
+    }
+  ],
+  "corrections": [
+    {
+      "workout": "hybrid",
+      "block": "warmup",
+      "reason": "Make the athlete's Hybrid warm-up match the approved specification exactly (Deep Squat with Rotation in place of Hip Hinge to Deep Squat)."
+    },
+    {
+      "workout": "hybrid",
+      "block": "cooldown",
+      "reason": "Make the athlete's Hybrid cooldown match the approved specification exactly: Mermaid with Rotation, Pilates Saw, Adductor Rock Back. Obsolete items are removed from the program; logged history is kept."
     }
   ],
   "workouts": [
@@ -1657,5 +1711,5 @@
     "water_ml": 3000,
     "status": "provisional"
   },
-  "version": "2026-12-11.2"
+  "version": "2026-12-12.1"
 }

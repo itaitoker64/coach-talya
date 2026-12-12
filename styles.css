@@ -12,6 +12,8 @@
   --warn: #9a5b00;
   --bad: #b3261e;
   --protein: #2d6fb7;
+  --water: #315D7A;
+  --water-track: #dde8f0;
   --carbs: #b7791f;
   --fat: #7c4fc4;
   --run: #2d6fb7;
@@ -1075,3 +1077,20 @@ html[dir="rtl"] .rc-title { text-align: right; }
 .fl-links { display: grid; }
 .fl-links .row-link { display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line); text-decoration: none; color: inherit; font-weight: 600; }
 .fl-links .row-link:last-child { border-bottom: 0; }
+
+/* Home & Daily Fuel: one green for nutrition progress (correction stage) */
+.macros .macro.protein .bar i, .macros .macro.carbs .bar i, .macros .macro.fat .bar i { background: var(--accent); }
+.macros .macro-list { gap: 10px; }
+.macros .macro-top { margin-bottom: 4px; }
+/* Water: one horizontal bar */
+.water-bar { height: 8px; border-radius: 6px; background: var(--water-track); overflow: hidden; margin-top: 8px; }
+.water-bar i { display: block; height: 100%; background: var(--water); border-radius: 6px; }
+.water-label .icon { color: var(--water); }
+/* Garmin card, compact */
+.watch-today .watch-tiles { gap: 6px; }
+.watch-today .watch-tile { padding: 8px; gap: 3px; border-radius: 14px; }
+.watch-today .watch-tile b { font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.watch-today .watch-tile b small { font-size: 11px; font-weight: 400; color: var(--muted); margin-inline-start: 2px; }
+.tile-bar { height: 5px; border-radius: 4px; background: var(--card-2); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.tile-bar i { display: block; height: 100%; background: var(--accent); }
+.fuel-card .macros .macro.protein .bar i, .fuel-card .macros .macro.carbs .bar i, .fuel-card .macros .macro.fat .bar i { background: var(--accent-ink); }

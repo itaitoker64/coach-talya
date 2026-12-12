@@ -135,8 +135,10 @@ export async function renderTraining(params) {
 function programUpdateCard(update) {
   const byWorkout = new Map();
   const added = [];
+  const renamed = [];
   for (const it of update.items) {
     if (it.kind === 'exercise_added') { added.push(it.exercise); continue; }
+    if (it.kind === 'exercise_renamed') { renamed.push(it); continue; }
     const key = it.workout.id;
     if (!byWorkout.has(key)) byWorkout.set(key, { workout: it.workout, items: [] });
     byWorkout.get(key).items.push(it);
@@ -153,16 +155,21 @@ function programUpdateCard(update) {
     if (count(items, 'filled')) bits.push(t('puFilled', count(items, 'filled')));
     if (count(items, 'added')) bits.push(t('puAdded', count(items, 'added')));
     if (runFields(items)) bits.push(t('puRun', runFields(items)));
+    const corrected = items.filter((i) => i.kind === 'corrected' || i.kind === 'corrected_added' || i.kind === 'removed');
     const notes = items.filter((i) => i.kind === 'note_replaced');
     const kept = items.filter((i) => i.kind === 'kept' || i.kind === 'conflict');
     return `<li><b>${esc(nameOf(w))}</b>${bits.length ? `: ${esc(bits.join(' · '))}` : ''}
       ${notes.map((n) => `<div class="small muted">${esc(t('puNoteReplaced', nameOf(n.exercise)))}: <bdi dir="auto">“${esc(n.from)}”</bdi> ${document.dir === 'rtl' ? '←' : '→'} <bdi dir="auto">“${esc(n.to)}”</bdi></div>`).join('')}
+      ${corrected.length ? `<div class="small pu-corrected">${esc(t('puCorrected'))}:${['removed', 'corrected_added', 'corrected'].map((k) => {
+        const list = corrected.filter((i) => i.kind === k);
+        return list.length ? `<div class="small"><span class="muted">${esc(t('puCorrectedKind')[k])}:</span> ${list.map((i) => `<bdi dir="ltr">${esc(i.exercise?.name || '')}</bdi>`).join(', ')}</div>` : '';
+      }).join('')}</div>` : ''}
       ${kept.length ? `<div class="small muted">${esc(t('puKept', kept.length))}: ${esc([...new Set(kept.map((k) => k.exercise ? nameOf(k.exercise) : t('puRunFields')[k.field] || k.field || t('coachNotes')))].join(', '))}</div>` : ''}</li>`;
   });
   return `<section class="card program-update" id="program-update">
       <h2>${icon('sync')} ${esc(t('programUpdate'))}</h2>
       <p class="small">${esc(t('puIntro', update.version))}</p>
-      <ul class="pu-list">${rows.join('')}${added.length ? `<li><b>${esc(t('puNewExercises'))}</b>: ${esc(added.map(nameOf).join(', '))}</li>` : ''}</ul>
+      <ul class="pu-list">${rows.join('')}${added.length ? `<li><b>${esc(t('puNewExercises'))}</b>: ${esc(added.map(nameOf).join(', '))}</li>` : ''}${renamed.length ? `<li><b>${esc(t('puRenamed'))}</b>${renamed.map((r) => `<div class="small"><bdi dir="ltr">${esc(r.from)} → ${esc(r.to)}</bdi></div>`).join('')}</li>` : ''}</ul>
       <button class="btn primary block" id="pu-apply">${esc(t('puApply'))}</button>
     </section>`;
 }

@@ -77,7 +77,7 @@ async function run(browser, base, lang) {
   check(prepNames.length >= 7 && Math.min(...prepNames) > 240, `${P} preparation and cooldown names use the row's full width (${prepNames.length} rows, narrowest ${Math.round(Math.min(...prepNames))}px)`);
   check(await page.locator('.st-mob[disabled]').count() === await page.locator('.st-mob').count() && await page.locator('.st-row').count() === 0, `${P} nothing can be ticked before Start`);
   const ov = await mainText();
-  check(['Barbell Bench Press', 'Top Set & Back-off', 'Superset', 'Pec Stretch', '6/side'].every((x) => ov.includes(x)), `${P} overview: grouped main list, preparation and cooldown with dosage`);
+  check(['Bench Press', 'Top Set & Back-off', 'Superset', 'Pec Stretch', '6/side'].every((x) => ov.includes(x)), `${P} overview: grouped main list, preparation and cooldown with dosage`);
   check(!/\bRIR\b|RPE/.test(ov) && await page.locator('.rpe-scale, .pain-scale').count() === 0, `${P} no RIR, RPE or pain prompts`);
   await page.screenshot({ path: path.join(SHOTS, `sf-01-overview-${lang}.png`), fullPage: true });
 
@@ -92,7 +92,7 @@ async function run(browser, base, lang) {
   await page.locator('.st-open').first().click();
   await page.waitForTimeout(200);
   let ex = await mainText();
-  check(ex.includes('Barbell Bench Press') && ex.includes('לחיצת חזה במוט'), `${P} exercise screen: English title with the Hebrew name`);
+  check(ex.includes('Bench Press') && ex.includes('לחיצת חזה במוט'), `${P} exercise screen: English title with the Hebrew name`);
   const warm = page.locator('.st-row[data-warm="1"]');
   check(await warm.count() === 3 && (await warm.locator('.st-r').evaluateAll((els) => els.map((e) => e.value + e.placeholder))).every((x) => x === ''), `${P} bench: 3 warm-up rows, reps left open (exact ramp reps not approved)`);
   await page.click('.st-add-warm');
@@ -150,7 +150,7 @@ async function run(browser, base, lang) {
   await page.waitForTimeout(200);
   ex = await mainText();
   const rounds = await page.locator('main section section').count();
-  check(ex.includes('A1 · Dumbbell Lateral Raise') && ex.includes('A2 · Face Pull') && rounds === 2 && await page.locator('main section section .st-rest').count() === 2, `${P} superset: A1/A2 together, 2 rounds, one rest per round after A2`);
+  check(ex.includes('A1 · DB Lateral Raise') && ex.includes('A2 · Rope Face Pull') && rounds === 2 && await page.locator('main section section .st-rest').count() === 2, `${P} superset: A1/A2 together, 2 rounds, one rest per round after A2`);
   await page.screenshot({ path: path.join(SHOTS, `sf-03-superset-${lang}.png`), fullPage: true });
   check(await noOverflow(), `${P} exercise screens fit the phone width`);
 

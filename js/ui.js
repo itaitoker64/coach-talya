@@ -205,7 +205,7 @@ export function ring(pct, cls = '', size = 120, stroke = 12) {
     </svg>`;
 }
 
-/** Macro progress — never red: food is information, not failure. Calories as a ring, macros as bars. */
+/** Macro progress — never red: food is information, not failure. Calories as a ring, macros as bars; consumed / target only. */
 export function macroBars(eaten, targets) {
   const rows = [
     ['protein', t('protein'), t('g')],
@@ -216,9 +216,7 @@ export function macroBars(eaten, targets) {
     const e = Math.round(num(eaten[k]));
     const tg = Math.round(num(targets?.[k]));
     const pct = tg ? Math.min(100, (e / tg) * 100) : 0;
-    const diff = tg - e;
-    const note = tg ? (diff >= 0 ? t('left', diff) : t('aboveTarget', -diff)) : '';
-    return { e, tg, pct, note };
+    return { e, tg, pct };
   };
   const c = val('calories');
   return `<div class="macros">
@@ -226,18 +224,22 @@ export function macroBars(eaten, targets) {
         <div class="ring-box">${ring(c.pct, 'calories', 132, 13)}
           <div class="ring-center"><span class="small muted">${esc(t('calories'))}</span><b>${ltr(`${c.e}${c.tg ? ` / ${c.tg}` : ''}`)} <small>${esc(t('kcal'))}</small></b></div>
         </div>
-        ${c.note ? `<div class="small muted center">${esc(c.note)}</div>` : ''}
       </div>
       <div class="macro-list">${rows
     .map(([k, label, unit]) => {
       const m = val(k);
       return `<div class="macro ${k}">
-          <div class="macro-top"><span><i class="dot-key"></i>${esc(label)}</span><b>${ltr(`${m.e}${m.tg ? ` / ${m.tg}` : ''}`)} <small>${esc(unit)}</small></b></div>
-          ${m.tg ? `<div class="bar"><i style="width:${m.pct}%"></i></div><div class="small muted">${esc(m.note)}</div>` : ''}
+          <div class="macro-top"><span>${esc(label)}</span><b>${ltr(`${m.e}${m.tg ? ` / ${m.tg}` : ''}`)} <small>${esc(unit)}</small></b></div>
+          ${m.tg ? `<div class="bar"><i style="width:${m.pct}%"></i></div>` : ''}
         </div>`;
     })
     .join('')}</div>
     </div>`;
+}
+
+/** One horizontal water bar: consumed / target. */
+export function waterBar(ml, target) {
+  return `<div class="water-bar" aria-hidden="true"><i style="width:${target ? Math.max(0, Math.min(100, (ml / target) * 100)) : 0}%"></i></div>`;
 }
 
 /**

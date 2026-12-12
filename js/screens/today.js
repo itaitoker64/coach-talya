@@ -3,7 +3,7 @@ import { ctx, nameOf, targetsOn, sumMacros } from '../ctx.js';
 import { itemsByDate, itemStatus, weekOf, phaseOf, inProgram, reschedule, setStatus } from '../program.js';
 import { isoDate, addDays, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
-import { main, esc, icon, macroBars, toast, num, ltr, fmt, sparkBars } from '../ui.js';
+import { main, esc, icon, macroBars, waterBar, toast, num, ltr, fmt, sparkBars } from '../ui.js';
 import { renderHabitsCard } from './challenges.js';
 import { checkinDue } from '../analytics.js';
 
@@ -106,12 +106,11 @@ export async function renderToday() {
   const date = isoDate();
   const b = ctx.bundle;
   const uid = data.userId();
-  const [items, meals, water, targets, weights, metrics, checkins, integrations] = await Promise.all([
+  const [items, meals, water, targets, metrics, checkins, integrations] = await Promise.all([
     itemsByDate(b, date, date),
     data.list('meal_logs', { athlete_id: uid, date }),
     data.list('hydration_logs', { athlete_id: uid, date }),
     targetsOn(date),
-    data.list('measurements', { athlete_id: uid, kind: 'weight' }, '-date'),
     data.list('daily_metrics', { athlete_id: uid, date: { gte: addDays(date, -6), lte: date } }),
     data.list('weekly_checkins', { athlete_id: uid }, '-coach_reviewed_at'),
     data.list('integrations', { athlete_id: uid, provider: 'garmin' }),
@@ -126,8 +125,6 @@ export async function renderToday() {
   const waterTarget = num(targets?.water_ml);
   const week = b ? weekOf(b.program, date) : null;
   const phase = b ? phaseOf(b.phases, week) : null;
-  const lastWeight = weights[0];
-  const weighedToday = lastWeight?.date === date;
 
   let programLine = '';
   if (b) {
@@ -152,27 +149,15 @@ export async function renderToday() {
       <div class="section-head"><h2 class="card-title"><span class="title-icon nutrition">${icon('nutrition')}</span>${esc(t('nutrition'))}</h2><a class="small" href="#nutrition">${esc(t('details'))}</a></div>
       ${macroBars(eaten, targets)}
       <div class="water-row">
-        <span class="water-label">${icon('water')} <b>${ltr(`${(ml / 1000).toFixed(2)}${waterTarget ? ` / ${(waterTarget / 1000).toFixed(1)}` : ''}`)}</b> ${esc(t('liters'))}</span>
+        <span class="water-label">${icon('water')} ${esc(t('water'))} <b>${ltr(`${(ml / 1000).toFixed(2)}${waterTarget ? ` / ${(waterTarget / 1000).toFixed(1)}` : ''}`)} ${esc(t('liters'))}</b></span>
         <div class="row-actions tight">
-          <button class="btn small secondary add-water" data-ml="250">+250</button>
-          <button class="btn small secondary add-water" data-ml="500">+500</button>
+          <button class="btn small secondary add-water" data-ml="250">${ltr('+250')}</button>
+          <button class="btn small secondary add-water" data-ml="500">${ltr('+500')}</button>
         </div>
       </div>
-      ${waterCups(ml, waterTarget)}
+      ${waterTarget ? waterBar(ml, waterTarget) : ''}
     </section>
 
-    <section class="card">
-      <h2 class="card-title"><span class="title-icon bolt">${icon('bolt')}</span>${esc(t('quickActions'))}</h2>
-      <div class="quick-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-        <a class="quick q-meal" href="#nutrition?add=1">${icon('camera')}<span>${esc(t('logMeal'))}</span></a>
-        <a class="quick q-week" href="#training">${icon('training')}<span>${esc(t('viewWeek'))}</span></a>
-        <button class="quick q-weight" id="q-weight">${icon('scale')}<span>${esc(weighedToday ? t('weighedToday', fmt(lastWeight.value)) : t('recordWeight'))}</span></button>
-      </div>
-      <form id="weight-form" class="inline-form" hidden>
-        <input name="w" type="number" inputmode="decimal" step="0.1" min="30" max="300" required placeholder="${esc(t('weightKg'))}" value="${lastWeight ? esc(lastWeight.value) : ''}">
-        <button class="btn primary" type="submit">${esc(t('save'))}</button>
-      </form>
-    </section>
         ${feedback ? `<a class="card coach-feedback-card" href="#checkin?w=${feedback.week_start}">
       <h2 class="card-title"><span class="title-icon">${icon('coach')}</span>${esc(t('newCoachFeedback'))}</h2>
       <p dir="auto">${esc(feedback.coach_feedback.length > 220 ? feedback.coach_feedback.slice(0, 220) + '…' : feedback.coach_feedback)}</p></a>` : ''}
@@ -196,52 +181,32 @@ export async function renderToday() {
       ctx.rerender();
     }),
   );
-  document.getElementById('q-weight').addEventListener('click', () => {
-    const f = document.getElementById('weight-form');
-    f.hidden = !f.hidden;
-    if (!f.hidden) f.w.focus();
-  });
-  document.getElementById('weight-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const v = num(e.target.w.value);
-    if (v < 30 || v > 300) return;
-    await saveWeight(date, v);
-    toast(t('saved'));
-    ctx.rerender();
-  });
 }
 
-/** Today's watch numbers (latest day that has each) with a 7-day spark. Nothing typed by the athlete. */
+/** Today's watch numbers (latest day that has each) with a 7-day spark. Nothing typed by the athlete; missing stays "–". */
 function watchCard(metrics, today, garmin, goal) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
   const rows = [
     ['steps', 'steps'], ['resting_hr', 'restingHr'], ['body_battery', 'bodyBattery']
-  ].map(([metric,label]) => {
-    const by = new Map(metrics.filter(m=>m.metric===metric && m.source==='garmin' && m.value!=null && Number.isFinite(Number(m.value))).map(m=>[m.date,Number(m.value)]));
-    const last = metric==='steps' ? today : [...days].reverse().find(d=>by.has(d));
+  ].map(([metric, label]) => {
+    const by = new Map(metrics.filter((m) => m.metric === metric && m.source === 'garmin' && m.value != null && Number.isFinite(Number(m.value))).map((m) => [m.date, Number(m.value)]));
+    const last = metric === 'steps' ? today : [...days].reverse().find((d) => by.has(d));
     const value = by.get(last);
-    return {metric,label,last,value,spark:sparkBars(days.map(d=>by.get(d)),metric)};
+    return { metric, label, last, value, spark: sparkBars(days.map((d) => by.get(d)), metric) };
   });
   return `<section class="card watch-today">
     <h2 class="card-title"><span class="title-icon run">${icon('watch')}</span>${esc(t('fromWatch'))}</h2>
-    <div class="watch-tiles">${rows.map(r=> {
-      const limit = r.metric==='steps'?goal:r.metric==='body_battery'?100:null;
-      const val = r.value==null?'–':Math.round(r.value).toLocaleString('en-US');
+    <div class="watch-tiles">${rows.map((r) => {
+      const limit = r.metric === 'steps' ? goal : r.metric === 'body_battery' ? 100 : null;
+      const val = r.value == null ? '–' : Math.round(r.value).toLocaleString('en-US');
       return `<div class="watch-tile ${r.metric}"><span class="small muted">${esc(t(r.label))}</span>
-      <b>${ltr(esc(val+(limit?' / '+limit.toLocaleString('en-US'): ' BPM')))}</b>
-      ${limit && r.value!=null?`<div style="height:6px;background:#dde3dc;border-radius:5px;overflow:hidden"><span style="display:block;height:100%;background:#206b58;width:${Math.max(0,Math.min(100,r.value/limit*100))}%"></span></div>`:r.metric==='resting_hr'?r.spark:''}
-      ${r.last && r.last!==today?`<span class="small muted">${esc(fmtDate(r.last,{day:'numeric',month:'short'}))}</span>`:''}
+      <b><bdi dir="ltr">${esc(val)}${r.value != null ? `<small>${esc(limit ? '/' + limit.toLocaleString('en-US') : 'bpm')}</small>` : ''}</bdi></b>
+      ${limit && r.value != null ? `<div class="tile-bar"><i style="width:${Math.max(0, Math.min(100, (r.value / limit) * 100))}%"></i></div>` : r.metric === 'resting_hr' ? r.spark : ''}
+      ${r.last && r.last !== today ? `<span class="small muted">${esc(fmtDate(r.last, { day: 'numeric', month: 'short' }))}</span>` : ''}
       </div>`;
     }).join('')}</div>
-    <p class="small muted">Garmin · ${garmin?.last_sync_at?esc(t('lastSync',new Date(garmin.last_sync_at).toLocaleString())):esc(t('noData'))}</p>
+    <p class="small muted">Garmin · ${garmin?.last_sync_at ? esc(t('lastSync', new Date(garmin.last_sync_at).toLocaleString())) : esc(t('noData'))}</p>
   </section>`;
-}
-
-/** Water as glasses of 250 ml (decorative — the litres are printed above). */
-function waterCups(ml, target) {
-  const total = Math.min(16, Math.max(4, Math.round((target || 2000) / 250)));
-  const full = Math.min(total, Math.floor(ml / 250));
-  return `<div class="cups" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<span class="cup${i < full ? ' full' : ''}"></span>`).join('')}</div>`;
 }
 
 /** One weight per day: today's entry replaces an earlier one from the same day. */

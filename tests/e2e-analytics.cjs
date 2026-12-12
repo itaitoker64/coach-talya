@@ -32,7 +32,7 @@ async function seed() {
   const start = bundle.program.start_date;
   const byDate = await P.itemsByDate(bundle, start, addDays(today, -1));
   const ex = (name) => bundle.exercises.find((e) => e.name === name);
-  const lifts = { strength: ['Barbell Bench Press', 'Conventional Deadlift', 'Pull Ups'], hybrid: ['Pull Ups'] };
+  const lifts = { strength: ['Bench Press', 'Conventional Deadlift', 'Pull-up'], hybrid: ['Pull-up'] };
   let week = 0, n = 0;
   const skipped = [];
   let lastIntervalSession = null;
@@ -49,7 +49,7 @@ async function seed() {
         run_log: kind === 'run_easy' && week % 2 === 0 ? { source: 'manual', duration_min: 25, distance_km: 4.2 + week * 0.05, avg_hr: 146 - week } : null,
       });
       if (kind === 'strength' || kind === 'hybrid') {
-        const names = kind === 'hybrid' ? lifts.hybrid : it.template.name.startsWith('Upper') ? ['Barbell Bench Press', 'Pull Ups'] : ['Conventional Deadlift'];
+        const names = kind === 'hybrid' ? lifts.hybrid : it.template.name.startsWith('Upper') ? ['Bench Press', 'Pull-up'] : ['Conventional Deadlift'];
         for (const name of names) {
           const e = ex(name);
           if (!e) continue;

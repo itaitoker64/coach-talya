@@ -512,6 +512,8 @@ const applyInMemory = (bundle, plan) => {
     const i = bundle[key].findIndex((x) => x.id === row.id);
     if (i >= 0) bundle[key][i] = row; else bundle[key].push(row);
   }
+  const gone = new Set(plan.deletes?.exercise_prescriptions || []);
+  bundle.prescriptions = bundle.prescriptions.filter((p) => !gone.has(p.id));
   bundle.exerciseById = new Map(bundle.exercises.map((e) => [e.id, e]));
 };
 
@@ -556,20 +558,46 @@ test('program update: fills the empty prescriptions in place, adds the new ones,
   assert.equal(U.hasUpdate(U.planProgramUpdate(b, newTpl)), false);
 });
 
-test('program update to the approved file (2026-12-11.2): ids kept, nothing deleted, filled-in values kept, idempotent', () => {
-  for (const startFrom of ['./fixtures/program-hybrid-12wk.unversioned.json', './fixtures/program-hybrid-12wk.2026-12-10.2.json']) {
+test('program update to the current file: renames in place, Hybrid warm-up/cool-down corrected, history untouched, idempotent', () => {
+  const tpl = json('../data/program-hybrid-12wk.json');
+  const blockNames = (b, wkey, kind) => {
+    const w = b.templates.find((x) => x.key === wkey);
+    const blk = b.blocks.find((x) => x.workout_id === w.id && x.kind === kind);
+    return b.prescriptions.filter((p) => p.block_id === blk.id).sort((x, y) => x.sort - y.sort).map((p) => b.exerciseById.get(p.exercise_id).name);
+  };
+  const fileNames = (wkey, kind) => {
+    const byKey = new Map(tpl.exercises.map((e) => [e.key, e.name]));
+    return tpl.workouts.find((w) => w.key === wkey).blocks.find((x) => x.kind === kind).items.map((it) => byKey.get(it.exercise));
+  };
+  for (const startFrom of ['./fixtures/program-hybrid-12wk.unversioned.json', './fixtures/program-hybrid-12wk.2026-12-10.2.json', './fixtures/program-hybrid-12wk.2026-12-11.2.json']) {
     const b = seeded(json(startFrom));
     const bench = b.prescriptions.find((p) => p.id === 'w-upper-b2-p0');
     Object.assign(bench, { sets: 5, reps: '5', status: 'approved' });
-    const before = new Map(b.prescriptions.map((p) => [p.id, p]));
+    const exIds = new Map(b.exercises.map((e) => [e.name, e.id]));
+    // A logged history that points at the rows: one set on every prescription, including the ones a correction removes.
+    const logs = b.prescriptions.map((p, i) => ({ id: `log${i}`, prescription_id: p.id, exercise_id: p.exercise_id, exercise_name: b.exerciseById.get(p.exercise_id).name, set_index: 0, weight: 10, reps: 5, done: true }));
+    const logsBefore = JSON.stringify(logs);
     const tplCount = b.templates.length;
-    const plan = U.planProgramUpdate(b, json('../data/program-hybrid-12wk.json'));
+    const plan = U.planProgramUpdate(b, tpl);
     applyInMemory(b, plan);
-    assert.ok([...before.keys()].every((id) => b.prescriptions.some((p) => p.id === id)), `${startFrom}: no prescription removed`);
+    assert.equal(JSON.stringify(logs), logsBefore, `${startFrom}: logged sets untouched`);
+    // Renamed exercises keep their id: the history under them is the same exercise.
+    assert.equal(b.exercises.find((e) => e.name === 'Bench Press')?.id, exIds.get('Barbell Bench Press') || exIds.get('Bench Press'), `${startFrom}: bench renamed in place`);
+    assert.equal(b.exercises.filter((e) => e.name === 'Bench Press').length, 1, `${startFrom}: no duplicate exercise`);
+    assert.equal(new Set(b.exercises.map((e) => e.name.toLowerCase())).size, b.exercises.length, `${startFrom}: no duplicate exercise names`);
+    for (const e of tpl.exercises) assert.ok(b.exercises.some((x) => x.name === e.name), `${startFrom}: ${e.name} present`);
+    // Hybrid warm-up and cool-down exactly as in the approved file.
+    assert.deepEqual(blockNames(b, 'hybrid', 'warmup'), fileNames('hybrid', 'warmup'), `${startFrom}: hybrid warm-up`);
+    assert.deepEqual(blockNames(b, 'hybrid', 'cooldown'), fileNames('hybrid', 'cooldown'), `${startFrom}: hybrid cool-down`);
+    // Only rows in the corrected blocks are removed; everything else keeps its id.
+    const removed = plan.deletes.exercise_prescriptions;
+    const hybridBlocks = new Set(b.blocks.filter((x) => x.workout_id === 'w-hybrid' && ['warmup', 'cooldown'].includes(x.kind)).map((x) => x.id));
+    assert.ok(removed.every((id) => hybridBlocks.has(id.replace(/-p\d+$/, ''))), `${startFrom}: removals only in the corrected blocks`);
     const benchNow = b.prescriptions.find((p) => p.id === 'w-upper-b2-p0');
     assert.deepEqual([benchNow.sets, benchNow.reps], [5, '5'], `${startFrom}: the coach's bench values kept`);
     assert.equal(b.templates.length, tplCount, `${startFrom}: no workout added or removed`);
-    assert.equal(U.hasUpdate(U.planProgramUpdate(b, json('../data/program-hybrid-12wk.json'))), false, `${startFrom}: a second plan finds nothing`);
+    // A second plan, and a third, find nothing.
+    assert.equal(U.hasUpdate(U.planProgramUpdate(b, tpl)), false, `${startFrom}: a second plan finds nothing`);
   }
 });
 

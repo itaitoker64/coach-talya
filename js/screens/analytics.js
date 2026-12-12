@@ -61,7 +61,8 @@ export function trendLine(points, cfg, unit, { fmtV = (v) => fmt(Math.abs(v)), b
 }
 
 const exercisesById = () => new Map((ctx.bundle?.exercises || []).map((e) => [e.id, e]));
-const KEY_LIFTS = ['Barbell Bench Press', 'Conventional Deadlift', 'Pull Ups'];
+// Each key lift by its current name and the name it had before the program update of 12 Dec 2026 (same exercise).
+const KEY_LIFTS = [['Bench Press', 'Barbell Bench Press'], ['Conventional Deadlift'], ['Pull-up', 'Pull Ups']];
 
 // ---------- Training ----------
 
@@ -89,11 +90,11 @@ export async function renderTrainingAnalytics(params) {
   const muscle = A.weeklyMuscleSets(setLogs, sessionDate, exById, { secondaryFraction: fraction, overrides: cfg.volume.overrides || [] });
 
   // Exercise progression (all-time history; the range only trims the chart).
-  const keyIds = KEY_LIFTS.map((n) => exercises.find((e) => e.name === n)?.id).filter(Boolean);
+  const keyIds = KEY_LIFTS.map((names) => exercises.find((e) => names.includes(e.name))?.id).filter(Boolean);
   const loggedIds = [...new Set(setLogs.map((l) => l.exercise_id).filter((id) => id && exById.get(id)?.counts_for_volume !== false))];
   const chosen = params.get('ex') || keyIds.find((id) => loggedIds.includes(id)) || loggedIds[0] || keyIds[0];
   const ex = exById.get(chosen);
-  const bodyweight = ex && /pull ?ups?|chin ?ups?|מתח/i.test(ex.name);
+  const bodyweight = ex && /pull[- ]?ups?|chin[- ]?ups?|מתח/i.test(ex.name);
   const hist = chosen ? A.exerciseHistory(setLogs, allDates, chosen).filter((h) => A.inRange(h.date, range)) : [];
   const metric = bodyweight ? 'bestReps' : 'bestE1rm';
   const pts = hist.filter((h) => h[metric] != null).map((h) => ({ x: ms(h.date), y: h[metric], date: h.date, value: h[metric] }));

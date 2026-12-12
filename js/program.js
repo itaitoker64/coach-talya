@@ -287,6 +287,24 @@ export async function previousSets(exerciseIds, excludeSessionId) {
 const REP_RANGE = /^\d+(?:\s*[–-]\s*\d+)?$/;
 /** Rep target of each set when the prescription spells them out: "3–5; 3×6–8" (a top set, then back-off sets)
  *  → ['3–5', '6–8', '6–8', '6–8']; a pyramid "10/8/6" → ['10', '8', '6']. null = the same target for every set. */
+/** The approved rest range kept in the prescription's notes ("rest 120–180s") as [from, to] seconds, else null. */
+export function restRange(p) {
+  const m = String(p?.notes || '').match(/rest (\d+)\s*[–-]\s*(\d+)\s*s\b/i);
+  return m ? [+m[1], +m[2]] : null;
+}
+
+/** The approved hold range kept in the notes ("30–45 seconds") as [from, to] seconds, else null. */
+export function holdRange(p) {
+  const m = String(p?.notes || '').match(/(\d+)\s*[–-]\s*(\d+) seconds/i);
+  return m ? [+m[1], +m[2]] : null;
+}
+
+/** The approved warm-up set range kept in the notes ("3–4 gradual warm-up sets", "2–3 ramp sets") as [from, to], else null. */
+export function warmupRange(p) {
+  const m = String(p?.notes || '').match(/(\d+)\s*[–-]\s*(\d+) (?:gradual|ramp)/i);
+  return m ? [+m[1], +m[2]] : null;
+}
+
 export function repTargets(p) {
   const reps = String(p.reps || '').trim();
   if (reps.includes(';')) {

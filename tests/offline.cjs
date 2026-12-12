@@ -120,10 +120,14 @@ function fakeSupabase() {
   await page.locator('.water-row .add-water[data-ml="500"]').click();
   await waitText('.water-label', '0.75');
   check(true, 'offline: water logged and shown on Today (0.75 l)');
-  await page.click('#q-weight');
-  await page.fill('#weight-form [name=w]', '81.5');
-  await page.click('#weight-form button');
-  await waitText('.quick', 'Weighed today: 81.5');
+  // Weight is logged in Progress → Measurements (Quick Actions left Home in the correction stage).
+  await page.evaluate(() => (location.hash = '#progress-details'));
+  await page.locator('#w-form').waitFor();
+  await page.fill('#w-form [name=v]', '81.5');
+  await page.click('#w-form button');
+  await waitText('main', '81.5');
+  await page.click('a[data-route=today]');
+  await page.locator('.water-row').waitFor();
   check(true, 'offline: weight logged and shown');
   await waitText('#sync-state', '3 waiting');
   check(true, 'badge counts 3 changes waiting');

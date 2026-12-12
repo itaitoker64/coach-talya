@@ -147,11 +147,15 @@ const REPLIES = {
   await page.locator('.water-row .add-water[data-ml="500"]').click();
   await waitText('.water-label', '0.50');
   check(true, 'water +500 ml');
-  await page.click('#q-weight');
-  await page.fill('#weight-form [name=w]', '90');
-  await page.click('#weight-form button');
-  await waitText('.quick', 'Weighed today: 90');
-  check(true, 'weight recorded from Today');
+  // Weight is logged in Progress → Measurements (Quick Actions left Home in the correction stage).
+  await page.evaluate(() => (location.hash = '#progress-details'));
+  await page.locator('#w-form').waitFor();
+  await page.fill('#w-form [name=v]', '90');
+  await page.click('#w-form button');
+  await waitText('main', '90');
+  await page.click('a[data-route=today]');
+  await page.locator('.water-row').waitFor();
+  check(true, 'weight recorded in Progress → Measurements');
   await shot('02-today');
 
   // --- Training week
@@ -193,8 +197,8 @@ const REPLIES = {
     const s = await P.setStatus(up, 'completed');
     const blocks = b.blocks.filter((x) => x.workout_id === up.template.id && x.kind === 'main').map((x) => x.id);
     const bench = b.prescriptions.find((p) => blocks.includes(p.block_id) && /bench/i.test(b.exercises.find((e) => e.id === p.exercise_id)?.name || ''));
-    await data.save('set_logs', { session_id: s.id, prescription_id: bench.id, exercise_id: bench.exercise_id, exercise_name: 'Barbell Bench Press', set_index: 0, is_warmup: false, weight: 60, reps: 8, rir: 2, done: true });
-    await data.save('set_logs', { session_id: s.id, prescription_id: bench.id, exercise_id: bench.exercise_id, exercise_name: 'Barbell Bench Press', set_index: 1, is_warmup: true, weight: 40, reps: 10, rir: null, done: true });
+    await data.save('set_logs', { session_id: s.id, prescription_id: bench.id, exercise_id: bench.exercise_id, exercise_name: 'Bench Press', set_index: 0, is_warmup: false, weight: 60, reps: 8, rir: 2, done: true });
+    await data.save('set_logs', { session_id: s.id, prescription_id: bench.id, exercise_id: bench.exercise_id, exercise_name: 'Bench Press', set_index: 1, is_warmup: true, weight: 40, reps: 10, rir: null, done: true });
     // Lower Body moved from Wednesday to Friday.
     await P.reschedule(await itemOn(D.wed, 'Lower Body'), D.fri);
     // Monday intervals done, with six interval paces.

@@ -152,7 +152,16 @@ function fakeSupabase() {
     const bench = ctx.bundle.prescriptions.filter((x) => x.block_id === main.id).sort((x, y) => x.sort - y.sort)[0];
     const log = await data.save('set_logs', { session_id: a.id, prescription_id: bench.id, exercise_id: bench.exercise_id, exercise_name: 'Barbell Bench Press',
       set_index: 0, is_warmup: false, weight: 70, reps: 6, rir: 2, done: true });
-    return { a: a.id, b: b.id, bench: bench.id, log: log.id, upper: upper.id, upperDays: upper.weekdays, presCount: ctx.bundle.prescriptions.length, presIds: ctx.bundle.prescriptions.map((p) => p.id) };
+    // A hybrid session with a tick on a cool-down exercise the approved correction removes: the tick must stay.
+    const hybrid = ctx.bundle.templates.find((x) => x.key === 'hybrid');
+    const hyBlocks = ctx.bundle.blocks.filter((x) => x.workout_id === hybrid.id && (x.kind === 'warmup' || x.kind === 'cooldown')).map((x) => x.id);
+    const cool = ctx.bundle.blocks.find((x) => x.workout_id === hybrid.id && x.kind === 'cooldown');
+    const coolFirst = ctx.bundle.prescriptions.filter((x) => x.block_id === cool.id).sort((x, y) => x.sort - y.sort)[0];
+    const coolName = ctx.bundle.exerciseById.get(coolFirst.exercise_id).name;
+    const h = await data.save('workout_sessions', mk(hybrid, addDays(today, -2)));
+    const hlog = await data.save('set_logs', { session_id: h.id, prescription_id: coolFirst.id, exercise_id: coolFirst.exercise_id, exercise_name: coolName, set_index: 0, is_warmup: true, done: true });
+    return { a: a.id, b: b.id, h: h.id, hdate: addDays(today, -2), hlog: hlog.id, coolFirst: coolFirst.id, coolName, hyPres: ctx.bundle.prescriptions.filter((x) => hyBlocks.includes(x.block_id)).map((x) => x.id),
+      bench: bench.id, log: log.id, upper: upper.id, upperDays: upper.weekdays, presCount: ctx.bundle.prescriptions.length, presIds: ctx.bundle.prescriptions.map((p) => p.id) };
   });
   await page.unroute('**/data/program-hybrid-12wk.json');
   await page.goto(base + '/#today');
@@ -244,9 +253,19 @@ function fakeSupabase() {
   check(benchNow && benchNow.sets === 4 && benchNow.reps === '3–5; 3×6–8' && benchNow.status === 'approved', 'the bench prescription is filled in place (same id)');
   // The approved program file (2026-12-11.2) adds preparation, warm-up and cooldown items: count them, none removed.
   const presNow = new Set(pres.map((r) => r.id));
-  check(pres.length > ids.presCount && ids.presIds.every((id) => presNow.has(id)), `${pres.length - ids.presCount} new preparation / warm-up / cooldown items added; nothing removed`);
+  const gone = ids.presIds.filter((id) => !presNow.has(id));
+  check(gone.length > 0 && gone.every((id) => ids.hyPres.includes(id)) && gone.includes(ids.coolFirst),
+    `${gone.length} obsolete Hybrid warm-up / cool-down rows removed from the template, nothing outside the corrected blocks`);
+  check(sb.db.exercises.filter((e) => e.athlete_id === ATH && e.name === 'Bench Press').length === 1 && !sb.db.exercises.some((e) => e.athlete_id === ATH && e.name === 'Barbell Bench Press'),
+    'Barbell Bench Press renamed to Bench Press in place: one exercise, no duplicate');
   check(JSON.stringify(sb.db.workout_sessions) === sessionsBefore && JSON.stringify(sb.db.set_logs) === logsBefore && sb.db.set_logs.some((l) => l.id === ids.log && l.prescription_id === ids.bench),
     'workout history untouched: sessions and logged sets unchanged, the logged set still points at its prescription');
+  check(sb.db.set_logs.some((l) => l.id === ids.hlog && l.exercise_name === ids.coolName), 'the tick on the removed cool-down exercise is still in the history');
+  await page.goto(base + `/#workout?s=${ids.h}`);
+  await page.locator('.session-hero').first().waitFor({ timeout: 10000 });
+  if (await page.locator('#st-review').count()) await page.click('#st-review');
+  await page.locator('#st-orphans').waitFor({ timeout: 10000 }).catch(() => {});
+  check(((await page.locator('#st-orphans').textContent().catch(() => '')) || '').includes(ids.coolName), `the hybrid workout shows "${ids.coolName}" under Logged earlier`);
   const upperNow = sb.db.workout_templates.find((w) => w.id === ids.upper);
   check(upperNow.status === 'approved' && JSON.stringify(upperNow.weekdays) === JSON.stringify(ids.upperDays), 'workout approved, its days unchanged');
   await page.goto(base + '/#coach');
