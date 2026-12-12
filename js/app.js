@@ -93,6 +93,7 @@ async function route(keepScroll = false) {
     return;
   }
   releaseUrls();
+  touchedSinceDraw = false;
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.route === (TAB_OF[name] || name)));
   try {
     if (ctx.coach && !ctx.coach.current && name !== 'profile') await renderNoAthlete();
@@ -105,6 +106,21 @@ async function route(keepScroll = false) {
   if (keepScroll !== true) window.scrollTo(0, 0);
 }
 ctx.rerender = () => route(true);
+
+// Screens open with what the phone already has; when the server's answer arrives and differs, the screen is drawn
+// again — unless the athlete has already started using it (a tap or typing since it was drawn), so nothing they are
+// doing is wiped. Program tables also reload the program. The newer data is used on the next screen either way.
+const FRESH_ROUTES = new Set(['today', 'training', 'nutrition', 'coach', 'progress', 'progress-details', 'recipes', 'meal-prep', 'lists', 'fuel', 'guides', 'learn', 'challenges']);
+const PROGRAM_TABLES = new Set(['programs', 'program_phases', 'workout_templates', 'workout_blocks', 'exercise_prescriptions', 'exercises']);
+let touchedSinceDraw = false;
+for (const ev of ['pointerdown', 'keydown', 'input']) document.addEventListener(ev, () => { touchedSinceDraw = true; }, true);
+data.onStale(async (tables) => {
+  if (!ready) return;
+  if ([...tables].some((tb) => PROGRAM_TABLES.has(tb))) await refreshBundle().catch(() => {});
+  const { name } = parseHash();
+  if (touchedSinceDraw || !FRESH_ROUTES.has(name) || document.visibilityState !== 'visible') return;
+  route(true);
+});
 
 // A phone keeps the app open in the background for days. When it comes back on a new calendar day, screens that
 // show "today" are drawn again, so yesterday's water, meals and workout don't stay on screen (and a tap doesn't
@@ -171,12 +187,21 @@ ctx.afterLogin = afterLogin;
 
 /** The athlete's coaches; the answer is kept on the device so the app opens the same way without a connection. */
 async function linkedCoaches() {
-  try {
-    const ids = await data.myCoaches();
+  const ask = data.myCoaches().then((ids) => {
+    const had = settings.hasCoach;
     saveSettings({ hasCoach: ids.length > 0 });
+    if (had !== undefined && had !== ids.length > 0 && ready) { ctx.hasCoach = ctx.me?.role !== 'coach' && ids.length > 0; route(true); }
     return ids;
+  });
+  // The answer from the last visit opens the app at once; the server's answer follows (and redraws if it changed).
+  if (typeof settings.hasCoach === 'boolean') {
+    ask.catch(() => {});
+    return settings.hasCoach ? ['saved'] : [];
+  }
+  try {
+    return await ask;
   } catch {
-    return settings.hasCoach ? ['offline'] : [];
+    return [];
   }
 }
 

@@ -153,6 +153,7 @@ export async function signOut() {
     db?.close();
     idb = null;
     await new Promise((r) => { const req = indexedDB.deleteDatabase('coach-talya-mirror'); req.onsuccess = req.onerror = req.onblocked = r; });
+    forgetKnownQueries();
   }
   uid = null;
   acting = null;
@@ -266,6 +267,7 @@ export function flushOutbox() {
   if (mode === 'local' || !sb || offline()) return Promise.resolve(0);
   flushing ||= (async () => {
     let sent = 0;
+    const touched = new Set();
     try {
       const all = (await idbRun('outbox', 'readonly', (st) => st.getAll())) || [];
       for (const entry of all.filter((x) => !x.failed)) {
@@ -277,12 +279,16 @@ export function flushOutbox() {
           continue;
         }
         await idbRun('outbox', 'readwrite', (st) => st.delete(entry.seq));
+        touched.add(entry.table || '*');
         sent++;
       }
     } finally {
       flushing = null;
-      if (sent) invalidate();
+      if (touched.has('*')) invalidate();
+      else touched.forEach((tb) => invalidate(tb));
       notifyQueue();
+      // more may have been queued while this round was sending
+      if (sent && await hasPending()) setTimeout(() => flushOutbox(), 0);
     }
     return sent;
   })();
@@ -320,13 +326,47 @@ export function invalidate(table = null) {
   for (const k of [...cache.keys()]) if (!table || k.startsWith(table + '|')) cache.delete(k);
 }
 const copy = (rows) => rows.map((r) => ({ ...r }));
+// Queries the server has answered on this phone (even with nothing), so an empty answer can also be shown at once.
+const KNOWN_KEY = 'coach-talya.known-queries';
+let knownQueries = null;
+function known() {
+  if (!knownQueries) { try { knownQueries = new Set(JSON.parse(localStorage.getItem(KNOWN_KEY) || '[]')); } catch { knownQueries = new Set(); } }
+  return knownQueries;
+}
+function rememberQuery(key) {
+  const k = known();
+  if (k.has(key)) return;
+  k.add(key);
+  const list = [...k].slice(-600);
+  knownQueries = new Set(list);
+  try { localStorage.setItem(KNOWN_KEY, JSON.stringify(list)); } catch { /* full */ }
+}
+export function forgetKnownQueries() {
+  knownQueries = new Set();
+  try { localStorage.removeItem(KNOWN_KEY); } catch { /* ignore */ }
+}
 
 export async function list(table, filters = {}, order = null) {
   const key = `${table}|${userId()}|${JSON.stringify(filters)}|${order || ''}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return copy(await hit.promise);
+  if (mode === 'supabase' && !offline() && !(await hasPending(table))) {
+    const mirrored = await mirrorList(table, filters).catch(() => []);
+    if (mirrored.length || known().has(key)) {
+      const shown = sortRows(mirrored, order);
+      cache.set(key, { at: Date.now(), promise: Promise.resolve(shown) });
+      serverList(table, filters).then(async (rows) => {
+        if (await hasPending(table)) return; // a write is on its way: the mirror is the newer picture
+        const cur = cache.get(key);
+        if (cur) cache.set(key, { at: Date.now(), promise: Promise.resolve(sortRows(rows, order)) });
+        if (signature(rows) !== signature(shown)) markStale(table);
+      }).catch(() => {});
+      return copy(shown);
+    }
+  }
   const promise = fetchList(table, filters, order);
   cache.set(key, { at: Date.now(), promise });
+  if (mode === 'supabase') promise.then(() => { if (!offline()) rememberQuery(key); }, () => {});
   try {
     return copy(await promise);
   } catch (e) {
@@ -339,18 +379,72 @@ async function mirrorList(table, filters) {
   return ((await idbRun(table, 'readonly', (st) => st.getAll())) || []).filter((r) => matches(r, filters));
 }
 
-// While writes are waiting, reads come from the mirror (which already has them), so the screen shows what was logged.
-async function hasPending() {
-  return (await queueState()).pending > 0;
+// While writes to a table are waiting, reads of that table come from the mirror (which already has them), so the
+// screen shows what was logged. Other tables are read from the server as usual.
+async function hasPending(table = null) {
+  if (mode === 'local') return false;
+  const all = (await idbRun('outbox', 'readonly', (st) => st.getAll())) || [];
+  return all.some((x) => !x.failed && (!table || x.table === table || !x.table));
+}
+
+// ---------- open from the phone, refresh from the server ----------
+// A screen opens with what the phone already has (the mirror of earlier reads) and the server is asked at the same
+// time. When the server's answer differs, onStale() listeners hear which tables changed, so the app can redraw.
+// Mirror rows the server no longer has (deleted elsewhere) are dropped from the mirror for that query.
+const staleListeners = new Set();
+export function onStale(fn) {
+  staleListeners.add(fn);
+  return () => staleListeners.delete(fn);
+}
+let staleTables = new Set();
+let staleTimer = null;
+function markStale(table) {
+  staleTables.add(table);
+  clearTimeout(staleTimer);
+  staleTimer = setTimeout(() => {
+    const tables = staleTables;
+    staleTables = new Set();
+    staleListeners.forEach((fn) => { try { fn(tables); } catch (e) { console.error(e); } });
+  }, 250);
+}
+const stamp = (v) => (v == null ? '' : String(Date.parse(v) || v));
+const signature = (rows) => rows.map((r) => `${r.id}:${stamp(r.updated_at)}`).sort().join('|');
+async function mirrorReplace(table, filters, rows) {
+  if (mode === 'local') return;
+  const keep = new Set(rows.map((r) => r.id));
+  await idbRun(table, 'readwrite', (st) => {
+    const req = st.getAll();
+    req.onsuccess = () => {
+      for (const r of req.result || []) if (!keep.has(r.id) && matches(r, filters)) st.delete(r.id);
+      for (const r of rows) st.put(r);
+    };
+  }).catch(() => {});
 }
 
 async function fetchList(table, filters, order) {
   let rows;
   if (mode === 'local') {
     rows = ((await idbRun(table, 'readonly', (s) => s.getAll())) || []).filter((r) => matches(r, filters));
-  } else if (offline() || await hasPending()) {
+  } else if (offline() || await hasPending(table)) {
     rows = await mirrorList(table, filters);
   } else {
+    rows = await serverList(table, filters);
+  }
+  return sortRows(rows, order);
+}
+
+function sortRows(rows, order) {
+  if (order) {
+    const desc = order.startsWith('-');
+    const col = desc ? order.slice(1) : order;
+    rows.sort((a, b) => (a[col] === b[col] ? 0 : (a[col] ?? '') < (b[col] ?? '') ? -1 : 1) * (desc ? -1 : 1));
+  }
+  return rows;
+}
+
+async function serverList(table, filters) {
+  let rows;
+  {
     let q = sb.from(table).select(LIST_COLUMNS[table] || '*');
     for (const [k, cond] of Object.entries(filters)) {
       if (cond && typeof cond === 'object' && !Array.isArray(cond)) {
@@ -365,21 +459,24 @@ async function fetchList(table, filters, order) {
     else if (error) throw error;
     else {
       rows = data;
-      mirrorPut(table, rows);
+      mirrorReplace(table, filters, rows);
     }
-  }
-  if (order) {
-    const desc = order.startsWith('-');
-    const col = desc ? order.slice(1) : order;
-    rows.sort((a, b) => (a[col] === b[col] ? 0 : (a[col] ?? '') < (b[col] ?? '') ? -1 : 1) * (desc ? -1 : 1));
   }
   return rows;
 }
 
 export async function get(table, id) {
   if (mode === 'local') return (await idbRun(table, 'readonly', (s) => s.get(id))) || null;
-  if (offline() || await hasPending()) return (await idbRun(table, 'readonly', (st) => st.get(id))) || null;
-  const { data, error } = await sb.from(table).select('*').eq('id', id).maybeSingle();
+  if (offline() || await hasPending(table)) return (await idbRun(table, 'readonly', (st) => st.get(id))) || null;
+  const local = await idbRun(table, 'readonly', (st) => st.get(id)).catch(() => null);
+  const remote = sb.from(table).select('*').eq('id', id).maybeSingle().then(({ data, error }) => {
+    if (error) throw error;
+    if (data) mirrorPut(table, [data]);
+    if (local && data && stamp(data.updated_at) !== stamp(local.updated_at)) markStale(table);
+    return data;
+  });
+  if (local) { remote.catch(() => {}); return local; }
+  const { data, error } = await remote.then((d) => ({ data: d }), (e) => ({ error: e }));
   if (error && isNetErr(error)) return (await idbRun(table, 'readonly', (st) => st.get(id))) || null;
   if (error) throw error;
   if (data) mirrorPut(table, [data]);
@@ -403,17 +500,11 @@ export async function save(table, rowOrRows) {
     await idbRun(table, 'readwrite', (s) => {
       for (const r of rows) s.put(r);
     });
-  } else if (offline() || await hasPending()) {
-    await enqueue({ op: 'save', table, rows }); // keeps the order behind earlier queued writes
-    flushOutbox();
   } else {
-    try {
-      await sendRemote({ op: 'save', table, rows });
-      mirrorPut(table, rows);
-    } catch (e) {
-      if (!isNetErr(e)) throw e;
-      await enqueue({ op: 'save', table, rows });
-    }
+    // The screen updates at once: the row goes to the phone's copy and the outbox, and is sent in the background in
+    // order. A write the server refuses stays in the outbox marked failed and shows in the top bar.
+    await enqueue({ op: 'save', table, rows });
+    flushOutbox();
   }
   return Array.isArray(rowOrRows) ? rows : rows[0];
 }
@@ -421,17 +512,8 @@ export async function save(table, rowOrRows) {
 export async function remove(table, id) {
   invalidate(table);
   if (mode === 'local') return idbRun(table, 'readwrite', (s) => s.delete(id));
-  if (offline() || await hasPending()) {
-    await enqueue({ op: 'remove', table, id });
-    return void flushOutbox();
-  }
-  try {
-    await sendRemote({ op: 'remove', table, id });
-    idbRun(table, 'readwrite', (st) => st.delete(id)).catch(() => {});
-  } catch (e) {
-    if (!isNetErr(e)) throw e;
-    await enqueue({ op: 'remove', table, id });
-  }
+  await enqueue({ op: 'remove', table, id });
+  flushOutbox();
 }
 
 // ---------- photos ----------
