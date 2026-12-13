@@ -271,7 +271,7 @@ function mealItem(m) {
       : prov === 'label' || m.source === 'label' ? `<span class="state-chip">${esc(n.labelChip)}</span>` : '';
   const line = m.nutrition_pending && !(m.items || []).some((it) => it?.v === 2) ? esc(t('nutritionPending'))
     : `${ltr(`${valTxt(mm.values.calories)}`)} ${esc(t('kcal'))} · ${t('proteinShort')} ${ltr(valTxt(mm.values.protein))} · ${t('carbsShort')} ${ltr(valTxt(mm.values.carbs))} · ${t('fatShort')} ${ltr(valTxt(mm.values.fat))}`;
-  const amount = (m.items || []).filter((it) => it?.v === 2 && it.amount).map((it) => `${ltr(fmt1(it.amount))} ${esc(n.unitShort[it.unit] || '')}`).join(', ')
+  const amount = (m.items || []).filter((it) => it?.v === 2 && it.amount).map((it) => (it.pieces?.count ? `${ltr(fmt1(it.pieces.count))} ${esc(it.pieces.unit || '')}`.trim() : `${ltr(fmt1(it.amount))} ${esc(n.unitShort[it.unit] || '')}`)).join(', ')
     || (m.servings ? `${ltr(`${fmt1(m.servings)} ×`)} ${esc(n.perServingShort)}` : '');
   return `<div class="logged-meal" data-id="${m.id}">
       ${m.photo_path ? `<img class="thumb" data-photo="${esc(m.photo_path)}" alt="">` : ''}
@@ -563,10 +563,13 @@ function openEntry(date, row) {
     const items = est.items.map((i) => {
       const g = i.grams > 0 ? i.grams : null;
       const per = Object.fromEntries(F.CORE.map((k) => [k, g ? (i[k] / g) * 100 : i[k]]));
-      return { name: i.name, basis: g ? '100g' : 'serving', amount: g ?? 1, per };
+      // A counted food (olives, eggs) can be entered in pieces: grams per piece = the AI's grams ÷ its count.
+      const gPer = g && i.count > 0 ? g / i.count : null;
+      return { name: i.name, basis: g ? '100g' : 'serving', amount: g ?? 1, per, count: gPer ? i.count : null, unit: gPer ? i.unit || '' : null, gPer };
     });
     const itemRow = (it, idx) => `<div class="meal-est-item" data-i="${idx}">
         <label class="field grow"><span>${esc(n.foodName)}</span><input data-f="name" dir="auto" value="${esc(it.name)}"></label>
+        ${it.gPer ? `<label class="field est-g"><span>${esc(n.pieces(it.unit))}</span><input data-f="count" type="text" inputmode="decimal" value="${it.count}"></label>` : ''}
         ${it.basis === '100g' ? `<label class="field est-g"><span>${esc(n.grams)}</span><input data-f="amount" type="text" inputmode="decimal" value="${it.amount}"></label>` : ''}
         <p class="small muted est-kcal" data-kcal></p>
         <button type="button" class="btn small link" data-remove>${esc(n.removeItem)}</button>
@@ -588,7 +591,10 @@ function openEntry(date, row) {
       const it = items[+el.dataset.i];
       const name = el.querySelector('[data-f=name]').value.trim();
       const amount = it.basis === '100g' ? el.querySelector('[data-f=amount]').value : 1;
-      return { el, item: F.makeItem({ name, basis: it.basis, amount, per: it.per, provenance: 'ai_estimate' }) };
+      const item = F.makeItem({ name, basis: it.basis, amount, per: it.per, provenance: 'ai_estimate' });
+      const cnt = it.gPer ? F.parseValue(el.querySelector('[data-f=count]').value) : null;
+      if (cnt) item.pieces = { count: cnt, unit: it.unit };
+      return { el, item };
     });
     const upd = () => {
       const rows = live();
@@ -596,7 +602,19 @@ function openEntry(date, row) {
       const col = F.columnsFor(rows.map((r) => r.item));
       box.querySelector('#est-sum').innerHTML = rows.length ? `<p class="small muted">${esc(n.summary)}</p><p><b>${kcalLine(col)}</b></p>` : '';
     };
-    f.addEventListener('input', upd);
+    // Pieces and grams move together.
+    f.addEventListener('input', (e) => {
+      const el = e.target.closest('.meal-est-item');
+      const it = el && items[+el.dataset.i];
+      if (it?.gPer && e.target.dataset.f === 'count') {
+        const c = F.parseValue(e.target.value);
+        if (c != null) el.querySelector('[data-f=amount]').value = Math.round(c * it.gPer * 10) / 10;
+      } else if (it?.gPer && e.target.dataset.f === 'amount') {
+        const g = F.parseValue(e.target.value);
+        if (g != null) el.querySelector('[data-f=count]').value = Math.round((g / it.gPer) * 2) / 2;
+      }
+      upd();
+    });
     box.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => { b.closest('.meal-est-item').remove(); upd(); }));
     box.querySelector('#est-retake').addEventListener('click', scanLabel);
     f.addEventListener('submit', async (e) => {

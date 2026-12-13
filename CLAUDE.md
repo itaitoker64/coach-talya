@@ -94,7 +94,9 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   (`ai.readLabel`, printed values only, temperature 0); if the model says it is not a label, `ai.analyzeMeal` estimates
   the dish. `reviewMeal()` in `nutrition.js` lists each food with its grams (editable, removable; values kept per 100 g so
   grams rescale), labelled "AI estimate", and logs one `meal_logs` row (`source: 'photo'`, `ai_estimate: true`) only after
-  the athlete ticks the confirmation. The new Hebrew/English lines (`scanOrMeal`, `mealReview…`, the capture button
+  the athlete ticks the confirmation. Counted foods (olives, eggs, slices): the AI also returns `count`/`unit`; the review
+  shows a pieces field linked to grams (grams per piece = AI grams ÷ count) and the item keeps `pieces: {count, unit}`,
+  which the meal list shows instead of grams (2026-12-13). The new Hebrew/English lines (`scanOrMeal`, `mealReview…`, the capture button
   "צילום") were written by Claude and approved by the owner on 2026-12-12. Tested in `tests/nutrition-today.cjs` against a fake Gemini only.
 - **Meal Planning (Stage 09):** `js/shopping.js` (combine, reconcile, duplicate, copy text, PLAN AHEAD by program week). Lists are `shopping_lists` (0010); items have `list_id`. Regenerating asks first and never drops a tick, a manual item or an edited amount. Old items without a list are moved into "My shopping list", never deleted. Planning never logs food or water.
 - **Fuel & Learn (Stage 10):** content in `data/fuel-learn.json` (approved Hebrew text verbatim, references with a reviewed date); `js/screens/fuel-learn.js`. `#guides` is the hub, `#fuel` picks today's workout type, `#learn` opens only `approved` topics, `#practical` links the old tools unchanged. No supplements in Fuel Strategy (checked in `tests/content.mjs`).

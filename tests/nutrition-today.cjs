@@ -24,7 +24,10 @@ const MEALS = {
   plate: { usable: true, name: 'TEST chicken and rice', note: 'Portion of rice is hard to judge.', items: [
     { name: 'Grilled chicken breast', grams: 150, calories: 248, protein: 46, carbs: 0, fat: 5 },
     { name: 'White rice', grams: 200, calories: 260, protein: 5, carbs: 57, fat: 0.6 },
-    { name: 'Olive oil', grams: 10, calories: 88, protein: 0, carbs: 0, fat: 10 },
+    { name: 'Olive oil', grams: 10, calories: 88, protein: 0, carbs: 0, fat: 10, count: null, unit: null },
+  ] },
+  olives: { usable: true, name: 'TEST olives', note: '', items: [
+    { name: 'Green olives', grams: 40, calories: 58, protein: 0.4, carbs: 1.6, fat: 6, count: 10, unit: 'olive' },
   ] },
   unusable: { usable: false, name: '', items: [], note: '' },
 };
@@ -305,6 +308,38 @@ async function today(browser, base, lang) {
   check(dish && dish.slot === 'lunch' && dish.source === 'photo' && dish.ai_estimate === true && dish.items.length === 2, `${tag} dish logged to lunch as one AI-estimated entry with 2 foods`);
   check(dish && dish.calories === 378 && dish.protein === 48.5 && dish.carbs === 28.5 && dish.items[1].values.calories === 130, `${tag} dish: rice rescaled to 100 g (130 kcal); total 248 + 130 = 378 kcal`);
   await page.evaluate(async (id) => (await import('/js/data.js')).remove('meal_logs', id), dish?.id);
+  await H.go('#nutrition');
+
+  // --- A counted food: pieces and grams move together; logged as pieces
+  await page.click('.add-row[data-row=snack]');
+  await page.click('#e-ways [data-way=scan]');
+  state.label = 'unusable'; state.meal = 'olives';
+  await page.setInputFiles('#l-upload', await H.photo());
+  await page.locator('#meal-est-form').waitFor();
+  const cnt = page.locator('.meal-est-item [data-f=count]');
+  check(await cnt.count() === 1 && await cnt.inputValue() === '10' && await page.locator('.meal-est-item [data-f=amount]').inputValue() === '40', `${tag} olives: 10 pieces, 40 g`);
+  await cnt.fill('5');
+  await cnt.dispatchEvent('input');
+  check(await page.locator('.meal-est-item [data-f=amount]').inputValue() === '20' && (await page.locator('.meal-est-item [data-kcal]').innerText()).includes('29'), `${tag} 5 olives → 20 g, 29 kcal`);
+  await page.fill('.meal-est-item [data-f=amount]', '12');
+  await page.locator('.meal-est-item [data-f=amount]').dispatchEvent('input');
+  check(await cnt.inputValue() === '3', `${tag} 12 g → 3 olives`);
+  await page.locator('#meal-est-form').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(SHOTS, `nt-05c-pieces-${lang}.png`), fullPage: false });
+  await cnt.fill('5');
+  await cnt.dispatchEvent('input');
+  await page.check('#est-confirm');
+  await page.click('#est-add');
+  await page.waitForTimeout(400);
+  const ol = (await H.rows('meal_logs')).find((m) => m.name === 'TEST olives');
+  check(ol && ol.items[0].amount === 20 && ol.items[0].pieces?.count === 5 && ol.items[0].pieces.unit === 'olive' && ol.calories === 29, `${tag} logged: 5 olive = 20 g, 29 kcal`);
+  await H.go('#nutrition');
+  await page.locator('.meal-row[data-row=snack] .meal-toggle').click().catch(() => {});
+  await page.waitForTimeout(200);
+  check((await page.locator('main').innerText()).includes('5 olive'), `${tag} the meal list shows "5 olive", not grams`);
+  await page.evaluate(async (id) => (await import('/js/data.js')).remove('meal_logs', id), ol?.id);
+  await page.evaluate(() => (location.hash = '#today'));
+  await page.waitForTimeout(300);
   await H.go('#nutrition');
 
   // --- remove an entry, totals recomputed
