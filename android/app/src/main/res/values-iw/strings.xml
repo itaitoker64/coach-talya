@@ -9,4 +9,8 @@
     <string name="update_install">התקנה</string>
     <string name="update_later">אחר כך</string>
     <string name="update_failed">לא הצלחנו להוריד את העדכון. ננסה שוב בפעם הבאה.</string>
+    <string name="quick_name">רישום מהיר</string>
+    <string name="quick_desc">הוספת מים, רישום ארוחה או סריקה</string>
+    <string name="quick_meal">ארוחה</string>
+    <string name="quick_scan">סריקה</string>
 </resources>

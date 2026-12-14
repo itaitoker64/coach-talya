@@ -33,9 +33,22 @@ final class WebController: NSObject, ObservableObject, WKScriptMessageHandler, W
         view.load(URLRequest(url: URL(string: "https://\(Self.host)/")!))
     }
 
+    private var loaded = false
+    private var pendingHash: String?
+
+    /// From the widgets (coachtalya://training, coachtalya://quick-water-250 …). On a cold start the page is not there
+    /// yet, so the hash waits for the first page load.
     func open(hash: String?) {
         guard let h = hash, Self.hash.firstMatch(in: h, range: NSRange(h.startIndex..., in: h)) != nil else { return }
-        view.evaluateJavaScript("location.hash='#\(h)'")
+        if loaded { view.evaluateJavaScript("location.hash='#\(h)'") } else { pendingHash = h }
+    }
+
+    func webView(_ w: WKWebView, didFinish navigation: WKNavigation!) {
+        loaded = true
+        if let h = pendingHash {
+            pendingHash = nil
+            view.evaluateJavaScript("location.hash='#\(h)'")
+        }
     }
 
     /// Back in the app: ask the site for its newest version (the service worker then switches, as in the browser).

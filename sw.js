@@ -1,6 +1,6 @@
 // Offline support and fast starts: the app shell is served from the cache (see fetch below).
 // Bump CACHE on every deploy that changes app files. AI and Garmin requests (/api/) are never cached.
-const CACHE = 'coach-talya-v48';
+const CACHE = 'coach-talya-v49';
 const SHELL = [
   '/',
   '/index.html',
@@ -10,6 +10,7 @@ const SHELL = [
   '/js/config.js',
   '/js/ctx.js',
   '/js/widget.js',
+  '/js/quick.js',
   '/js/data.js',
   '/js/i18n.js',
   '/js/program.js',

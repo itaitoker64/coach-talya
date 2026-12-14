@@ -9,4 +9,8 @@
     <string name="update_install">Install</string>
     <string name="update_later">Later</string>
     <string name="update_failed">The update could not be downloaded. It will try again next time.</string>
+    <string name="quick_name">Quick log</string>
+    <string name="quick_desc">Add water, log a meal or scan</string>
+    <string name="quick_meal">Meal</string>
+    <string name="quick_scan">Scan</string>
 </resources>

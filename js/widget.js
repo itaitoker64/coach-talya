@@ -24,6 +24,8 @@ export function widgetSummary({ date, lang, todays, eaten, targets, ml, waterTar
     proteinLabel: t('protein'), protein: line(eaten?.protein, protT, t('g')), proteinPct: pct(eaten?.protein, protT),
     waterLabel: t('water'), water: `${((Number(ml) || 0) / 1000).toFixed(1)}${waterT ? ` / ${(waterT / 1000).toFixed(1)}` : ''} ${t('liters')}`, waterPct: pct(ml, waterT),
     stale: t('widgetStale'),
+    // Labels for the quick widget's buttons, in the app's language.
+    quickMeal: t('quickMeal'), quickScan: t('quickScan'), ml: t('ml'),
   };
 }
 

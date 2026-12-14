@@ -57,7 +57,7 @@ class TodayWidget : AppWidgetProvider() {
             return v
         }
 
-        private fun open(context: Context, hash: String, code: Int): PendingIntent =
+        fun open(context: Context, hash: String, code: Int): PendingIntent =
             PendingIntent.getActivity(
                 context, code,
                 Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_HASH, hash)

@@ -20,6 +20,7 @@ import { renderCheckin } from './screens/checkin.js';
 import { backgroundGarminSync } from './screens/watch.js';
 import { renderProfile, renderWelcome, renderAuth } from './screens/profile.js';
 import { renderCoach, renderNoAthlete } from './screens/coach.js';
+import { QUICK, runQuick } from './quick.js';
 
 const ROUTES = {
   today: renderToday,
@@ -90,6 +91,9 @@ let doneToken = 0; // the newest navigation whose screen has finished drawing
 async function route(keepScroll = false) {
   if (updateReady && parseHash().name !== 'workout') return location.reload();
   if (!ready) return;
+  // A tap on the home-screen quick widget (only the athlete's own app logs; a coach just lands on their screen).
+  const quick = location.hash.slice(1).match(QUICK);
+  if (quick) await runQuick(quick[1], { allowed: !ctx.coach && !!ctx.bundle });
   const { name, params } = parseHash();
   // Program editing belongs to the coach once one is linked; the athlete's links to these screens are hidden too.
   if (!canEditProgram() && EDITOR_ROUTES[name]) {

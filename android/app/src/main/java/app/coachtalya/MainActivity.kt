@@ -94,6 +94,7 @@ class MainActivity : Activity() {
         web.webChromeClient = Chrome()
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(urlFor(intent))
+        intent.removeExtra(EXTRA_HASH) // a widget tap is acted on once, even if Android recreates the screen
         Updater.check(this)
     }
 
@@ -105,6 +106,7 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         hashOf(intent)?.let { web.evaluateJavascript("location.hash=" + JSONObject.quote("#$it"), null) }
+        intent.removeExtra(EXTRA_HASH)
     }
 
     override fun onResume() {

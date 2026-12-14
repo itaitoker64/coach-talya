@@ -18,6 +18,17 @@ struct Summary: Codable, Equatable {
     let water: String
     let waterPct: Double
     let stale: String
+    // Quick widget labels (optional: summaries saved before they existed still decode).
+    var quickMeal: String? = nil
+    var quickScan: String? = nil
+    var mlUnit: String? = nil
+    var ml: String { mlUnit ?? "ml" }
+
+    enum CodingKeys: String, CodingKey {
+        case v, date, lang, dir, title, workout, kcalLabel, kcal, kcalPct, proteinLabel, protein, proteinPct
+        case waterLabel, water, waterPct, stale, quickMeal, quickScan
+        case mlUnit = "ml"
+    }
 
     /// A summary from another day is never shown as today's.
     func isCurrent(at date: Date, calendar: Calendar = .current) -> Bool {

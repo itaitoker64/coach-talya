@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated pair: widget_quick.xml (LTR) and widget_quick_rtl.xml (RTL) differ only in layoutDirection. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:layoutDirection="ltr"
+    android:orientation="horizontal"
+    android:padding="8dp">
+    <TextView android:id="@+id/water250" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:background="@drawable/chip_water" android:gravity="center" android:maxLines="2" android:text="+250" android:textColor="@color/water" android:textSize="14sp" />
+    <TextView android:id="@+id/water500" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:background="@drawable/chip_water" android:gravity="center" android:maxLines="2" android:text="+500" android:textColor="@color/water" android:textSize="14sp" />
+    <TextView android:id="@+id/meal" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:background="@drawable/chip_accent" android:gravity="center" android:maxLines="2" android:text="@string/quick_meal" android:textColor="@color/accent" android:textSize="14sp" />
+    <TextView android:id="@+id/scan" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:background="@drawable/chip_accent" android:gravity="center" android:maxLines="2" android:text="@string/quick_scan" android:textColor="@color/accent" android:textSize="14sp" />
+</LinearLayout>

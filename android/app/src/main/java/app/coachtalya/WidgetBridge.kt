@@ -13,6 +13,7 @@ class WidgetBridge(private val context: Context) {
         if (o.optInt("v") != 1) return
         WidgetStore.save(context, json)
         TodayWidget.refresh(context)
+        QuickWidget.refresh(context)
     }
 }
 

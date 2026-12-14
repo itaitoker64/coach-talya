@@ -9,6 +9,7 @@ import * as F from '../js/food-log.js';
 import * as SH from '../js/shopping.js';
 import * as HH from '../js/household.js';
 import { widgetSummary, pushWidget } from '../js/widget.js';
+import { QUICK, quickPlan } from '../js/quick.js';
 import { settings as appSettings } from '../js/state.js';
 const setLang = (l) => { appSettings.lang = l; };
 import { readFileSync } from 'node:fs';
@@ -885,6 +886,19 @@ test('widget summary: today as shown on Home, in the athlete language; nothing s
   globalThis.window = { CoachTalyaWidget: { update: () => { throw new Error('bridge gone'); } } };
   assert.equal(pushWidget({ date: '2026-12-14', lang: 'en', todays: [] }), false); // never breaks Home
   delete globalThis.window;
+});
+
+test('quick widget actions: only the four known actions, water lands on Home, meal/scan open the meal entry', () => {
+  for (const ok of ['quick-water-250', 'quick-water-500', 'quick-meal', 'quick-scan']) assert.ok(QUICK.test(ok), ok);
+  for (const bad of ['quick-water-5000', 'quick-water-', 'quick-delete', 'quick-meal?x', 'today']) assert.ok(!QUICK.test(bad), bad);
+  assert.deepEqual(quickPlan('water-250'), { hash: '#today', water: 250 });
+  assert.deepEqual(quickPlan('water-500'), { hash: '#today', water: 500 });
+  assert.deepEqual(quickPlan('meal'), { hash: '#nutrition?add=1', water: 0 });
+  assert.deepEqual(quickPlan('scan'), { hash: '#nutrition?add=1&way=scan', water: 0 });
+  appSettings.lang = 'he';
+  const w = widgetSummary({ date: '2026-12-14', lang: 'he', todays: [] });
+  assert.equal(w.quickMeal, 'ארוחה'); assert.equal(w.quickScan, 'סריקה'); assert.equal(w.ml, 'מ״ל');
+  appSettings.lang = 'en';
 });
 
 console.log(`\n${passed} unit tests passed`);

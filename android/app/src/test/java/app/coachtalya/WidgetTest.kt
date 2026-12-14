@@ -83,4 +83,26 @@ class WidgetTest {
         assertFalse(Updater.isNewer(j(2, s = "nope"), 1))
         assertFalse(Updater.isNewer(null, 1))
     }
+
+    @Test fun quickButtonsInTheAppLanguageOpenTheirAction() {
+        val he = JSONObject(summary("2026-12-14", "rtl").toString()).put("quickMeal", "ארוחה").put("quickScan", "סריקה").put("ml", "מ״ל")
+        val rv = QuickWidget.build(ctx, he)
+        assertEquals(R.layout.widget_quick_rtl, rv.layoutId)
+        val v = rv.apply(ctx, FrameLayout(ctx))
+        assertEquals("+250 מ״ל", text(v, R.id.water250))
+        assertEquals("+500 מ״ל", text(v, R.id.water500))
+        assertEquals("ארוחה", text(v, R.id.meal))
+        assertEquals("סריקה", text(v, R.id.scan))
+        val app = org.robolectric.Shadows.shadowOf(ctx as android.app.Application)
+        for ((id, hash) in QuickWidget.ACTIONS) {
+            v.findViewById<View>(id).performClick()
+            val started = app.nextStartedActivity
+            assertEquals(hash, started.getStringExtra(MainActivity.EXTRA_HASH))
+            assertEquals(MainActivity::class.java.name, started.component!!.className)
+        }
+        // Before the app has sent anything: the phone's language (English in the test) and plain amounts.
+        val plain = QuickWidget.build(ctx, null).apply(ctx, FrameLayout(ctx))
+        assertEquals("+250", text(plain, R.id.water250))
+        assertEquals("Meal", text(plain, R.id.meal))
+    }
 }

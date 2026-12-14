@@ -110,6 +110,13 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   `app/build.gradle.kts`); `.vercelignore` keeps `android/` off the website. Tests: `android/` Robolectric
   (`./gradlew :app:testReleaseUnitTest`, needs Java 21 + Android SDK 35) and `tests/widget.cjs`. Never run on a real
   phone or emulator here (no KVM).
+- **Quick widget (2026-12-14):** second widget on Android (`QuickWidget`) and iPhone (`QuickView`): +250 / +500 ml water,
+  Meal, Scan. A tap opens the app at `#quick-water-250|quick-water-500|quick-meal|quick-scan`; `js/quick.js` replaces
+  the hash first, then saves water through `data.save` (so it runs once — a reload or recreated screen never repeats
+  it; Android also drops the intent's hash) or opens Nutrition's meal entry (`?add=1`, `&way=scan` goes straight to the
+  camera after the meal is chosen). Nothing is logged in the background without the app (it needs the signed-in
+  session). Labels come from the app's language via the summary (`quickMeal`, `quickScan`, `ml`). The new words
+  (Meal/ארוחה, Scan/סריקה, "… ml of water added"/"נוספו … מ״ל מים") are Claude's wording, not yet approved.
 - **iPhone app + widget (2026-12-14, `review/ios-app`):** `ios/` — SwiftUI + WKWebView on the same site (app-bound
   domain for the service worker; alert/confirm dialogs implemented — the reset confirm needs them), WidgetKit widget
   `TodayWidget` (systemMedium) reading the same summary from the App Group `group.app.coachtalya`, redrawn at midnight

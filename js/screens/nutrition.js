@@ -259,7 +259,7 @@ export async function renderNutrition(params) {
     });
   });
 
-  if (params.get('add')) openEntry(date, F.MEAL_ROWS.includes(params.get('slot')) ? params.get('slot') : null);
+  if (params.get('add')) openEntry(date, F.MEAL_ROWS.includes(params.get('slot')) ? params.get('slot') : null, params.get('way'));
 }
 
 function mealItem(m) {
@@ -283,7 +283,7 @@ function mealItem(m) {
 
 // ---------- Log a Meal ----------
 
-function openEntry(date, row) {
+function openEntry(date, row, way = null) {
   const box = document.getElementById('meal-entry');
   const n = N();
   box.hidden = false;
@@ -304,6 +304,7 @@ function openEntry(date, row) {
     box.querySelectorAll('[data-row]').forEach((b) => b.addEventListener('click', () => { row = b.dataset.row; chooseWay(true); }));
   };
   const chooseWay = (fromMeal) => {
+    if (way === 'scan') { way = null; return scanLabel(); } // straight to the camera (quick widget); Back shows the ways
     box.innerHTML = `${head(n.addTo(n.rows[row]), fromMeal)}<div class="choice-list" id="e-ways">${[['food', 'book'], ['manual', 'edit'], ['scan', 'camera']].map(([k, ic]) =>
       `<button class="choice" data-way="${k}">${icon(ic)}<span class="grow"><b dir="ltr">${esc(n.choices[k][0])}</b><small>${esc(n.choices[k][1])}</small></span></button>`).join('')}</div>`;
     wire(chooseMeal);

@@ -81,11 +81,58 @@ struct TodayView: View {
 }
 
 @main
+struct CoachTalyaWidgets: WidgetBundle {
+    var body: some Widget {
+        TodayWidget()
+        QuickWidget()
+    }
+}
+
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "today", provider: Provider()) { TodayView(entry: $0) }
             .configurationDisplayName(String(localized: "widget_name"))
             .description(String(localized: "widget_desc"))
+            .supportedFamilies([.systemMedium])
+    }
+}
+
+/// Buttons: +250 / +500 ml water, log a meal, scan. Each opens the app at #quick-<action>; the app saves it once
+/// through its normal path (js/quick.js). Labels follow the app's language from the last summary.
+struct QuickView: View {
+    let entry: Entry
+
+    var body: some View {
+        let s = entry.summary
+        let ml = s.map { $0.ml } ?? "ml"
+        HStack(spacing: 8) {
+            button("+250 \(ml)", "quick-water-250", Palette.water, Palette.waterTrack)
+            button("+500 \(ml)", "quick-water-500", Palette.water, Palette.waterTrack)
+            button(s?.quickMeal ?? String(localized: "quick_meal"), "quick-meal", Palette.accent, Palette.accentSoft)
+            button(s?.quickScan ?? String(localized: "quick_scan"), "quick-scan", Palette.accent, Palette.accentSoft)
+        }
+        .environment(\.layoutDirection, s?.dir == "rtl" ? .rightToLeft : .leftToRight)
+        .containerBackground(Palette.card, for: .widget)
+    }
+
+    private func button(_ label: String, _ action: String, _ ink: Color, _ fill: Color) -> some View {
+        Link(destination: URL(string: "coachtalya://\(action)")!) {
+            Text(label)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(ink)
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(RoundedRectangle(cornerRadius: 14).fill(fill))
+        }
+    }
+}
+
+struct QuickWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "quick", provider: Provider()) { QuickView(entry: $0) }
+            .configurationDisplayName(String(localized: "quick_name"))
+            .description(String(localized: "quick_desc"))
             .supportedFamilies([.systemMedium])
     }
 }

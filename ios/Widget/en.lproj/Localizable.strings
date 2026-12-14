@@ -2,3 +2,7 @@
 "widget_desc" = "Today's workout, calories, protein and water";
 "widget_empty" = "Open the app to load today";
 "cancel" = "Cancel";
+"quick_name" = "Quick log";
+"quick_desc" = "Add water, log a meal or scan";
+"quick_meal" = "Meal";
+"quick_scan" = "Scan";

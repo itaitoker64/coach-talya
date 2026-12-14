@@ -78,6 +78,39 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok' : 'FAIL'} - ${msg}`); if (
   check(w && w.dir === 'rtl' && w.lang === 'he' && w.title === 'האימון של היום', `Hebrew: right to left, Hebrew title ("${w && w.title}")`);
   check(w && w.stale === 'פתח את האפליקציה לעדכון', 'Hebrew text for "open the app"');
 
+  // The quick widget: each tap opens the app at #quick-<action>; it runs once.
+  await page.goto(base + '/#profile');
+  await page.locator('[data-lang=en]').click();
+  await page.goto(base + '/#today');
+  await page.locator('.water-row').waitFor();
+  const water = () => page.locator('.water-label b').innerText();
+  const before = await water();
+  await page.goto(base + '/#quick-water-250');
+  await page.waitForFunction((b) => document.querySelector('.water-label b')?.textContent !== b, before, { timeout: 5000 }).catch(() => {});
+  check((await water()).startsWith('0.75') && (await page.evaluate(() => location.hash)) === '#today', `quick +250: water ${before} → ${await water()}, lands on Home`);
+  await page.reload();
+  await page.locator('.water-row').waitFor();
+  await page.waitForTimeout(800);
+  check((await water()).startsWith('0.75'), `a reload does not add the water again (${await water()})`);
+  await page.goto(base + '/#quick-water-500');
+  await page.waitForFunction(() => document.querySelector('.water-label b')?.textContent.startsWith('1.25'), null, { timeout: 5000 }).catch(() => {});
+  check((await water()).startsWith('1.25'), `quick +500 (${await water()})`);
+  w = await last();
+  check(w && w.water.startsWith('1.3') && w.waterPct === 42, `the summary widget follows (${w && w.water}, ${w && w.waterPct}%)`);
+  await page.goto(base + '/#quick-meal');
+  await page.locator('#e-meals').waitFor({ timeout: 5000 }).catch(() => {});
+  check(await page.locator('#e-meals').isVisible() && (await page.evaluate(() => location.hash)) === '#nutrition?add=1', 'quick meal: Nutrition opens on "which meal?"');
+  await page.goto(base + '/#quick-scan');
+  await page.locator('#e-meals [data-row]').first().waitFor({ timeout: 5000 }).catch(() => {});
+  await page.locator('#e-meals [data-row]').first().click();
+  check(await page.locator('#l-capture').count() === 1, 'quick scan: after choosing the meal, straight to the camera screen');
+  await page.locator('#e-back').click();
+  check(await page.locator('#e-ways').isVisible(), 'Back from the scan shows the other ways to log');
+  const meals = await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('coach-talya-local'); r.onsuccess = () => { try { const tx = r.result.transaction('meal_logs'); const q = tx.objectStore('meal_logs').getAll(); q.onsuccess = () => ok(q.result.length); q.onerror = () => ok(-1); } catch { ok(-2); } }; r.onerror = () => ok(-3); }));
+  check(meals === 0, `opening meal/scan logs nothing by itself (${meals} meals)`);
+  const waters = await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('coach-talya-local'); r.onsuccess = () => { const q = r.result.transaction('hydration_logs').objectStore('hydration_logs').getAll(); q.onsuccess = () => ok(q.result.map((x) => x.ml).join(',')); }; }));
+  check(waters === '500,250,500' || waters.split(',').sort().join(',') === '250,500,500', `exactly three water entries: Home 500, quick 250, quick 500 (${waters})`);
+
   // The coach's own session never overwrites the widget with the athlete's day — covered by `!ctx.coach` in today.js;
   // the coach screen does not call renderToday (tests/coach.cjs).
 
