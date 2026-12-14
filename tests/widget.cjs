@@ -100,8 +100,13 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok' : 'FAIL'} - ${msg}`); if (
   await page.goto(base + '/#quick-meal');
   await page.locator('#e-meals').waitFor({ timeout: 5000 }).catch(() => {});
   check(await page.locator('#e-meals').isVisible() && (await page.evaluate(() => location.hash)) === '#nutrition?add=1', 'quick meal: Nutrition opens on "which meal?"');
+  await page.waitForTimeout(1200); // let any scrolling settle
+  const onScreen = () => page.evaluate(() => { const r = document.getElementById('meal-entry').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight - 80; });
+  check(await onScreen(), `quick meal: the "which meal?" box is on the screen, not below it (top ${await page.evaluate(() => Math.round(document.getElementById('meal-entry').getBoundingClientRect().top))} px of ${await page.evaluate(() => innerHeight)})`);
   await page.goto(base + '/#quick-scan');
   await page.locator('#e-meals [data-row]').first().waitFor({ timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(1200);
+  check(await onScreen(), 'quick scan: the "which meal?" box is on the screen');
   await page.locator('#e-meals [data-row]').first().click();
   check(await page.locator('#l-capture').count() === 1, 'quick scan: after choosing the meal, straight to the camera screen');
   await page.locator('#e-back').click();

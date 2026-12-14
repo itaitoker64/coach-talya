@@ -259,7 +259,9 @@ export async function renderNutrition(params) {
     });
   });
 
-  if (params.get('add')) openEntry(date, F.MEAL_ROWS.includes(params.get('slot')) ? params.get('slot') : null, params.get('way'));
+  // Opened from a link (the quick widget): after the screen has finished drawing — the router scrolls a new screen to
+  // the top when it is done, which would leave the box out of sight further down.
+  if (params.get('add')) setTimeout(() => openEntry(date, F.MEAL_ROWS.includes(params.get('slot')) ? params.get('slot') : null, params.get('way')));
 }
 
 function mealItem(m) {
