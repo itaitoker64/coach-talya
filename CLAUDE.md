@@ -109,7 +109,17 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   always asks to confirm a sideloaded install). Signed with `android/app/sideload.keystore` (committed on purpose, see
   `app/build.gradle.kts`); `.vercelignore` keeps `android/` off the website. Tests: `android/` Robolectric
   (`./gradlew :app:testReleaseUnitTest`, needs Java 21 + Android SDK 35) and `tests/widget.cjs`. Never run on a real
-  phone or emulator here (no KVM). iPhone: no widget — needs a native iOS app (Mac + Apple developer account).
+  phone or emulator here (no KVM).
+- **iPhone app + widget (2026-12-14, `review/ios-app`):** `ios/` — SwiftUI + WKWebView on the same site (app-bound
+  domain for the service worker; alert/confirm dialogs implemented — the reset confirm needs them), WidgetKit widget
+  `TodayWidget` (systemMedium) reading the same summary from the App Group `group.app.coachtalya`, redrawn at midnight
+  so yesterday's numbers are never shown as today's; links `coachtalya://today|training|nutrition`. Page side:
+  `ios/App/bridge.js` (tested in `tests/widget.cjs`). No Mac here: `.github/workflows/ios.yml` runs XcodeGen
+  (`ios/project.yml`), a simulator compile check on every `ios/**` change (result readable via
+  `gh api …/commits/<sha>/check-runs` + `/annotations` — Actions logs are blocked), and, on the production branch once
+  the secrets `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` exist, archives with cloud signing
+  (`-allowProvisioningUpdates` + API key) and uploads to TestFlight (build number 100 + run number). Compile check
+  passed on 2026-12-14 (Xcode 16.4); signing/upload and the app on a real iPhone not yet run.
 - **Meal Planning (Stage 09):** `js/shopping.js` (combine, reconcile, duplicate, copy text, PLAN AHEAD by program week). Lists are `shopping_lists` (0010); items have `list_id`. Regenerating asks first and never drops a tick, a manual item or an edited amount. Old items without a list are moved into "My shopping list", never deleted. Planning never logs food or water.
 - **Fuel & Learn (Stage 10):** content in `data/fuel-learn.json` (approved Hebrew text verbatim, references with a reviewed date); `js/screens/fuel-learn.js`. `#guides` is the hub, `#fuel` picks today's workout type, `#learn` opens only `approved` topics, `#practical` links the old tools unchanged. No supplements in Fuel Strategy (checked in `tests/content.mjs`).
 - **Weekly lines (Stage 11):** Nutrition Focus and Plan Ahead come from `js/inspiration.js` (`weeklyLine(context, week)`,
