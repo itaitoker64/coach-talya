@@ -1,0 +1,6 @@
+*.xcodeproj/
+build/
+App/Info.plist
+App/CoachTalya.entitlements
+Widget/Info.plist
+Widget/TodayWidget.entitlements

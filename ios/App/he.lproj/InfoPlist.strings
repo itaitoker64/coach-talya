@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "כדי לצלם ארוחה, תווית תזונתית או תמונת התקדמות.";
+"NSPhotoLibraryUsageDescription" = "כדי לבחור תמונה של ארוחה, תווית או התקדמות.";
+"NSLocationWhenInUseUsageDescription" = "כדי למדוד מרחק וקצב בריצה מודרכת.";

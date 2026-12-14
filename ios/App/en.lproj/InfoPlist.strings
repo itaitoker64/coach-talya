@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "To photograph a meal, a nutrition label or a progress photo.";
+"NSPhotoLibraryUsageDescription" = "To choose a photo of a meal, a label or your progress.";
+"NSLocationWhenInUseUsageDescription" = "To measure distance and pace during a guided run.";

@@ -1,3 +1,4 @@
-# The Android app's source (including its sideload signing key) is not part of the website.
+# The Android and iOS apps' source (Android: including its sideload signing key) is not part of the website.
 # The built APK the app updates itself from is published in /download/ (tools/android-release.sh).
 android/
+ios/

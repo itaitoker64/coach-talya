@@ -1,0 +1,4 @@
+"widget_name" = "Today";
+"widget_desc" = "Today's workout, calories, protein and water";
+"widget_empty" = "Open the app to load today";
+"cancel" = "Cancel";

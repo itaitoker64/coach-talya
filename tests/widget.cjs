@@ -92,6 +92,42 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok' : 'FAIL'} - ${msg}`); if (
   check(shared[1] && shared[1].name === 'movement-workout.png' && shared[1].mime === 'image/png' && shared[1].len === 4000, 'a story image goes to the share sheet as a PNG file');
   check(shared[2] && shared[2].name === 'coach-talya-2026-12-14.json' && shared[2].len > 0, 'a download (data export) goes to the share sheet to be saved');
 
+  // 3. Inside the iPhone app: ios/App/bridge.js over WKWebView message handlers (host check pointed at the test server).
+  const IOS = fs.readFileSync(path.join(ROOT, 'ios/App/bridge.js'), 'utf8');
+  const ios = await browser.newPage({ viewport: { width: 400, height: 860 } });
+  ios.on('pageerror', (e) => errors.push(String(e)));
+  await ios.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export const SUPABASE_URL = ''; export const SUPABASE_ANON_KEY = ''; export const REAL_PHOTOS_OK = true;" }));
+  await ios.addInitScript(() => {
+    window.__posted = { widget: [], share: [] };
+    window.webkit = { messageHandlers: {
+      widget: { postMessage: (m) => window.__posted.widget.push(m) },
+      share: { postMessage: (m) => window.__posted.share.push(m) },
+    } };
+  });
+  await ios.addInitScript(IOS.replace("'coach-talya.vercel.app'", 'location.host'));
+  await ios.goto(base + '/');
+  await ios.evaluate(() => localStorage.setItem('coach-talya.settings', JSON.stringify({ lang: 'he' })));
+  await ios.reload();
+  await ios.locator('#welcome-form').waitFor();
+  await ios.fill('#welcome-form [name=display_name]', 'Test');
+  await ios.selectOption('#welcome-form [name=sex]', 'male');
+  await ios.fill('#welcome-form [name=height_cm]', '178');
+  await ios.click('#welcome-form button[type=submit]');
+  await ios.locator('.water-row').waitFor();
+  await ios.waitForTimeout(500);
+  const iw = await ios.evaluate(() => window.__posted.widget.map((j) => JSON.parse(j)).pop());
+  check(iw && iw.v === 1 && iw.date && iw.title && iw.kcal, `iPhone: Home sends the summary through the WKWebView handler (${iw && iw.title})`);
+  await ios.evaluate(async () => { await navigator.share({ files: [new File([new Uint8Array(30)], 'movement-workout.png', { type: 'image/png' })] }); });
+  await ios.waitForFunction(() => window.__posted.share.length >= 1, null, { timeout: 5000 }).catch(() => {});
+  const is = await ios.evaluate(() => window.__posted.share[0]);
+  check(is && is.name === 'movement-workout.png' && is.mime === 'image/png' && is.data.length === 40, 'iPhone: a shared image reaches the share handler');
+  const plainHost = await browser.newPage();
+  await plainHost.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export const SUPABASE_URL = ''; export const SUPABASE_ANON_KEY = ''; export const REAL_PHOTOS_OK = true;" }));
+  await plainHost.addInitScript(() => { window.webkit = { messageHandlers: { widget: { postMessage() {} }, share: { postMessage() {} } } }; });
+  await plainHost.addInitScript(IOS);
+  await plainHost.goto(base + '/');
+  check(await plainHost.evaluate(() => !window.CoachTalyaWidget && !window.__ctNative), 'iPhone bridge does nothing on any other host');
+
   check(errors.length === 0, `no page errors (${errors.join(' | ') || 'none'})`);
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} FAILED` : '\nall widget checks passed');
