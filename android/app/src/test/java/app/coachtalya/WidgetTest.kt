@@ -105,4 +105,21 @@ class WidgetTest {
         assertEquals("+250", text(plain, R.id.water250))
         assertEquals("Meal", text(plain, R.id.meal))
     }
+
+    @Test fun scanPhotoIsShrunkUprightAndHandedOverOnce() {
+        val f = java.io.File(ctx.cacheDir, "big.jpg")
+        val bmp = android.graphics.Bitmap.createBitmap(3000, 2000, android.graphics.Bitmap.Config.ARGB_8888)
+        f.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
+        val bytes = QuickPhoto.shrink(f)
+        val small = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        assertEquals(1400, maxOf(small.width, small.height))
+        QuickPhoto.keep(f)
+        val b64 = QuickPhoto.take()
+        assertTrue(b64 != null && b64.isNotEmpty())
+        assertEquals(null, QuickPhoto.take()) // once
+        assertFalse(f.exists()) // and the file is gone
+        val old = java.io.File(ctx.cacheDir, "old.jpg").apply { outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) } }
+        QuickPhoto.keep(old)
+        assertEquals(null, QuickPhoto.take(System.currentTimeMillis() + 16 * 60 * 1000)) // too old: not used
+    }
 }

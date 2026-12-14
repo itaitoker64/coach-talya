@@ -109,6 +109,22 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok' : 'FAIL'} - ${msg}`); if (
   check(await onScreen(), 'quick scan: the "which meal?" box is on the screen');
   await page.locator('#e-meals [data-row]').first().click();
   check(await page.locator('#l-capture').count() === 1, 'quick scan: after choosing the meal, straight to the camera screen');
+  // From the Android app's own camera: the scan screen reads the photo it was handed, once, with no tap on "Take photo".
+  const before2 = await page.evaluate(() => window.__photoTaken || 0);
+  await page.evaluate(() => {
+    const c = document.createElement('canvas'); c.width = 40; c.height = 30;
+    const b64 = c.toDataURL('image/jpeg').split(',')[1];
+    let left = 1;
+    window.CoachTalyaNative.takePhoto = () => { window.__photoTaken = (window.__photoTaken || 0) + 1; return left-- > 0 ? b64 : null; };
+  });
+  await page.locator('#e-back').click();
+  await page.locator('#e-ways [data-way=scan]').click();
+  await page.locator('#l-status p').first().waitFor({ timeout: 5000 }).catch(() => {});
+  check(await page.locator('#l-status p').count() >= 1, `a photo from the app's camera is read straight away (${await page.locator('#l-status').innerText().catch(() => '')})`);
+  await page.locator('#e-back').click();
+  await page.locator('#e-ways [data-way=scan]').click();
+  await page.waitForTimeout(300);
+  check((await page.locator('#l-status').innerText()) === '' && (await page.evaluate(() => window.__photoTaken)) === before2 + 2, 'the same photo is not read a second time');
   await page.locator('#e-back').click();
   check(await page.locator('#e-ways').isVisible(), 'Back from the scan shows the other ways to log');
   const meals = await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('coach-talya-local'); r.onsuccess = () => { try { const tx = r.result.transaction('meal_logs'); const q = tx.objectStore('meal_logs').getAll(); q.onsuccess = () => ok(q.result.length); q.onerror = () => ok(-1); } catch { ok(-2); } }; r.onerror = () => ok(-3); }));

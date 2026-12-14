@@ -43,6 +43,10 @@ class NativeBridge(private val activity: Activity) {
         """.trimIndent()
     }
 
+    /** The photo taken by the home-screen Scan button, once (QuickPhoto). */
+    @JavascriptInterface
+    fun takePhoto(): String? = QuickPhoto.take()
+
     @JavascriptInterface
     fun share(title: String?, text: String?, name: String?, mime: String?, base64: String?) {
         val intent = Intent(Intent.ACTION_SEND)

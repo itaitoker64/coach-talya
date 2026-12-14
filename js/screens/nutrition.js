@@ -11,6 +11,7 @@ import { loadGuides, loadIngredients, lx, saveProfileSetting } from '../content.
 import { programWeek } from '../inspiration.js';
 import { loadRecipes, logRecipe } from './recipes.js';
 import { recipeNutrition } from '../nutrition-logic.js';
+import { takeNativePhoto } from '../quick.js';
 import * as F from '../food-log.js';
 
 /** Meal slots offered when logging. Older entries made as "pre-workout" show under Snacks. */
@@ -557,6 +558,9 @@ function openEntry(date, row, way = null) {
       }
     };
     box.querySelector('#l-capture').addEventListener('change', (e) => onFile(e.target.files[0]));
+    // Home-screen Scan in the Android app: the photo was taken before the app opened — read it straight away.
+    const taken = takeNativePhoto();
+    if (taken) onFile(taken);
     box.querySelector('#l-upload').addEventListener('change', (e) => onFile(e.target.files[0]));
   }
 

@@ -38,6 +38,8 @@ class MainActivity : Activity() {
         const val EXTRA_HASH = "hash"
         private const val REQ_FILE = 1
         private const val REQ_LOCATION = 2
+        private const val REQ_QUICK_CAMERA = 3
+        const val QUICK_SCAN = "quick-scan"
         private val HASH = Regex("^[a-z0-9-]{1,40}$")
     }
 
@@ -46,6 +48,9 @@ class MainActivity : Activity() {
     private var cameraFile: File? = null
     private var cameraUri: Uri? = null
     private var geoPending: Pair<String, GeolocationPermissions.Callback>? = null
+    private var pageLoaded = false
+    private var pendingHash: String? = null
+    private var quickFile: File? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,14 +92,21 @@ class MainActivity : Activity() {
             }
 
             override fun onPageFinished(view: WebView, url: String) {
+                if (Uri.parse(url).host != HOST) return
                 // Older WebViews without document-start scripts get the same polyfill here (it runs once per page).
-                if (Uri.parse(url).host == HOST) view.evaluateJavascript(NativeBridge.POLYFILL, null)
+                view.evaluateJavascript(NativeBridge.POLYFILL, null)
+                pageLoaded = true
+                pendingHash?.let { pendingHash = null; go(it) }
             }
         }
         web.webChromeClient = Chrome()
 
-        if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(urlFor(intent))
+        val first = hashOf(intent)
+        savedInstanceState?.getString("quickFile")?.let { quickFile = File(it) } // the camera was open when Android closed the app
+        if (savedInstanceState != null) web.restoreState(savedInstanceState)
+        else web.loadUrl(if (first == QUICK_SCAN) HOME else urlFor(intent))
         intent.removeExtra(EXTRA_HASH) // a widget tap is acted on once, even if Android recreates the screen
+        if (first == QUICK_SCAN && savedInstanceState == null) openQuickCamera()
         Updater.check(this)
     }
 
@@ -105,8 +117,33 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        hashOf(intent)?.let { web.evaluateJavascript("location.hash=" + JSONObject.quote("#$it"), null) }
+        val h = hashOf(intent)
         intent.removeExtra(EXTRA_HASH)
+        if (h == QUICK_SCAN) openQuickCamera() else h?.let { go(it) }
+    }
+
+    /** Sets the page's hash now, or once the first page has loaded (a cold start from a widget). */
+    private fun go(hash: String) {
+        if (pageLoaded) web.evaluateJavascript("location.hash=" + JSONObject.quote("#$hash"), null) else pendingHash = hash
+    }
+
+    /** Home-screen Scan: the camera first; the photo then goes to the scan screen (QuickPhoto, js/quick.js). */
+    private fun openQuickCamera() {
+        val dir = File(cacheDir, "quick").apply { mkdirs() }
+        val f = File(dir, "scan-${System.currentTimeMillis()}.jpg")
+        quickFile = f
+        val uri = FileProvider.getUriForFile(this, "$packageName.files", f)
+        val camera = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+            putExtra(MediaStore.EXTRA_OUTPUT, uri)
+            addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(camera, REQ_QUICK_CAMERA)
+        } catch (_: ActivityNotFoundException) {
+            quickFile = null
+            go(QUICK_SCAN) // no camera app: the scan screen, with its own buttons
+        }
     }
 
     override fun onResume() {
@@ -127,6 +164,7 @@ class MainActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         web.saveState(outState)
+        quickFile?.let { outState.putString("quickFile", it.path) }
     }
 
     @Deprecated("Deprecated in Java")
@@ -189,6 +227,17 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == Updater.REQ_UNKNOWN_SOURCES) return Updater.onSettingsReturned(this)
+        if (requestCode == REQ_QUICK_CAMERA) {
+            val f = quickFile
+            quickFile = null
+            if (resultCode == RESULT_OK && f != null && f.exists() && f.length() > 0) {
+                QuickPhoto.keep(f)
+                go(QUICK_SCAN)
+            } else {
+                f?.delete()
+            }
+            return
+        }
         if (requestCode != REQ_FILE) {
             @Suppress("DEPRECATION")
             super.onActivityResult(requestCode, resultCode, data)

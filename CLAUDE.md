@@ -114,7 +114,8 @@ Built from the "HYBRID PERFORMANCE APP" spec in four phases; Phases 1 (athlete s
   Meal, Scan. A tap opens the app at `#quick-water-250|quick-water-500|quick-meal|quick-scan`; `js/quick.js` replaces
   the hash first, then saves water through `data.save` (so it runs once — a reload or recreated screen never repeats
   it; Android also drops the intent's hash) or opens Nutrition's meal entry (`?add=1`, `&way=scan` goes straight to the
-  camera after the meal is chosen). Nothing is logged in the background without the app (it needs the signed-in
+  camera after the meal is chosen; on Android the app opens its own camera first — `QuickPhoto` keeps the shrunk photo
+  and the scan screen takes it once via `CoachTalyaNative.takePhoto()` / `takeNativePhoto()`). Nothing is logged in the background without the app (it needs the signed-in
   session). Labels come from the app's language via the summary (`quickMeal`, `quickScan`, `ml`). The new words
   (Meal/ארוחה, Scan/סריקה, "… ml of water added"/"נוספו … מ״ל מים") are Claude's wording, not yet approved.
 - **iPhone app + widget (2026-12-14, `review/ios-app`):** `ios/` — SwiftUI + WKWebView on the same site (app-bound

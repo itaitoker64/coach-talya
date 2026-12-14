@@ -20,3 +20,18 @@ export async function runQuick(action, { allowed }) {
   await data.save('hydration_logs', { date: isoDate(), ml: plan.water });
   toast(t('widgetWaterAdded', plan.water));
 }
+
+/**
+ * A photo the Android app already took with its own camera (home-screen Scan: a page cannot open the camera without a
+ * tap). Taken once — the app forgets it after handing it over. Null in a browser or when there is none.
+ */
+export function takeNativePhoto() {
+  try {
+    const b64 = window.CoachTalyaNative?.takePhoto?.();
+    if (!b64) return null;
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new File([bytes], 'scan.jpg', { type: 'image/jpeg' });
+  } catch { return null; }
+}

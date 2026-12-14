@@ -3,4 +3,5 @@
     <cache-path name="camera" path="camera/" />
     <cache-path name="shared" path="shared/" />
     <cache-path name="update" path="update/" />
+    <cache-path name="quick" path="quick/" />
 </paths>
