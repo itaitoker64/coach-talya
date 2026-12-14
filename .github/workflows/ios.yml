@@ -24,6 +24,8 @@ jobs:
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build > build.log 2>&1
           code=$?
           grep -E ': error: ' build.log | sort -u | head -40 | sed 's/^/::error::/'
+          grep -E '/ios/(App|Widget|Shared)/[A-Za-z]+\.swift:[0-9]+:[0-9]+: warning: ' build.log | sort -u | head -20 | sed 's/^/::warning::/'
+          echo "::notice::Compile check: $(grep -c '^SwiftCompile\|^CompileSwift' build.log) Swift compile steps, $(grep -oE '\*\* BUILD [A-Z]+ \*\*' build.log | tail -1), Xcode $(xcodebuild -version | head -1)"
           tail -5 build.log
           exit $code
       # Only once the App Store Connect key is saved as repository secrets: build, sign and upload to TestFlight.
