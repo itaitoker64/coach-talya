@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Coach Talya</string>
+    <string name="widget_name">Today</string>
+    <string name="widget_desc">Today\'s workout, calories, protein and water</string>
+    <string name="widget_empty">Open the app to load today</string>
+    <string name="update_title">A new version of the app is ready</string>
+    <string name="update_body">Install it now? Your data stays as it is.</string>
+    <string name="update_install">Install</string>
+    <string name="update_later">Later</string>
+    <string name="update_failed">The update could not be downloaded. It will try again next time.</string>
+</resources>

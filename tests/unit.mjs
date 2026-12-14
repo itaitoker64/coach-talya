@@ -8,6 +8,9 @@ import * as U from '../js/program-update.js';
 import * as F from '../js/food-log.js';
 import * as SH from '../js/shopping.js';
 import * as HH from '../js/household.js';
+import { widgetSummary, pushWidget } from '../js/widget.js';
+import { settings as appSettings } from '../js/state.js';
+const setLang = (l) => { appSettings.lang = l; };
 import { readFileSync } from 'node:fs';
 
 let passed = 0;
@@ -856,6 +859,32 @@ test('set suggestions: carry the previous set; pyramid and back-off follow their
   assert.equal(P.suggestReps('6–8', 1, { prevReps: 8, prevTarget: '6–8', historyReps: 6 }), 8, 'range: previous set with the same target');
   assert.equal(P.suggestReps('6–8', 1, { prevReps: 4, prevTarget: '3–5' }), 6, 'different target (top → back-off): not copied');
   assert.equal(P.suggestReps('', 1, {}), null, 'no target, nothing known: empty');
+});
+
+test('widget summary: today as shown on Home, in the athlete language; nothing sent without the Android bridge', () => {
+  const todays = [
+    { template: { kind: 'strength', name: 'Upper Body' }, session: { status: 'completed' }, date: '2026-12-14' },
+  ];
+  setLang('en');
+  const en = widgetSummary({ date: '2026-12-14', lang: 'en', todays, eaten: { calories: 1240.4, protein: 96 }, targets: { calories: 2800, protein: 180 }, ml: 1500, waterTarget: 3000 });
+  assert.equal(en.workout, 'Upper Body · ' + en.workout.split(' · ')[1]);
+  assert.equal(en.kcal, '1,240 / 2,800 kcal'); assert.equal(en.kcalPct, 44);
+  assert.equal(en.protein, '96 / 180 g'); assert.equal(en.water, '1.5 / 3.0 L'); assert.equal(en.waterPct, 50);
+  assert.equal(en.dir, 'ltr');
+  // No targets: show what was eaten, no made-up target or percentage.
+  const none = widgetSummary({ date: '2026-12-14', lang: 'en', todays: [], eaten: { calories: 0, protein: 0 }, targets: null, ml: 0, waterTarget: 0 });
+  assert.equal(none.kcal, '0 kcal'); assert.equal(none.kcalPct, 0); assert.equal(none.workout, 'Nothing scheduled today.');
+  setLang('he');
+  const he = widgetSummary({ date: '2026-12-14', lang: 'he', todays: [], eaten: { calories: 3000, protein: 10 }, targets: { calories: 2800, protein: 180 }, ml: 500, waterTarget: 3000 });
+  assert.equal(he.dir, 'rtl'); assert.equal(he.kcalPct, 100); assert.ok(he.kcal.endsWith('קק״ל')); assert.equal(he.stale, 'פתח את האפליקציה לעדכון');
+  setLang('en');
+  assert.equal(pushWidget({ date: '2026-12-14', lang: 'en', todays: [] }), false); // a browser has no bridge
+  let got = null; globalThis.window = { CoachTalyaWidget: { update: (j) => { got = JSON.parse(j); } } };
+  assert.equal(pushWidget({ date: '2026-12-14', lang: 'en', todays, eaten: {}, targets: {}, ml: 0, waterTarget: 0 }), true);
+  assert.equal(got.v, 1); assert.equal(got.date, '2026-12-14');
+  globalThis.window = { CoachTalyaWidget: { update: () => { throw new Error('bridge gone'); } } };
+  assert.equal(pushWidget({ date: '2026-12-14', lang: 'en', todays: [] }), false); // never breaks Home
+  delete globalThis.window;
 });
 
 console.log(`\n${passed} unit tests passed`);

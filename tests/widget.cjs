@@ -1,0 +1,99 @@
+// The Android home-screen widget: what Home hands to the Android app (window.CoachTalyaWidget), checked in the real
+// web app with a stand-in for the Android bridge. Also the Android app's share/save polyfill (NativeBridge.POLYFILL,
+// read from the Kotlin source) against the same page. The Android side itself is tested in android/ (Robolectric).
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const ROOT = path.join(__dirname, '..');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+const POLYFILL = fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/app/coachtalya/NativeBridge.kt'), 'utf8').split('"""')[1].replace(/^\s+/gm, '');
+let failed = 0;
+const check = (ok, msg) => { console.log(`${ok ? 'ok' : 'FAIL'} - ${msg}`); if (!ok) failed++; };
+
+(async () => {
+  const server = http.createServer((req, res) => {
+    const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const file = path.join(ROOT, p === '/' ? 'index.html' : p);
+    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return void res.writeHead(404).end();
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise((r) => server.listen(0, r));
+  const base = `http://localhost:${server.address().port}`;
+  const browser = await chromium.launch();
+  const errors = [];
+
+  // 1. A plain browser: no bridge, nothing breaks.
+  const plain = await browser.newPage({ viewport: { width: 400, height: 860 } });
+  plain.on('pageerror', (e) => errors.push(String(e)));
+  await plain.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export const SUPABASE_URL = ''; export const SUPABASE_ANON_KEY = ''; export const REAL_PHOTOS_OK = true;" }));
+
+  // 2. Inside the Android app: the bridge objects exist before the page runs (as addJavascriptInterface does).
+  const page = await browser.newPage({ viewport: { width: 400, height: 860 }, timezoneId: 'Asia/Jerusalem' });
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export const SUPABASE_URL = ''; export const SUPABASE_ANON_KEY = ''; export const REAL_PHOTOS_OK = true;" }));
+  await page.addInitScript(() => {
+    window.__widget = []; window.__shared = [];
+    window.CoachTalyaWidget = { update: (j) => window.__widget.push(JSON.parse(j)) };
+    window.CoachTalyaNative = { share: (title, text, name, mime, data) => window.__shared.push({ title, text, name, mime, len: data ? data.length : 0 }) };
+  });
+  await page.addInitScript(POLYFILL);
+  await page.clock.install({ time: new Date('2026-12-14T09:00:00+02:00') });
+
+  for (const p of [plain, page]) {
+    await p.goto(base + '/');
+    await p.evaluate(() => localStorage.setItem('coach-talya.settings', JSON.stringify({ lang: 'en' })));
+    await p.reload();
+    await p.locator('#welcome-form').waitFor();
+    await p.fill('#welcome-form [name=display_name]', 'Test');
+    await p.selectOption('#welcome-form [name=sex]', 'male');
+    await p.fill('#welcome-form [name=height_cm]', '178');
+    await p.click('#welcome-form button[type=submit]');
+    await p.locator('.water-row').waitFor();
+  }
+  check(await plain.evaluate(() => !('__widget' in window)), 'browser: Home renders with no Android bridge');
+
+  const last = () => page.evaluate(() => window.__widget[window.__widget.length - 1]);
+  let w = await last();
+  check(!!w && w.v === 1 && w.date === '2026-12-14', `Home sends today's summary (date ${w && w.date})`);
+  check(w && w.dir === 'ltr' && w.title === "Today's training", 'English, left to right, titled as on Home');
+  const target = (await page.locator('.water-label').innerText()).replace(/\s+/g, ' ');
+  check(w && /^0\.0/.test(w.water), `water starts at 0 (widget "${w && w.water}", Home "${target}")`);
+
+  await page.locator('.water-row .add-water[data-ml="500"]').click();
+  await page.waitForFunction(() => document.querySelector('.water-label b')?.textContent.includes('0.50'));
+  await page.waitForTimeout(500);
+  w = await last();
+  check(w && w.water.startsWith('0.5'), `a glass on Home reaches the widget (widget "${w && w.water}")`);
+  check(w && w.waterPct >= 0 && w.waterPct <= 100, `water bar in range (${w && w.waterPct}%)`);
+
+  await page.goto(base + '/#profile');
+  await page.locator('[data-lang=he]').click();
+  await page.goto(base + '/#today');
+  await page.locator('.water-row').waitFor();
+  await page.waitForTimeout(500);
+  w = await last();
+  check(w && w.dir === 'rtl' && w.lang === 'he' && w.title === 'האימון של היום', `Hebrew: right to left, Hebrew title ("${w && w.title}")`);
+  check(w && w.stale === 'פתח את האפליקציה לעדכון', 'Hebrew text for "open the app"');
+
+  // The coach's own session never overwrites the widget with the athlete's day — covered by `!ctx.coach` in today.js;
+  // the coach screen does not call renderToday (tests/coach.cjs).
+
+  // Share and save, through the Android app's polyfill.
+  check(await page.evaluate(() => typeof navigator.share === 'function' && navigator.canShare({ files: [new File(['x'], 'a.png')] })), 'navigator.share exists inside the app');
+  await page.evaluate(async () => { await navigator.share({ title: 'List', text: 'milk\neggs' }); });
+  await page.evaluate(async () => { await navigator.share({ files: [new File([new Uint8Array(3000)], 'movement-workout.png', { type: 'image/png' })] }); });
+  await page.evaluate(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['{"a":1}'], { type: 'application/json' })); a.download = 'coach-talya-2026-12-14.json'; a.click(); });
+  await page.waitForFunction(() => window.__shared.length >= 3, null, { timeout: 5000 }).catch(() => {});
+  const shared = await page.evaluate(() => window.__shared);
+  check(shared[0] && shared[0].text === 'milk\neggs' && !shared[0].name, 'a shopping list is shared as text');
+  check(shared[1] && shared[1].name === 'movement-workout.png' && shared[1].mime === 'image/png' && shared[1].len === 4000, 'a story image goes to the share sheet as a PNG file');
+  check(shared[2] && shared[2].name === 'coach-talya-2026-12-14.json' && shared[2].len > 0, 'a download (data export) goes to the share sheet to be saved');
+
+  check(errors.length === 0, `no page errors (${errors.join(' | ') || 'none'})`);
+  await browser.close(); server.close();
+  console.log(failed ? `\n${failed} FAILED` : '\nall widget checks passed');
+  process.exit(failed ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

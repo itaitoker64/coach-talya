@@ -3,6 +3,7 @@ import { ctx, nameOf, targetsOn, sumMacros } from '../ctx.js';
 import { itemsByDate, itemStatus, weekOf, phaseOf, inProgram, reschedule, setStatus } from '../program.js';
 import { isoDate, addDays, settings } from '../state.js';
 import { t, fmtDate } from '../i18n.js';
+import { pushWidget } from '../widget.js';
 import { main, esc, icon, macroBars, waterBar, toast, num, ltr, fmt, sparkBars } from '../ui.js';
 import { renderHabitsCard } from './challenges.js';
 import { checkinDue } from '../analytics.js';
@@ -171,6 +172,8 @@ export async function renderToday() {
 
     <section class="card" id="habits"></section>`;
 
+  // The Android home-screen widget shows the athlete's own day (not on the coach's view).
+  if (!ctx.coach) pushWidget({ date, lang: settings.lang, todays, eaten, targets, ml, waterTarget });
   bindWorkoutCards(main(), (d) => items.get(d) || []);
   renderHabitsCard(document.getElementById('habits'));
   if (!ctx.coach) renderAfterWorkout(document.getElementById('after-workout'), date);

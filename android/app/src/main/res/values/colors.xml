@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same values as the design tokens in styles.css: bg, card, line, text, muted, accent, accent-soft, water, water-track. -->
+<resources>
+    <color name="bg">#f6f5f1</color>
+    <color name="card">#ffffff</color>
+    <color name="line">#e6e4dd</color>
+    <color name="text">#1d2421</color>
+    <color name="muted">#5b6660</color>
+    <color name="accent">#1f6f5c</color>
+    <color name="accent_soft">#dcebe5</color>
+    <color name="water">#315D7A</color>
+    <color name="water_track">#dde8f0</color>
+</resources>
